@@ -1,0 +1,21 @@
+OMDRV01
+# Contract 13: Atomic Display KMS Page-Flip + VSync Double-Buffer Zero-Tear / Zero-Scanout-UAF Contract
+# Enforces disjoint front/back framebuffers and VSync completion fence before back-buffer free/reuse
+contract display_atomic_kms
+device xhci-qemu
+chip arm-linux-a64
+bar 0 0x10300000 16384
+reg crtc_fb_addr 0 0x00000000 8 rw
+reg crtc_stride 0 0x00000008 4 rw
+reg crtc_commit 0 0x00000010 4 wo
+reg crtc_vsync_seq 0 0x00000014 4 ro
+reg crtc_irq_ack 0 0x00000018 4 rw
+resv msi_std 0x0000000008000000 1048576 msi
+dma fb_front 0x0000000044000000 4194304 rw
+dma fb_back 0x0000000044400000 4194304 rw
+dma kms_flip_q 0x0000000044800000 4096 rw
+ring flip_ring 64 16 0x0000000044800000
+irq msix 2
+reset soft-cmd-reset
+fence dsb-sy crtc_commit
+lifecycle init->bound->mapped->active->quiesced->unmapped

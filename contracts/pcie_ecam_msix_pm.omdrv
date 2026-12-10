@@ -1,0 +1,21 @@
+OMDRV01
+# Contract 11: PCIe ECAM + MSI-X Table + D0/D3hot DMA-Quiesce Power-Management Contract
+# Enforces MSI-X vector bounds, BAR0 ECAM alignment, and mandatory DMA quiesce before D0->D3hot transition
+contract pcie_ecam_msix_pm
+device nvme-qemu
+chip arm-linux-a64
+bar 0 0x10000000 16384
+reg pcie_vid_did 0 0x00000000 4 ro
+reg pcie_cmd_sts 0 0x00000004 4 rw
+reg pm_cap_csr 0 0x00000044 4 rw
+reg msix_cap_ctrl 0 0x000000b0 4 rw
+reg msix_tbl_addr 0 0x00002000 8 rw
+reg msix_tbl_ctrl 0 0x0000200c 4 rw
+resv msi_std 0x0000000008000000 1048576 msi
+dma pm_quiesce_q 0x0000000042000000 16384 rw
+dma msix_pba_shadow 0x0000000042004000 4096 rw
+ring pm_drain_ring 64 64 0x0000000042000000
+irq msix 8
+reset csts-en-toggle
+fence dsb-sy pm_cap_csr
+lifecycle init->bound->mapped->active->quiesced->unmapped

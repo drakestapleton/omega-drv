@@ -1,0 +1,24 @@
+OMDRV01
+# Contract 12: RoCEv2 / RDMA Queue-Pair (SQ/RQ/CQ) + RKey Zero-Use-After-Deregister Fence Contract
+# Enforces strict RKey epoch invalidation + SMMUv3/NIC fence before host buffer reuse
+contract rdma_qp_rkey_fence
+device nic-qemu-e1000e
+chip arm-linux-a64
+bar 0 0x10200000 131072
+reg qp_db_sq 0 0x00000000 4 wo
+reg qp_db_rq 0 0x00000004 4 wo
+reg cq_db_arm 0 0x00000008 4 wo
+reg rkey_inv_cmd 0 0x00000010 4 rw
+reg rkey_inv_ack 0 0x00000014 4 ro
+resv msi_std 0x0000000008000000 1048576 msi
+dma rdma_sq_buf 0x0000000043000000 16384 rw
+dma rdma_rq_buf 0x0000000043004000 16384 rw
+dma rdma_cq_buf 0x0000000043008000 8192 rw
+dma rdma_mr_slab 0x0000000043100000 1048576 rw
+ring rdma_sq 256 64 0x0000000043000000
+ring rdma_rq 256 32 0x0000000043004000
+ring rdma_cq 256 32 0x0000000043008000
+irq msix 4
+reset soft-cmd-reset
+fence dsb-sy rkey_inv_cmd
+lifecycle init->bound->mapped->active->quiesced->unmapped

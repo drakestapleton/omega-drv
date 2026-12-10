@@ -20,4 +20,5 @@ irq msix 9
 reset forbid-flr-sbr
 fence dsb-sy doorbell
 kernel hmma_16816_bf16 48 8 96 65536 hmma-16816-bf16 0x1f 1
+qmd_smem 65536 1
 lifecycle init->bound->mapped->active->quiesced->unmapped

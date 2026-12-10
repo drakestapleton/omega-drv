@@ -1,0 +1,23 @@
+OMDRV01
+# Contract 14: CXL 3.1 / 4.0 HDM Decoder + Coherent Host/Device Bias-Mode Flip Contract
+# Enforces strictly disjoint HDM address ranges, 4KiB/256MiB alignment, and bias-flip cache flush fence
+contract cxl4_hdm_coherent
+device cxl4-mem-2030
+chip nvidia-rubin-r100
+bar 0 0x90000000 1048576
+reg hdm_cap 0 0x00000000 4 ro
+reg hdm_ctrl 0 0x00000004 4 rw
+reg hdm0_base 0 0x00000010 8 rw
+reg hdm0_size 0 0x00000018 8 rw
+reg hdm0_ctrl 0 0x00000020 4 rw
+reg bias_ctrl 0 0x00000040 4 rw
+reg bias_stat 0 0x00000044 4 ro
+resv msi_std 0x0000000008000000 1048576 msi
+dma hdm_win0 0x0000001000000000 16777216 rw
+dma hdm_win1 0x0000001010000000 16777216 rw
+dma cxl_doe_ring 0x0000001020000000 65536 rw
+ring doe_cmd_q 256 64 0x0000001020000000
+irq msix 16
+reset soft-cmd-reset
+fence dsb-sy bias_ctrl
+lifecycle init->bound->mapped->active->quiesced->unmapped

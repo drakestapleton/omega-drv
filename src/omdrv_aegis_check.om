@@ -18,6 +18,7 @@ text k_ring   "ring "
 text k_irq    "irq "
 text k_reset  "reset "
 text k_kern   "kernel "
+text k_qsmem  "qmd_smem "
 text k_rw     "rw"
 text k_g20    "spark-g20-rmr"
 text k_flr_no "forbid-flr-sbr"
@@ -27,10 +28,10 @@ text m_cert   "OMDRV01_CERT contract="
 text m_dev    " device="
 text m_chip   " chip="
 text m_inv    " invariants="
-text m_of8    "/8 sha256="
+text m_of9    "/9 sha256="
 text m_pass   " verdict=AEGIS_PASS\n"
 text m_fail   " verdict=AEGIS_FAIL failed_inv="
-text m_st_ok  "OMDRV01_AEGIS_SELFTEST PASS 10/10\n"
+text m_st_ok  "OMDRV01_AEGIS_SELFTEST PASS 11/11\n"
 text m_st_bad "OMDRV01_AEGIS_SELFTEST FAIL step="
 text m_nl     "\n"
 text hexdig   "0123456789abcdef"
@@ -88,6 +89,8 @@ note irq & kernel
 global irq_vec ulong 1
 note krn: [0]=present [1]=sms [2]=warps [3]=regs [4]=smem [5]=sb_mask [6]=war_ok
 global krn ulong 8
+note qsm: [0]=present [1]=qmd_smem_bytes [2]=uses_sts_lds
+global qsm ulong 4
 
 note Token start/end scratch for line splitting (up to 12 tokens)
 global tok_s ulong 12
@@ -629,6 +632,14 @@ fn handle_contract_line pos ulong lend ulong to void
       put krn 5 parse_u64_fbuf get tok_s 7 get tok_e 7
       put krn 6 parse_u64_fbuf get tok_s 8 get tok_e 8
     end
+    ret
+  end
+  if starts_fbuf pos lend k_qsmem
+    if ge n 3
+      put qsm 0 1
+      put qsm 1 parse_u64_fbuf get tok_s 1 get tok_e 1
+      put qsm 2 parse_u64_fbuf get tok_s 2 get tok_e 2
+    end
   end
 end
 
@@ -637,6 +648,9 @@ fn reset_parsed to void
     put bar_sz i 0
     put bar_ok i 0
     put krn i 0
+  end
+  for i ulong 4
+    put qsm i 0
   end
   put reg_n 0 0
   put rsv_n 0 0
@@ -1083,6 +1097,21 @@ fn check_inv8_kernel to bool
   ret true
 end
 
+fn check_inv9_qmd_smem to bool
+  if eq get qsm 0 0
+    ret true
+  end
+  qbytes = get qsm 1
+  uses = get qsm 2
+  if and eq uses 1 eq qbytes 0
+    ret false
+  end
+  if gt qbytes get devp 7
+    ret false
+  end
+  ret true
+end
+
 fn run_all_invariants to ulong
   if not check_inv1_mmio
     ret ulong 1
@@ -1107,6 +1136,9 @@ fn run_all_invariants to ulong
   end
   if not check_inv8_kernel
     ret ulong 8
+  end
+  if not check_inv9_qmd_smem
+    ret ulong 9
   end
   ret ulong 0
 end
@@ -1241,6 +1273,18 @@ fn run_selftest to int
   if ne run_all_invariants 8
     ret fail_st 10
   end
+  note 10. Neg INV-9 QMD SMEM=0 with STS/LDS active (real-silicon PGRAPH wedge guard)
+  setup_good_fixture
+  put qsm 0 1
+  put qsm 1 0
+  put qsm 2 1
+  if ne run_all_invariants 9
+    ret fail_st 11
+  end
+  put qsm 1 98304
+  if ne run_all_invariants 0
+    ret fail_st 11
+  end
   ostr m_st_ok
   oflush
   ret 0
@@ -1350,11 +1394,11 @@ fn main to int
   emit_hname
   ostr m_inv
   if eq fail_inv 0
-    odec 8
+    odec 9
   else
     odec sub fail_inv 1
   end
-  ostr m_of8
+  ostr m_of9
   emit_sha_hex
   if eq fail_inv 0
     ostr m_pass

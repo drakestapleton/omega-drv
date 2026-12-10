@@ -19,6 +19,7 @@ text k_irq    "irq "
 text k_reset  "reset "
 text k_fence  "fence "
 text k_kern   "kernel "
+text k_qsmem  "qmd_smem "
 text k_life   "lifecycle "
 text k_idhdr  "id\t"
 
@@ -284,6 +285,10 @@ fn parse_line pos ulong lend ulong to void
   end
   if starts_fbuf pos lend k_kern
     inc_stat 8
+    ret
+  end
+  if starts_fbuf pos lend k_qsmem
+    inc_stat 13
     ret
   end
   if starts_fbuf pos lend k_life
