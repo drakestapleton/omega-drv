@@ -17,7 +17,7 @@
 | :--- | :--- | :--- |
 | Table-Driven Synthesis (`chips.tsv` + `devices.tsv`) | `PASS` | `chips_rows=28`, `devices_rows=19`, `tables_fnv=0xdeeb3cd577ff19b5` |
 | Cross-Platform RTL SHA-256 Parity (MacBook vs Spark) | `PASS` | Identical `452c231c...66a5f0` (`omdrv_cmdproc_rv64.v`) and `d68336b8...788326` (`tb_omdrv_cmdproc_rv64.v`) |
-| Verilator 5.054 (`--lint-only -Wall`) | `PASS` | `0` warnings, `0` errors (`0.031 s`) |
+| Verilator 5.054 (`--lint-only -Wall` + live compiled C++ sim) | `PASS` | `0` warnings, `0` errors; **`VERILATOR_LIVE_CPP_SIM: PASS fails=0 blocked_cnt=7 illegal_grants=0`** |
 | Yosys 0.71+post RTL Synthesis (`synth; techmap; stat`) | `PASS` | `2,003` cells (`965 $_AND_`, `463 $_OR_`, `298 $_NOT_`, `190 $_XOR_`, `41 $_MUX_`, `37 $_DFFE_PN0P_`, `9 $_DFF_PN0_`), `0` combinational loops |
 | Icarus Verilog (`iverilog -g2005 -Wall` + `vvp`) | `PASS` | `OMDRV_RTL_SIM_PASS valid=1 blocked_faults=7 illegal_grants=0` (incl. `INV-9 QMD SMEM=0 -> fault 29, mmio_grant=0, safe_cmd=0`) |
 | Lean 4 Hardware Safety (`OmegaSiliconCoDesign.lean`) | `PASS` | `11/11` theorems (`rtl_qmd_smem0_unreachable`, `rtl_zero_illegal_grants_trace`, `7/7` fault neg ctrls, axioms `[propext]`) |
