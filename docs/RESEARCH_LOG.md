@@ -14,6 +14,8 @@
 | `745b68b` | `2026-12-10 01:54 UTC` / `19:54 CT` | Updated `README.md` & `docs/RESEARCH_LOG.md` with audited `dev-backends` metrics. |
 | `bf2b6ac` | `2026-12-10 01:58 UTC` / `19:58 CT` | Committed re-audited `proofs/OmegaDrvSm121Silicon.lean` (`9ada791b...`) adding `sm121_qmd_smem_guard` + `neg_ctrl_qmd_smem_zero_sts` (formalizing the real-silicon `vfio_compute_v6` `SMEM=0` `STS`/`LDS` PGRAPH wedge discovered in Campaign B v3). |
 | `3355701` | `2026-12-10 02:02 UTC` / `20:02 CT` | Committed audited Round 1 `gb10-silicon` deliverables (`991.227 TFLOP/s` OMMA, `123.778 TFLOP/s` HMMA, `p50=5808 ns` reflex, `monk_check` tamper `12`/`17`, `EXP-003` Active 16/16 vs Random 14/16, `XID_DELTA=0`, `NVIDIA_MODS=0`) + upgraded `17/17` `src/omdrv_adv_fault.om`. |
+| `b504694` | `2026-12-10 02:03 UTC` / `20:03 CT` | Added INV-9 (`QMD_SMEM_CONSISTENCY`, `11/11` selftest), 4 next-gen contracts (`14/14` `emit-all` bit-exact `3cda04ec...`), and preregistered `docs/TURING_PROFILE_EXP004.md` (`n=128`, `90127b7e...`). |
+| `fb70ddc` | `2026-12-10 02:04 UTC` / `20:04 CT` | Committed audited Round 2 `lean-prover` (23 theorems + 21 neg controls) and `dev-backends` (QEMU AArch64 9 subsystems / 10 neg controls + 10-target portable backends incl. AMD CDNA3, Intel Xe3, ARM SVE2-NEON). |
 
 ### Key Verified Findings (Wave 1 Audit `#19`)
 1. **Bit-exact cross-platform parity:** `omdrv_cc emit-all` produces identical SHA-256 `f00fc4457a9ebf7c75b5486ab6930fd28caa7f31cb71fd44052cbde954e962fb` across Apple Silicon macOS (`~/.local/bin/omc`) and DGX Spark AArch64 (`28fca13d...`), certifying 9/9 contracts (`invariants=8/8 verdict=AEGIS_PASS`).
