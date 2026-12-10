@@ -1,8 +1,17 @@
-# `omega-drv` — Universal Proof-Carrying Driver-Kernel Engine (`OMDRV01`)
+# `omega-drv` — Sealed Bare-Metal Silicon Appliance Engine (`OMDRV01`)
 
-**What this unlocks for you:** Writing a hardware driver usually means fighting tens of thousands of lines of brittle C kernel modules (`.ko`) where a single misaligned register write, stale DMA address, or unguarded PCIe reset crashes the entire machine. Think of `omega-drv` like a **flight-envelope computer for bare-metal silicon**: you describe any GPU, NVMe drive, 10GbE NIC, USB controller, RDMA queue pair, display KMS scanout, or future 2035 CXL fabric in a short, plain-text `.omdrv` contract, and a single 100% pure seeded Omega (`OM-2`) engine mathematically proves all 9 hardware safety invariants before a single byte touches MMIO or DMA—with **zero C, zero `gcc`, zero Python, and zero `.ko` kernel modules**.
+**Loop 4 — Sealed Single-Purpose Silicon Appliances:** `omega-drv` is the pure seeded Omega (`OM-2`) driver-kernel engine for whole-boot, zero-OS, zero-C bare-metal EFI (`OMDRV_QEMU.EFI`) and userspace-VFIO silicon appliances. Instead of layering an AI runtime on top of a general-purpose Linux kernel, C `.ko` modules, `libc`, and an interactive shell, `omega-drv` compiles declarative `.omdrv` hardware contracts directly into sealed single-purpose silicon control planes where no shell, no `libc`, no `.ko` module, and no unverified syscall surface exists to exploit.
 
-For example, adding a brand-new 2035 CXL 4.0 NPU takes **one tab-separated row** in [`tables/devices.tsv`](tables/devices.tsv) and one 20-line contract in [`contracts/future_cxl4_npu_2035.omdrv`](contracts/future_cxl4_npu_2035.omdrv)—no compiler rebuild required. On NVIDIA DGX Spark (Blackwell GB10 / SM121), the same zero-CUDA, zero-`.ko` engine drives all 48 SMs (384 warps) up to **`991.227 TFLOP/s`** (`OMMA.SF.SP.168128` NVFP4 2:4 sparse) and **`236.240 GB/s`** (`99.72%` of measured LPDDR5X DRAM ceiling) with `XID_DELTA=0` and `NVIDIA_MODS=0`.
+Think of `omega-drv` as a **flight-envelope computer for an AlphaZero-style deterministic self-play habitat on bare silicon**: agents and compilers express hardware intent for GPUs, NVMe drives, 10GbE NICs, USB controllers, RDMA queue pairs, display KMS scanout, or future CXL fabrics in plain-text `.omdrv` contracts, and the `OM-2` engine proves all 9 hardware safety invariants before a single byte touches MMIO or DMA—with **zero C, zero `gcc`, zero Python, and zero `.ko` kernel modules**.
+
+For example, onboarding a new CXL 4.0 NPU takes **one tab-separated row** in [`tables/devices.tsv`](tables/devices.tsv) and one 20-line contract in [`contracts/future_cxl4_npu_2035.omdrv`](contracts/future_cxl4_npu_2035.omdrv)—no compiler rebuild required. On NVIDIA DGX Spark (Blackwell GB10 / SM121), the same zero-CUDA, zero-`.ko` engine drives all 48 SMs (384 warps) up to **`991.227 TFLOP/s`** (`OMMA.SF.SP.168128` NVFP4 2:4 sparse) and **`236.240 GB/s`** (`99.72%` of measured LPDDR5X DRAM ceiling) with `XID_DELTA=0` and `NVIDIA_MODS=0`.
+
+### Non-Negotiable Epistemic Floor
+
+Every claim, kernel, and contract in `omega-drv` is gated fail-closed:
+- **Lean 4:** `0 sorry`, `0 native_decide`, `-DwarningAsError=true`, standard core axioms only, plus mandatory load-bearing broken-model negative controls (`21/21` refuted).
+- **Mutation & Tamper Kills:** Adversarial fault injection (`17/17` distinct refusal codes), 1-byte tamper (`rc=12`), and stall-shave (`rc=17`) controls must fail closed.
+- **Deterministic Hardware Parity:** Multi-node bit-exact parity across Apple Silicon and DGX Spark, `XID_DELTA=0` on live GB10 silicon, and explicit `OPEN` / `NOT_RUN` / `NOT_QUALIFIED` boundaries (`amd-cdna3`, `intel-xe`, `intel-xe3` `gpu_silicon=NOT_RUN`).
 
 ---
 
