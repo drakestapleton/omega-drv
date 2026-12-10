@@ -366,6 +366,49 @@ theorem neg_ctrl_smem_bank_conflict :
   refine ⟨0, 1, by decide, by decide, by decide, ?_⟩
   decide
 
+
+/-! ## 7. QMD Shared-Memory Allocation Guard (`STS`/`LDS` PGRAPH Wedge Elimination) -/
+
+/-- QMD shared-memory launch contract for SM121 (`max 101376 B` per SM):
+    any kernel issuing `STS`/`LDS` (`usesSmem = true`) MUST configure a non-zero
+    QMD shared-memory allocation (`qmdSmemBytes > 0`) covering `[0, maxSmemEnd)`
+    within the hardware SMEM ceiling `101376 B`. -/
+structure QmdSmemContract where
+  qmdSmemBytes : Nat
+  usesSmem     : Bool
+  maxSmemEnd   : Nat
+  deriving DecidableEq, Repr
+
+def qmdSmemSafe (c : QmdSmemContract) : Prop :=
+  c.qmdSmemBytes ≤ 101376 ∧
+  (c.usesSmem = true → c.maxSmemEnd > 0 ∧ c.maxSmemEnd ≤ c.qmdSmemBytes)
+
+/-- Theorem 6 (`sm121_qmd_smem_guard`): Every admitted QMD contract that issues
+    `STS`/`LDS` strictly allocates non-zero QMD SMEM (`qmdSmemBytes > 0`),
+    keeping every shared-memory byte access strictly in-bounds and preventing
+    the `SMEM=0` PGRAPH wedge observed on live GB10 silicon. -/
+theorem sm121_qmd_smem_guard (c : QmdSmemContract) (hsafe : qmdSmemSafe c) :
+    c.qmdSmemBytes ≤ 101376 ∧
+    (c.usesSmem = true →
+      c.qmdSmemBytes > 0 ∧
+      ∀ off : Nat, off < c.maxSmemEnd → off < c.qmdSmemBytes) := by
+  rcases hsafe with ⟨hcap, huse⟩
+  refine ⟨hcap, ?_⟩
+  intro hu
+  rcases huse hu with ⟨hpos, hle⟩
+  exact ⟨by omega, fun off hoff => by omega⟩
+
+/-- Negative Control 8 (`neg_ctrl_qmd_smem_zero_sts`): A broken QMD with
+    `qmdSmemBytes = 0` launching a kernel that executes `STS`/`LDS`
+    (`usesSmem = true`, `maxSmemEnd = 16`, reproducing the `vfio_compute_v6`
+    Campaign B v3 PGRAPH wedge) strictly violates `qmdSmemSafe`. -/
+theorem neg_ctrl_qmd_smem_zero_sts :
+    ¬ qmdSmemSafe ⟨0, true, 16⟩ := by
+  intro ⟨_, huse⟩
+  have ⟨_, hle⟩ := huse rfl
+  dsimp at hle
+  omega
+
 end OmegaDrvSm121Silicon
 
 /-! ## Explicit `#print axioms` Audit Checks -/
@@ -376,6 +419,7 @@ end OmegaDrvSm121Silicon
 #print axioms OmegaDrvSm121Silicon.sm121_smem_144b_conflict_free
 #print axioms OmegaDrvSm121Silicon.sm121_smem_128b_8way_collision
 #print axioms OmegaDrvSm121Silicon.sm121_l0i_cap_and_fp8_reflex
+#print axioms OmegaDrvSm121Silicon.sm121_qmd_smem_guard
 #print axioms OmegaDrvSm121Silicon.neg_ctrl_r62_overflow
 #print axioms OmegaDrvSm121Silicon.neg_ctrl_ldg128_unaligned
 #print axioms OmegaDrvSm121Silicon.neg_ctrl_alu_stall4
@@ -383,3 +427,4 @@ end OmegaDrvSm121Silicon
 #print axioms OmegaDrvSm121Silicon.neg_ctrl_omma_under29
 #print axioms OmegaDrvSm121Silicon.neg_ctrl_nested_bssy
 #print axioms OmegaDrvSm121Silicon.neg_ctrl_smem_bank_conflict
+#print axioms OmegaDrvSm121Silicon.neg_ctrl_qmd_smem_zero_sts
