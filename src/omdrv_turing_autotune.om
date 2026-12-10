@@ -18,18 +18,28 @@ const N_SEAL       ulong 16
 const BQ_BUDGET    ulong 8
 const N_HYPS       ulong 64
 const PRNG_SEED    ulong 0x20261210
+const N_DISC4      ulong 48
+const N_SEAL4      ulong 128
+const BQ_BUDGET4   ulong 12
+const PRNG_SEED4   ulong 0x20261214
 
 note Schedule table: 8 ulongs per schedule (sms, warps, regs, smem_kb, k_tile, stages, sp24, label)
-global disc_tbl    ulong 256
-global seal_tbl    ulong 128
+global disc_tbl    ulong 384
+global seal_tbl    ulong 1024
 note Hypotheses: 4 ulongs per hyp (k_preds, pred_mask, ok_flag, cost_bits)
 global hyp_tbl     ulong 256
-global used_q      ulong 32
+global used_q      ulong 48
 global arm_q       ulong 16
 global cnts        ulong 16
 global best_h      ulong 4
+global cfg_m       ulong 8
 global obuf        uchar 8192
 global olen        ulong 1
+global abuf        uchar 64
+
+text f_e4    "exp004"
+text s_e4h   "OMDRV_TURING_AUTOTUNE (Pure OM-2 EXP-004 Active vs Random SM121 Discovery, Profile OMDRV01-GB10-TURING-EXP004-P2)\n"
+text s_e4c   "  profile=OMDRV01-GB10-TURING-EXP004-P2 B_q=12 discovery_n=48 sealed_n=128 op_budget=64 test_query_history=NONE\n"
 
 text s_hdr   "OMDRV_TURING_AUTOTUNE (Pure OM-2 EXP-003 Active vs Random SM121 Discovery, Profile OMDRV01-GB10-TURING-P1)\n"
 text s_cfg   "  profile=OMDRV01-GB10-TURING-P1 B_q=8 discovery_n=32 sealed_n=16 op_budget=64 test_query_history=NONE\n"
@@ -221,12 +231,12 @@ note   bit 4: k_tile >= 64
 note   bit 5: sparse_24 == 1 (distractor predicate!)
 fn eval_pred_mask is_seal ulong idx ulong mask ulong to ulong
   b = mul idx 8
-  sms = get disc_tbl b
-  warps = get disc_tbl add b 1
-  regs = get disc_tbl add b 2
-  smem = get disc_tbl add b 3
-  kt = get disc_tbl add b 4
-  sp = get disc_tbl add b 6
+  sms = ulong 0
+  warps = ulong 0
+  regs = ulong 0
+  smem = ulong 0
+  kt = ulong 0
+  sp = ulong 0
   if eq is_seal 1
     sms = get seal_tbl b
     warps = get seal_tbl add b 1
@@ -234,6 +244,13 @@ fn eval_pred_mask is_seal ulong idx ulong mask ulong to ulong
     smem = get seal_tbl add b 3
     kt = get seal_tbl add b 4
     sp = get seal_tbl add b 6
+  else
+    sms = get disc_tbl b
+    warps = get disc_tbl add b 1
+    regs = get disc_tbl add b 2
+    smem = get disc_tbl add b 3
+    kt = get disc_tbl add b 4
+    sp = get disc_tbl add b 6
   end
   if ne and mask 1 0
     if gt mul mul regs 32 warps 65536
@@ -278,7 +295,97 @@ fn popcnt6 m ulong to ulong
   ret c
 end
 
+fn init_schedules_exp004 to void
+  note 48 diverse Campaigns A-H discovery schedules (bit 5 = INV-9 qmd_smem_ok: 1 if valid, 0 if STS/LDS under SMEM=0)
+  for i ulong 48
+    sms = ulong 48
+    if eq rem i 6 0
+      sms = ulong 24
+    end
+    warps = ulong 8
+    if eq rem i 5 1
+      warps = ulong 2
+    end
+    regs = ulong 64
+    if eq and i 1 1
+      regs = ulong 128
+    end
+    if eq rem i 7 6
+      regs = ulong 256
+    end
+    smem = ulong 64
+    if eq rem i 8 3
+      smem = ulong 128
+    end
+    kt = ulong 64
+    if eq rem i 9 4
+      kt = ulong 32
+    end
+    qmd_ok = ulong 1
+    if eq rem i 4 2
+      qmd_ok = ulong 0
+    end
+    y = oracle_label sms warps regs smem kt
+    if eq qmd_ok 0
+      y = ulong 0
+    end
+    b = mul i 8
+    put disc_tbl b sms
+    put disc_tbl add b 1 warps
+    put disc_tbl add b 2 regs
+    put disc_tbl add b 3 smem
+    put disc_tbl add b 4 kt
+    put disc_tbl add b 5 2
+    put disc_tbl add b 6 qmd_ok
+    put disc_tbl add b 7 y
+  end
+  note 128 sealed unseen Campaigns A-H schedules D2[0..127] (balanced ~64 pos / ~64 neg)
+  for i ulong 128
+    sms = ulong 48
+    warps = ulong 8
+    regs = ulong 64
+    smem = ulong 64
+    kt = ulong 128
+    qmd_ok = ulong 1
+    if eq and i 1 1
+      r = rem shr i 1 6
+      if eq r 0
+        sms = ulong 24
+      end
+      if eq r 1
+        warps = ulong 2
+      end
+      if eq r 2
+        regs = ulong 256
+      end
+      if eq r 3
+        smem = ulong 128
+      end
+      if eq r 4
+        kt = ulong 32
+      end
+      if eq r 5
+        qmd_ok = ulong 0
+      end
+    end
+    y = oracle_label sms warps regs smem kt
+    if eq qmd_ok 0
+      y = ulong 0
+    end
+    b = mul i 8
+    put seal_tbl b sms
+    put seal_tbl add b 1 warps
+    put seal_tbl add b 2 regs
+    put seal_tbl add b 3 smem
+    put seal_tbl add b 4 kt
+    put seal_tbl add b 5 2
+    put seal_tbl add b 6 qmd_ok
+    put seal_tbl add b 7 y
+  end
+end
+
 fn init_hyps to void
+  pbits = get cfg_m 4
   for h ulong N_HYPS
     b = mul h 4
     k = popcnt6 h
@@ -289,7 +396,7 @@ fn init_hyps to void
     else
       put hyp_tbl add b 2 1
     end
-    put hyp_tbl add b 3 add 3 mul 9 k
+    put hyp_tbl add b 3 add 3 mul pbits k
   end
 end
 
@@ -332,9 +439,10 @@ end
 
 fn pick_best_active to ulong
   m = count_consistent
+  nd = get cfg_m 0
   best_i = ulong 999
   best_sc = ulong 0
-  for i ulong N_DISC
+  for i ulong nd bound 48
     if eq get used_q i 0
       kpos = ulong 0
       for h ulong N_HYPS
@@ -395,7 +503,9 @@ fn eval_and_print_arm aname view uchar * mask ulong lm ulong sel_cnt ulong to vo
   for c ulong 12
     put cnts c 0
   end
-  for q ulong BQ_BUDGET
+  bq = get cfg_m 2
+  ns = get cfg_m 1
+  for q ulong bq bound 16
     idx = get arm_q q
     y = get disc_tbl add mul idx 8 7
     p = eval_pred_mask 0 idx mask
@@ -415,8 +525,8 @@ fn eval_and_print_arm aname view uchar * mask ulong lm ulong sel_cnt ulong to vo
       end
     end
   end
-  note Score ONCE on sealed unseen set D[0..15]
-  for i ulong N_SEAL
+  note Score ONCE on sealed unseen set D / D2
+  for i ulong ns bound 128
     y = get seal_tbl add mul i 8 7
     p = eval_pred_mask 1 i mask
     if eq y 1
@@ -470,10 +580,12 @@ end
 fn run_arm_active to ulong
   ostr s_arm_a
   init_hyps
-  for i ulong N_DISC
+  nd = get cfg_m 0
+  bq = get cfg_m 2
+  for i ulong nd bound 48
     put used_q i 0
   end
-  for t ulong BQ_BUDGET
+  for t ulong bq bound 16
     idx = pick_best_active
     put used_q idx 1
     put arm_q t idx
@@ -499,15 +611,17 @@ end
 fn run_arm_random to ulong
   ostr s_arm_b
   init_hyps
-  for i ulong N_DISC
+  nd = get cfg_m 0
+  bq = get cfg_m 2
+  for i ulong nd bound 48
     put used_q i 0
   end
-  st = PRNG_SEED
-  for t ulong BQ_BUDGET
+  st = get cfg_m 3
+  for t ulong bq bound 16
     st = add mul st 6364136223846793005 1442695040888963407
-    idx = and shr st 32 31
+    idx = rem shr st 32 nd
     while ne get used_q idx 0 bound 64
-      idx = and add idx 1 31
+      idx = rem add idx 1 nd
     end
     put used_q idx 1
     put arm_q t idx
@@ -529,7 +643,9 @@ fn run_arm_random to ulong
 end
 
 fn run_neg_controls act_mask ulong act_lm ulong to void
-  note NC1: Lemma 2 Memorizer (L_M = 48 bits, predicts uniform/default B on unseen D)
+  ns = get cfg_m 1
+  half = div ns 2
+  note NC1: Lemma 2 Memorizer (L_M = 48 bits, predicts uniform/default B on unseen D/D2)
   ostr s_nc1
   ostr s_cmd
   odec 0
@@ -552,17 +668,17 @@ fn run_neg_controls act_mask ulong act_lm ulong to void
   ostr s_sp
   odec 0
   ostr s_sp
-  odec 8
+  odec half
   ostr s_sp
-  odec 8
+  odec half
   ostr s_nl
-  note NC2: Shuffled-label null world (invert sealed labels on D -> active rule overconfidence penalty)
+  note NC2: Shuffled-label null world (invert sealed labels on D/D2 -> active rule overconfidence penalty)
   ostr s_nc2
   stp = ulong 0
   sfp = ulong 0
   sfn = ulong 0
   stn = ulong 0
-  for i ulong N_SEAL
+  for i ulong ns bound 128
     y_shuf = sub 1 get seal_tbl add mul i 8 7
     p = eval_pred_mask 1 i act_mask
     if eq y_shuf 1
@@ -607,11 +723,44 @@ fn run_neg_controls act_mask ulong act_lm ulong to void
   oflush
 end
 
+fn is_exp004_arg to bool
+  if lt ulong argcnt 2
+    ret false
+  end
+  r = argread 1 abuf 0 64
+  if ne r long len f_e4
+    ret false
+  end
+  for i ulong len f_e4 bound 16
+    if ne get abuf i get f_e4 i
+      ret false
+    end
+  end
+  ret true
+end
+
 fn main to int
-  ostr s_hdr
-  ostr s_cfg
-  oflush
-  init_schedules
+  if is_exp004_arg
+    put cfg_m 0 N_DISC4
+    put cfg_m 1 N_SEAL4
+    put cfg_m 2 BQ_BUDGET4
+    put cfg_m 3 PRNG_SEED4
+    put cfg_m 4 10
+    ostr s_e4h
+    ostr s_e4c
+    oflush
+    init_schedules_exp004
+  else
+    put cfg_m 0 N_DISC
+    put cfg_m 1 N_SEAL
+    put cfg_m 2 BQ_BUDGET
+    put cfg_m 3 PRNG_SEED
+    put cfg_m 4 9
+    ostr s_hdr
+    ostr s_cfg
+    oflush
+    init_schedules
+  end
   act_h = run_arm_active
   act_lm = get best_h 1
   rnd_h = run_arm_random

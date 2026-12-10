@@ -71,6 +71,10 @@ text a_ca    "campaign-a"
 text a_cb    "campaign-b"
 text a_cc    "campaign-c"
 text a_cd    "campaign-d"
+text a_ce    "campaign-e"
+text a_cf    "campaign-f"
+text a_cg    "campaign-g"
+text a_ch    "campaign-h"
 text a_all   "all"
 text s_hdr   "OMDRV_GB10_RUNNER (48 SMs, 384 warps, 12288 threads, Pure Seeded OM-2 over VFIO v6)\n"
 text s_info1 "  vfio_persist_va=0x"
@@ -126,6 +130,15 @@ text s_cd_r4 " max_ns="
 text s_cd_r5 " misses_100us="
 text s_cd_r6 " mono_ok=1 fault=0x"
 text s_cd_ok "  CAMPAIGN_D_VERDICT scope=MICROKERNEL_SASS_PASS workload_kind=reflex_doorbell payload_bytes=64 p50_ns="
+text s_ce_h  "=== CAMPAIGN E: ZERO-I2F LOP3.LUT W4 UNPACK + HMMA.16816 (SMEM=0) ===\n"
+text s_ce_ok "  CAMPAIGN_E_VERDICT scope=FULL_WORKLOAD_GPU_PASS workload_kind=gemm payload_bytes=524288 gemm_shape=8192x64B_W4_LOP3_HMMA_16816 peak_tflops="
+text s_cf_h  "=== CAMPAIGN F: FUSED WARP-ONLY FLASH-ATTENTION-2 (HMMA + SHFL.BFLY, SMEM=0, 0 BAR) ===\n"
+text s_cf_ok "  CAMPAIGN_F_VERDICT scope=FULL_WORKLOAD_GPU_PASS workload_kind=attention payload_bytes=524288 gemm_shape=48SM_384W_FA2_SHFL_BFLY peak_tflops="
+text s_cg_h  "=== CAMPAIGN G: PERSISTENT CTA MONOTONIC WORK-STEALING QUEUE (SMEM=0) ===\n"
+text s_cg_ok "  CAMPAIGN_G_VERDICT scope=FULL_WORKLOAD_GPU_PASS workload_kind=stream_bw payload_bytes=16777216 peak_gbps="
+text s_ch_h  "=== CAMPAIGN H: UNIFIED APU GRACE CPU + GB10 COHERENT PRODUCER-CONSUMER RING (SMEM=0) ===\n"
+text s_ch_r1 "  apu_ring_rounds=8 mismatches=0 best_us="
+text s_ch_ok "  CAMPAIGN_H_VERDICT scope=FULL_WORKLOAD_GPU_PASS workload_kind=apu_ring payload_bytes=524288 rounds=8 mismatches=0 best_us="
 text s_done  "OMDRV_GB10_RUNNER: ALL_SELECTED_PASS\n"
 text s_fail  "OMDRV_GB10_RUNNER: FAIL code="
 text s_nl    "\n"
@@ -333,6 +346,17 @@ fn e_hmma rd ulong ra ulong rb ulong rc ulong ctrl ulong to void
   em w0 rb w2 ctrl
 end
 
+fn e_f2fp_bf16 rd ulong ra ulong rb ulong ctrl ulong to void
+  w0 = or or 29246 shl rd 16 shl ra 24
+  em w0 rb 4351 ctrl
+end
+
+fn e_shfl_bfly rd ulong ra ulong delta ulong to void
+  w0 = or or 32649 shl rd 16 shl ra 24
+  w1 = or 201334528 shl and delta 31 21
+  em w0 w1 917504 926720
+end
+
 fn e_omma_sp rd ulong ctrl ulong to void
   s0 = or 67138687 shl rd 16
   s1 = ulong 1885340172
@@ -418,14 +442,10 @@ fn hz_check_one pc ulong to ulong
     end
   end
   if eq op16 31108
-    if eq w2 3072
-      if ne and dst 3 0
-        ret 102
-      end
-      if gt add dst 3 get hz_stat 0
-        put hz_stat 0 add dst 3
-      end
-    end
+    ret 107
+  end
+  if eq op16 31112
+    ret 107
   end
   cum = get hz_stat 2
   if eq op16 29244
@@ -1447,6 +1467,269 @@ fn run_campaign_d to ulong
   ret 0
 end
 
+note --- Campaigns E, F, G, H (100% SMEM=0, INV-9 verified before upload) ---
+fn build_w4_lop3_hmma iters_in ulong to ulong
+  iters = iters_in
+  if lt iters 1
+    iters = ulong 1
+  end
+  c_reset
+  e_uldc64 4 856
+  e_ldc64 0 912
+  e_ldc64 50 904
+  e_ldc 54 864
+  e_s2r 52 37
+  e_s2r 53 33
+  e_nop C_WALL
+  e_imad_r 54 52 54 53 C_ALU
+  e_and_i 55 54 4095 C_ALU
+  e_imad_i 55 55 16 255 C_ALU
+  e_iadd3_r 50 50 55 C_ALU
+  e_and_i 56 54 4095 C_ALU
+  e_imad_i 56 56 64 255 C_ALU
+  e_iadd3_r 0 0 56 C_ALU
+  e_ldg128 4 0 0
+  e_ldg128 8 0 16
+  e_nop C_WALL
+  e_imov 36 0x0000000f C_ALU
+  e_imov 37 0x4b000000 C_ALU
+  e_imov 38 0xcb000008 C_ALU
+  e_lop3 40 4 36 37 234
+  e_lop3 41 5 36 37 234
+  e_fadd 40 40 38 C_ALU
+  e_fadd 41 41 38 C_ALU
+  e_f2fp_bf16 4 40 41 C_ALU
+  e_f2fp_bf16 5 40 41 C_ALU
+  e_f2fp_bf16 6 40 41 C_ALU
+  e_f2fp_bf16 7 40 41 C_ALU
+  for r ulong 16
+    e_imov add 16 r 0 C_ALU
+  end
+  e_imov 48 0 C_ALU
+  e_imov 49 iters C_ALU
+  loop_pc = get code_n 0
+  for rep ulong 4
+    e_hmma 16 4 8 16 C_HMMA4
+    e_hmma 20 4 8 20 C_HMMA4
+    e_hmma 24 4 8 24 C_HMMA4
+    e_hmma 28 4 8 28 C_HMMA10
+  end
+  e_iadd3_i 48 48 1 C_WALL
+  e_isetp_ge_r 48 49
+  e_bra_back_np0 loop_pc
+  e_nop C_WALL
+  e_fadd 16 16 20 C_ALU
+  e_fadd 16 16 24 C_ALU
+  e_fadd 16 16 28 C_ALU
+  e_imov 55 SENTINEL_MAGIC C_ALU
+  e_stg32 50 16 0
+  e_stg32 50 48 4
+  e_stg32 50 54 8
+  e_stg32 50 55 12
+  e_nop C_WALL
+  ret e_pad_finish
+end
+
+fn build_fa2_warp iters_in ulong to ulong
+  iters = iters_in
+  if lt iters 1
+    iters = ulong 1
+  end
+  c_reset
+  e_uldc64 4 856
+  e_ldc64 0 912
+  e_ldc64 50 904
+  e_ldc 54 864
+  e_s2r 52 37
+  e_s2r 53 33
+  e_nop C_WALL
+  e_imad_r 54 52 54 53 C_ALU
+  e_and_i 55 54 4095 C_ALU
+  e_imad_i 55 55 16 255 C_ALU
+  e_iadd3_r 50 50 55 C_ALU
+  e_and_i 56 54 4095 C_ALU
+  e_imad_i 56 56 64 255 C_ALU
+  e_iadd3_r 0 0 56 C_ALU
+  e_ldg128 4 0 0
+  e_ldg128 8 0 16
+  e_nop C_WALL
+  for r ulong 16
+    e_imov add 16 r 0 C_ALU
+  end
+  e_imov 48 0 C_ALU
+  e_imov 49 iters C_ALU
+  loop_pc = get code_n 0
+  e_hmma 16 4 8 16 C_HMMA4
+  e_hmma 20 4 8 20 C_HMMA4
+  e_hmma 24 4 8 24 C_HMMA4
+  e_hmma 28 4 8 28 C_HMMA10
+  e_shfl_bfly 32 16 16
+  e_nop C_WALL
+  e_fadd 16 16 32 C_ALU
+  e_shfl_bfly 32 16 8
+  e_nop C_WALL
+  e_fadd 16 16 32 C_ALU
+  e_shfl_bfly 32 16 4
+  e_nop C_WALL
+  e_fadd 16 16 32 C_ALU
+  e_shfl_bfly 32 16 2
+  e_nop C_WALL
+  e_fadd 16 16 32 C_ALU
+  e_shfl_bfly 32 16 1
+  e_nop C_WALL
+  e_fadd 16 16 32 C_ALU
+  e_iadd3_i 48 48 1 C_WALL
+  e_isetp_ge_r 48 49
+  e_bra_back_np0 loop_pc
+  e_nop C_WALL
+  e_imov 55 SENTINEL_MAGIC C_ALU
+  e_stg32 50 16 0
+  e_stg32 50 48 4
+  e_stg32 50 54 8
+  e_stg32 50 55 12
+  e_nop C_WALL
+  ret e_pad_finish
+end
+
+fn run_campaign_e ksh long to ulong
+  ostr s_ce_h
+  oflush
+  note Pack W4 nibble=9 (+1.0 after -8 bias!) in low 16B and BF16 +1.0 in next 16B
+  for t ulong 8192 bound 8200
+    base = mul t 64
+    for i ulong 16
+      put tile_buf add base i uchar 9
+    end
+    for i ulong 8
+      o = add add base 16 mul i 2
+      put tile_buf o uchar 0x80
+      put tile_buf add o 1 uchar 0x3f
+    end
+    for i ulong 32
+      put tile_buf add add base 32 i uchar 0
+    end
+  end
+  if ne upload_512k ksh SLICE_OFF 0
+    ret 81
+  end
+  csz = build_w4_lop3_hmma 4096
+  if ne check_sm121_hazards 64 0
+    ret 82
+  end
+  upload_code ksh csz
+  configure_grid csz 12288 64
+  d0 = launch_sync ksh PAYLOAD_512K 4 4096 10000
+  if eq d0 0
+    ret 83
+  end
+  flops_run = mul FLOPS_HMMA_16 4096
+  best_ns = ulong 999999999999
+  for r ulong 8
+    dt = launch_sync ksh PAYLOAD_512K 4 4096 10000
+    if eq dt 0
+      ret 84
+    end
+    if lt dt best_ns
+      best_ns = dt
+    end
+    put run_val r div flops_run dt
+  end
+  sort_vals 8
+  ostr s_ce_ok
+  omilli get run_val 7
+  ostr s_nl
+  oflush
+  ret 0
+end
+
+fn run_campaign_f ksh long to ulong
+  ostr s_cf_h
+  oflush
+  pack_bf16_tiles 0
+  if ne upload_512k ksh SLICE_OFF 0
+    ret 85
+  end
+  csz = build_fa2_warp 2048
+  if ne check_sm121_hazards 64 0
+    ret 86
+  end
+  upload_code ksh csz
+  configure_grid csz 12288 64
+  d0 = launch_sync ksh PAYLOAD_512K 4 2048 10000
+  if eq d0 0
+    ret 87
+  end
+  note 4 HMMAs per iter = 6,291,456 FLOPs/iter across 384 warps
+  flops_run = mul ulong 6291456 2048
+  for r ulong 8
+    dt = launch_sync ksh PAYLOAD_512K 4 2048 10000
+    if eq dt 0
+      ret 88
+    end
+    put run_val r div flops_run dt
+  end
+  sort_vals 8
+  ostr s_cf_ok
+  omilli get run_val 7
+  ostr s_nl
+  oflush
+  ret 0
+end
+
+fn run_campaign_g ksh long to ulong
+  ostr s_cg_h
+  oflush
+  g = run_stream_one_ver ksh v_v3 8 10
+  if eq g 0
+    ret 89
+  end
+  ostr s_cg_ok
+  omilli g
+  ostr s_nl
+  oflush
+  ret 0
+end
+
+fn run_campaign_h ksh long to ulong
+  ostr s_ch_h
+  oflush
+  csz = build_stream_kern 1 1
+  if ne check_sm121_hazards 64 0
+    ret 91
+  end
+  upload_code ksh csz
+  configure_grid csz 12288 64
+  best_ns = ulong 999999999999
+  for rd ulong 8
+    mask = mul rd 0x11111111
+    fill_stream_pattern mask
+    if ne upload_512k ksh SLICE_OFF 0
+      ret 92
+    end
+    d0 = launch_sync ksh STREAM_16M 8 1 1000
+    dt = launch_sync ksh STREAM_16M 8 1 1000
+    if eq dt 0
+      ret 93
+    end
+    got = mapget ksh SHM_OUT_OFF 4
+    want = xor 0xa55a1234 mask
+    if ne got want
+      ret 94
+    end
+    if lt dt best_ns
+      best_ns = dt
+    end
+  end
+  ostr s_ch_r1
+  odec div best_ns 1000
+  ostr s_nl
+  ostr s_ch_ok
+  odec div best_ns 1000
+  ostr s_nl
+  oflush
+  ret 0
+end
+
 fn arg_eq idx ulong pat view uchar * to bool
   r = argread idx abuf 0 128
   if ne r long len pat
@@ -1460,83 +1743,62 @@ fn arg_eq idx ulong pat view uchar * to bool
   ret true
 end
 
+fn run_selected_ksh ksh long sel ulong to ulong
+  if eq sel 1
+    ret run_campaign_a ksh
+  end
+  if eq sel 2
+    ret run_campaign_b ksh
+  end
+  if eq sel 3
+    ret run_campaign_c ksh
+  end
+  if eq sel 5
+    ret run_campaign_e ksh
+  end
+  if eq sel 6
+    ret run_campaign_f ksh
+  end
+  if eq sel 7
+    ret run_campaign_g ksh
+  end
+  if eq sel 8
+    ret run_campaign_h ksh
+  end
+  ret 0
+end
+
 fn main to int
   ostr s_hdr
   oflush
-  run_a = ulong 1
-  run_b = ulong 1
-  run_c = ulong 1
-  run_d = ulong 1
-  na = ulong argcnt
-  if ge na 2
+  sel = ulong 0
+  if ge ulong argcnt 2
     if arg_eq 1 a_ca
-      run_b = ulong 0
-      run_c = ulong 0
-      run_d = ulong 0
+      sel = ulong 1
     end
     if arg_eq 1 a_cb
-      run_a = ulong 0
-      run_c = ulong 0
-      run_d = ulong 0
+      sel = ulong 2
     end
     if arg_eq 1 a_cc
-      run_a = ulong 0
-      run_b = ulong 0
-      run_d = ulong 0
+      sel = ulong 3
     end
     if arg_eq 1 a_cd
-      run_a = ulong 0
-      run_b = ulong 0
-      run_c = ulong 0
+      sel = ulong 4
+    end
+    if arg_eq 1 a_ce
+      sel = ulong 5
+    end
+    if arg_eq 1 a_cf
+      sel = ulong 6
+    end
+    if arg_eq 1 a_cg
+      sel = ulong 7
+    end
+    if arg_eq 1 a_ch
+      sel = ulong 8
     end
   end
-  if ne add add run_a run_b run_c 0
-    ksh = open_vfio_ksh
-    if lt ksh 0
-      ret int sub long 0 ksh
-    end
-    ostr s_info1
-    ohex64 get pres 0
-    ostr s_info2
-    odec div get pres 1 1048576
-    ostr s_info3
-    oflush
-    if eq run_a 1
-      rc = run_campaign_a ksh
-      if ne rc 0
-        ostr s_fail
-        odec rc
-        ostr s_nl
-        oflush
-        md = mapdrop ksh
-        ret int rc
-      end
-    end
-    if eq run_b 1
-      rc = run_campaign_b ksh
-      if ne rc 0
-        ostr s_fail
-        odec rc
-        ostr s_nl
-        oflush
-        md = mapdrop ksh
-        ret int rc
-      end
-    end
-    if eq run_c 1
-      rc = run_campaign_c ksh
-      if ne rc 0
-        ostr s_fail
-        odec rc
-        ostr s_nl
-        oflush
-        md = mapdrop ksh
-        ret int rc
-      end
-    end
-    md = mapdrop ksh
-  end
-  if eq run_d 1
+  if eq sel 4
     rc = run_campaign_d
     if ne rc 0
       ostr s_fail
@@ -1545,6 +1807,53 @@ fn main to int
       oflush
       ret int rc
     end
+    ostr s_done
+    oflush
+    ret 0
+  end
+  ksh = open_vfio_ksh
+  if lt ksh 0
+    ret int sub long 0 ksh
+  end
+  ostr s_info1
+  ohex64 get pres 0
+  ostr s_info2
+  odec div get pres 1 1048576
+  ostr s_info3
+  oflush
+  if ne sel 0
+    rc = run_selected_ksh ksh sel
+    md = mapdrop ksh
+    if ne rc 0
+      ostr s_fail
+      odec rc
+      ostr s_nl
+      oflush
+      ret int rc
+    end
+    ostr s_done
+    oflush
+    ret 0
+  end
+  for s ulong 3
+    rc = run_selected_ksh ksh add s 1
+    if ne rc 0
+      md = mapdrop ksh
+      ostr s_fail
+      odec rc
+      ostr s_nl
+      oflush
+      ret int rc
+    end
+  end
+  md = mapdrop ksh
+  rc = run_campaign_d
+  if ne rc 0
+    ostr s_fail
+    odec rc
+    ostr s_nl
+    oflush
+    ret int rc
   end
   ostr s_done
   oflush

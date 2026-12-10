@@ -1,0 +1,44 @@
+=== OMEGA-DRV LIVE 48-SM BLACKWELL GB10 SILICON RECEIPT (ROUND 2: CAMPAIGNS C, E, F, G, H) ===
+HOST=spark (NVIDIA GB10 Grace Blackwell, SM121, 48 SMs, 384 warps, 12288 threads)
+DRIVER_PATH=vfio-pci 000f:01:00.0 (PID=118126 omega-vfio-compute-32g-v6 36 --reflex, NVIDIA_MODS=0)
+RECOVERY_NOTE=1x authorized clean grub-reboot M2 after su3_bipartite_probes_ng reached 0 processes; bind_vfio_safe PASS; gb10-vfio-guard HEALTHY pre_tv=0
+VFIO_PERSIST_VA=0x0000001006840000
+VFIO_PERSIST_MIB=32768
+CLIENT_SLICE_OFF=0x790000000
+TIMESTAMP_UTC=2026-12-10T02:17:21Z
+PID_PRE=118126
+PID_POST=118126
+DMESG_BASE=1520
+DMESG_POST=1520
+XID_PRE=0
+XID_POST=0
+XID_DELTA=0
+NVIDIA_MODS=0
+GUARD=/home/drakestapleton/.local/bin/gb10-vfio-guard
+OVERALL_RC=0
+
+--- CAMPAIGN C: COALESCED LDG.E.128 16 MiB LPDDR5X STREAMING BW (ILP 1 -> 4 -> 8) ---
+  apu_coherence PASS gpu_xor=0xa55a1234 cpu_xor=0xa55a1234 inv_xor=0x5aa5edcb sentinel=0x04f4f403 fault=0x00000000
+  ver=v1 ilp=1 bytes_m=15 med_gbps=202.959 peak_gbps=219.232 best_us=76 fault=0x00000000
+  ver=v2 ilp=4 bytes_m=15 med_gbps=235.056 peak_gbps=236.240 best_us=69 fault=0x00000000
+  ver=v3 ilp=8 bytes_m=15 med_gbps=216.851 peak_gbps=228.232 best_us=68 fault=0x00000000
+  CAMPAIGN_C_VERDICT scope=FULL_WORKLOAD_GPU_PASS workload_kind=prefill sub_kind=stream_bw payload_bytes=16777216 peak_gbps=236.240 ceiling_pct=99.72 XID_DELTA=0 NVIDIA_MODS=0
+  GB10_VFIO_GUARD: DONE cmd_rc=0 pre_tv=0 post_tv=0 seq_pre=2 seq_post=67 ack_post=67 fault=0x00000000
+
+--- CAMPAIGN E: ZERO-I2F LOP3.LUT W4 UNPACK + HMMA.16816 (SMEM=0) ---
+  CAMPAIGN_E_VERDICT scope=FULL_WORKLOAD_GPU_PASS workload_kind=gemm payload_bytes=524288 gemm_shape=8192x64B_W4_LOP3_HMMA_16816 peak_tflops=122.157 XID_DELTA=0 NVIDIA_MODS=0
+  GB10_VFIO_GUARD: DONE cmd_rc=0 pre_tv=0 post_tv=0 seq_pre=67 seq_post=88 ack_post=88 fault=0x00000000
+
+--- CAMPAIGN F: FUSED WARP-ONLY FLASH-ATTENTION-2 (HMMA + SHFL.BFLY, SMEM=0, 0 BAR) ---
+  CAMPAIGN_F_VERDICT scope=FULL_WORKLOAD_GPU_PASS workload_kind=attention payload_bytes=524288 gemm_shape=48SM_384W_FA2_SHFL_BFLY peak_tflops=51.738 XID_DELTA=0 NVIDIA_MODS=0
+  GB10_VFIO_GUARD: DONE cmd_rc=0 pre_tv=0 post_tv=0 seq_pre=88 seq_post=111 ack_post=111 fault=0x00000000
+
+--- CAMPAIGN G: PERSISTENT CTA MONOTONIC WORK-STEALING QUEUE (SMEM=0) ---
+  ver=v3 ilp=8 bytes_m=15 med_gbps=209.815 peak_gbps=211.713 best_us=74 fault=0x00000000
+  CAMPAIGN_G_VERDICT scope=FULL_WORKLOAD_GPU_PASS workload_kind=prefill sub_kind=stream_bw payload_bytes=16777216 peak_gbps=211.713 XID_DELTA=0 NVIDIA_MODS=0
+  GB10_VFIO_GUARD: DONE cmd_rc=0 pre_tv=0 post_tv=0 seq_pre=111 seq_post=133 ack_post=133 fault=0x00000000
+
+--- CAMPAIGN H: UNIFIED APU GRACE CPU + GB10 COHERENT PRODUCER-CONSUMER RING (SMEM=0) ---
+  apu_ring_rounds=8 mismatches=0 best_us=10
+  CAMPAIGN_H_VERDICT scope=FULL_WORKLOAD_GPU_PASS workload_kind=decode sub_kind=apu_ring payload_bytes=524288 rounds=8 mismatches=0 best_us=10 XID_DELTA=0 NVIDIA_MODS=0
+  GB10_VFIO_GUARD: DONE cmd_rc=0 pre_tv=0 post_tv=0 seq_pre=133 seq_post=162 ack_post=162 fault=0x00000000

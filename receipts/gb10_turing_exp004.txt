@@ -1,0 +1,47 @@
+=== OMEGA-DRV TURING-GAIN ACTIVE VS RANDOM DISCOVERY RECEIPT (EXP-004, n=128) ===
+TIMESTAMP_UTC=2026-12-10T02:05:00Z
+PROFILE_ID=OMDRV01-GB10-TURING-EXP004-P2
+PREREG_FILE=docs/TURING_PROFILE_EXP004.md
+SEALED_D2_SHA256=90127b7e002285ecc0d37bcf9832d1debeb876a547612957374dd74ccdba558b
+TEST_QUERY_HISTORY=NONE
+SOURCE=src/omdrv_turing_autotune.om
+INSPECTOR_MAC=CLEAN (rc=0, max_regs=14, spill_regs=0)
+INSPECTOR_SPARK=CLEAN (rc=0, max_regs=14, spill_regs=0)
+BIT_EXACT_SHA256_MAC_SPARK=6b8c977348aafca0d2a62a8547014591fed4fdc3e3c2080400ece88b5da1e7cf
+TURING_SCORE_SELFTEST=SELF_TEST PASS 7/7 (bit-exact on MacBook & Spark)
+
+--- DISCOVERY & FREEZE BEFORE SEALED D2 (B_q=12, discovery_n=48, sealed_n=128, op_budget=64) ---
+ARM_A (OMEGA ACTIVE EXPERIMENT SELECTOR, argmax H_2(k/m)/cost):
+  queries: t=1..5 bisected consistent_H 63 -> 32 -> 16 -> 8 -> 4 -> 2 (split_h2_ub=999748,1000000,1000000,1000000,1000000)
+  FROZEN_RULE: k_preds=5 mask=62 L_M_bits=53 selection_count=2 ops_per_eval=30 (includes INV-9 QMD SMEM=0 guard)
+  DISCOVERY_COUNTS: tr_b1=4 tr_b0=8 tr_tp=4 tr_fp=0 tr_fn=0 tr_tn=8
+  SEALED_D2_COUNTS (n=128): se_tp=75 se_fp=0 se_fn=0 se_tn=53 (128/128 = 100.0% accuracy)
+  turing_score score 0 53 4 8 4 0 0 8 75 0 0 53:
+    L_D_given_B_ub=147274951 L_D_given_M_ub=15772839 DL_B_ub=147274951 DL_M_ub=68772839
+    T_ideal_ub=+78502112 T_ideal=+78.502112 T_ideal
+    T_specific_ub=+613297 T_specific=+0.613297 T_ideal/obs
+    T_vs_uniform_ub=+59227161 T_vs_uniform=+59.227161 T_ideal
+    verdict=POSITIVE_GAIN
+
+ARM_B (RANDOM EXPERIMENT CHOOSER, seed=0x20261214):
+  queries: t=1..12 consistent_H narrowed 63 -> 32 -> 16 -> 8
+  FROZEN_RULE: k_preds=3 mask=50 L_M_bits=33 selection_count=8 ops_per_eval=18
+  DISCOVERY_COUNTS: tr_b1=6 tr_b0=6 tr_tp=6 tr_fp=0 tr_fn=0 tr_tn=6
+  SEALED_D2_COUNTS (n=128): se_tp=75 se_fp=22 se_fn=0 se_tn=31 (106/128 = 82.8% accuracy, 22 false positives)
+  turing_score score 0 33 6 6 6 0 0 6 75 22 0 31:
+    L_D_given_B_ub=128000000 L_D_given_M_ub=95091218 DL_B_ub=128000000 DL_M_ub=128091218
+    T_ideal_ub=-91218 T_ideal=-0.091218 T_ideal
+    T_specific_ub=-712 T_specific=-0.000712 T_ideal/obs
+    T_vs_uniform_ub=-91218 T_vs_uniform=-0.091218 T_ideal
+    verdict=NEGATIVE_GAIN
+
+ACTIVE_VS_RANDOM_DELTA=+78.593330 T_ideal (+0.614009 T_ideal/obs)
+
+--- NEGATIVE CONTROLS (MANDATORY <= 0 TURINGS) ---
+NC1_LEMMA2_MEMORIZER (L_M=48 bits, defaults to B on D2):
+  turing_score score 0 48 4 4 0 0 4 4 0 0 64 64:
+    T_ideal_ub=-48000000 T_ideal=-48.000000 T_ideal T_specific=-0.375000 T_ideal/obs verdict=NEGATIVE_GAIN (PASS <= 0)
+
+NC2_SHUFFLED_NULL_WORLD (inverted sealed D2 labels):
+  turing_score score 0 53 4 4 4 0 0 4 0 75 53 0:
+    T_ideal_ub=-350195520 T_ideal=-350.195520 T_ideal T_specific=-2.735902 T_ideal/obs verdict=NEGATIVE_GAIN (PASS <= 0)

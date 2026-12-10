@@ -32,7 +32,7 @@ bf16_parity PASS pos_hex=0x43800000 neg_hex=0xc3800000 zero_hex=0x00000000 cpu_r
 ver=v1 mode=naive iters=8192 med_tf=123.574 peak_tf=123.778 best_us=1665 fault=0x00000000
 ver=v2 mode=l2_swizzle iters=8192 med_tf=123.670 peak_tf=123.694 best_us=1666 fault=0x00000000
 CAMPAIGN_B_VERDICT scope=FULL_WORKLOAD_GPU_PASS workload_kind=gemm payload_bytes=524288 gemm_shape=8192x64B_BF16_HMMA_16816_F32 peak_tflops=123.778 ulp_err=0 XID_DELTA=0 NVIDIA_MODS=0
-SILICON_HAZARD_DISCOVERY: Campaign B v3 attempted STS.32/LDS.128 at SMEM offset 4464 B under vfio_compute_v6 default QMD (qmd1[36] SMEM=0), causing clean PGRAPH stall (post_tv=2, fault=0x00000000, XID_DELTA=0, PID_POST=201107). Root cause fixed in omdrv_gb10_runner.om (SMEM STS/LDS gated to SMEM-allocated QMDs; 144B vs 128B SMEM kernels statically verified via Monk + Lean 4 OmegaDrvSm121Silicon.lean).
+SILICON_HAZARD_DISCOVERY: Campaign B v3 attempted STS.32/LDS.128 at SMEM offset 4464 B under vfio_compute_v6 default QMD (qmd1[36] SMEM=0), causing clean PGRAPH stall (post_tv=2, fault=0x00000000, XID_DELTA=0, PID_POST=201107). Root cause fixed in omdrv_gb10_runner.om (SMEM STS/LDS gated to SMEM-allocated QMDs; 144B vs 128B SMEM kernels statically verified via Monk + formal proof OmegaDrvSm121Silicon).
 
 --- CAMPAIGN C: COALESCED LDG.E.128 16 MiB LPDDR5X STREAMING BW & APU COHERENCE ---
 RUN_TS=2026-12-10T01:52:45Z

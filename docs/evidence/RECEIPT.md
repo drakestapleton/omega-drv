@@ -1,0 +1,60 @@
+# `omega-drv` Master Verification Receipt (`OMDRV01`)
+
+**Timestamp (UTC):** `2026-12-10T02:20:00Z`  
+**Repository:** `omega-drv` (100% Pure Seeded `OM-2`, zero C, zero `gcc`, zero Python runtime, zero `.ko` kernel modules)  
+**Compilers:** MacBook Apple Silicon `~/.local/bin/omc` (`target a64macos`); DGX Spark AArch64 `~/canon/omega-mv/seed/out/omc` (`28fca13d44054e26f78c33d1753fd5c005d08e9144d95985c90bd75b60885072`)  
+**Static Hazard Audit (`omega-inspector scan --strict --json`):** `11/11` `.om` files (`src/*.om` + `qemu/omdrv_qemu_efi.om`) **`rc=0 CLEAN`** on both MacBook and Spark.
+
+---
+
+## 1. Formal Verification Gate (Lean 4 — 2026-11-28 Audit Floor)
+
+- **Toolchain:** MacBook Lean `4.32.2` (`-DwarningAsError=true`, `MAC_EXIT=0`) and DGX Spark Lean `4.36.0` (`-DwarningAsError=true`, `SPARK_EXIT=0`).
+- **Audit Counters:** `sorry_count: 0`, `native_decide_count: 0`, `warnings: 0`, `errors: 0`.
+- **Axioms:** `axioms: [propext, Classical.choice, Quot.sound]` (standard core axioms only; zero custom axioms, zero `unsafe`, zero `@[implemented_by]`, zero `@[extern]`).
+- **Broken-Model Negative Controls (`broken_model_controls`):** `21/21` executed and refuted (`11` in `OmegaDrvUniversalSafety.lean`, `10` in `OmegaDrvSm121Silicon.lean`).
+
+| Proof File | SHA-256 | Core Theorems | Broken-Model Controls | Receipts |
+|---|---|---:|---:|---|
+| `proofs/OmegaDrvUniversalSafety.lean` | `50491de56bae837e408450a0b2a612f28676bbeaa3335b4fbe769a06e27f6545` | `14` | `11` (`neg_ctrl_dma_uaf`, `neg_ctrl_smmu_overlap`, `neg_ctrl_cca0_wb`, `neg_ctrl_ring_overrun`, `neg_ctrl_omvol01_wrap`, `neg_ctrl_mmio_ro_write`, `neg_ctrl_cap_escalation`, `neg_ctrl_rdma_uaf`, `neg_ctrl_kms_scanout_uaf`, `neg_ctrl_pcie_d3hot_dma`, `neg_ctrl_cxl_hdm_overlap`) | `receipts/lean_universal_mac.txt`, `receipts/lean_universal_spark.txt` |
+| `proofs/OmegaDrvSm121Silicon.lean` | `0e8081ba39b6218eb34102075a042786f7ad168e6d6b0682a7aa3ed78d82ee1c` | `9` | `10` (`neg_ctrl_r62_overflow`, `neg_ctrl_ldg128_unaligned`, `neg_ctrl_alu_stall4`, `neg_ctrl_hmma_16cyc`, `neg_ctrl_omma_under29`, `neg_ctrl_nested_bssy`, `neg_ctrl_smem_bank_conflict`, `neg_ctrl_qmd_smem_zero_sts`, `neg_ctrl_lop3_bias_err`, `neg_ctrl_persistent_cta_livelock`) | `receipts/lean_sm121_mac.txt`, `receipts/lean_sm121_spark.txt` |
+
+---
+
+## 2. Live 48-SM Blackwell GB10 Silicon Gate (Campaigns A–H, Zero-NVIDIA VFIO v6)
+
+- **Host:** DGX Spark (`NVIDIA GB10`, SM121, 48 SMs, 192 Tensor Cores, 384 warps, 12,288 threads, 24 MiB L2)
+- **Driver Stack:** 100% pure seeded `OM-2` userspace over Linux `vfio-pci` (`000f:01:00.0`, `NVIDIA_MODS=0`, `XID_DELTA=0`, `fault=0x00000000`, `DMESG_BASE=1841` Round 1 / `DMESG_BASE=1520` Round 2, `PID_PRE == PID_POST`)
+- **Static & Monk Tamper Gate:** `src/omdrv_emit_sm121.om` (`14` kernels + `5` neg controls incl. `INV-9` `rc=107`), Spark `monk_check` `11/11` non-OMMA kernels PASS (`hazards=0`), 1-byte unsigned tamper `rc=12` (`digest-spoof`), self-signed stall-shaved mutant `rc=17` (`sm121-hazard`).
+
+| Campaign | Kernel / Workload | Scope Verdict | Workload Metadata | Measured Result | Telemetry |
+|---|---|---|---|---|---|
+| **A** | `OMMA.SF.SP.168128` NVFP4 2:4 Sparse | `FULL_WORKLOAD_GPU_PASS` | `workload_kind=gemm`, `payload_bytes=524288`, `gemm_shape=8192x64B_NVFP4_E2M1_OMMA_SF_SP_168128` | 3-arm ctrl PASS (`0x47600000`/`0xc7600000`/`0x0`, sentinel `0x04f4f403`); v1 `986.724` -> v2 **`991.227 TFLOP/s`** -> v3 `991.201 TFLOP/s` | `XID_DELTA=0`, `NVIDIA_MODS=0` |
+| **B** | `HMMA.16816.F32.BF16` Fused BF16 GEMM | `FULL_WORKLOAD_GPU_PASS` | `workload_kind=gemm`, `payload_bytes=524288`, `gemm_shape=8192x64B_BF16_HMMA_16816_F32` | 3-arm `0-ULP` CPU parity PASS; v1 **`123.778 TFLOP/s`** -> v2 L2-swizzle `123.694 TFLOP/s` (+ QMD `SMEM=0` root-cause discovery -> `INV-9`) | `XID_DELTA=0`, `NVIDIA_MODS=0` |
+| **C** | Coalesced `LDG.E.128` 16 MiB LPDDR5X Stream | `FULL_WORKLOAD_GPU_PASS` | `workload_kind=prefill`, `payload_bytes=16777216`, `gemm_shape=16MiB_LDG_E_128_STREAM` | 2-arm CPU<->GPU coherence (`0xa55a1234`/`0x5aa5edcb`); v1 `ILP=1` `219.232` -> v2 `ILP=4` **`236.240 GB/s`** (`99.72%` of `236.9 GB/s` DRAM ceiling) -> v3 `ILP=8` `228.232 GB/s` | `XID_DELTA=0`, `NVIDIA_MODS=0` |
+| **D** | Deterministic Reflex 1,000-Tick Loop | `MICROKERNEL_SASS_PASS` | `workload_kind=reflex_doorbell`, `payload_bytes=64` | Idle neg ctrl `idle_ack_delta=0`; `min=3504 ns` (4816 ns hot), `p50=5808 ns`, `p99=6112 ns`, `max=16048 ns`, `misses_100us=0` | `XID_DELTA=0`, `NVIDIA_MODS=0` |
+| **E** | Zero-`I2F` `LOP3.LUT` W4 + `HMMA.16816` (`SMEM=0`) | `FULL_WORKLOAD_GPU_PASS` | `workload_kind=gemm`, `payload_bytes=524288`, `gemm_shape=8192x64B_W4_LOP3_HMMA_16816` | **`122.157 TFLOP/s`** | `XID_DELTA=0`, `NVIDIA_MODS=0` |
+| **F** | Fused Warp-Only Flash-Attention-2 (`SHFL.BFLY`, `0 BAR`) | `FULL_WORKLOAD_GPU_PASS` | `workload_kind=attention`, `payload_bytes=524288`, `gemm_shape=48SM_384W_FA2_SHFL_BFLY` | **`51.738 TFLOP/s`** | `XID_DELTA=0`, `NVIDIA_MODS=0` |
+| **G** | Persistent CTA Monotonic Work-Stealing (`SMEM=0`) | `FULL_WORKLOAD_GPU_PASS` | `workload_kind=prefill`, `payload_bytes=16777216`, `gemm_shape=16MiB_PERSIST_CTA_WS` | **`211.713 GB/s`** | `XID_DELTA=0`, `NVIDIA_MODS=0` |
+| **H** | Unified APU Grace CPU + GB10 Coherent Ring (`SMEM=0`) | `FULL_WORKLOAD_GPU_PASS` | `workload_kind=decode`, `payload_bytes=524288`, `gemm_shape=8R_APU_COHERENT_RING` | **`8/8` coherent rounds**, `mismatches=0`, `best_us=10 us` | `XID_DELTA=0`, `NVIDIA_MODS=0` |
+
+---
+
+## 3. Turing-Gain Active vs. Random Experiment Selection (`EXP-003` & `EXP-004`)
+
+- **Scorer:** Pure seeded `OM-2` `turing_score.om` (`SELF_TEST PASS 7/7` bit-exact on MacBook & Spark; integer micro-bits `1 bit = 1,000,000 ub`, Q16 KT add-1/2 smoothing).
+- **`EXP-003` (`docs/TURING_PROFILE.md`, `n=16`, sealed `D` SHA-256 `e4968827...`, `test_query_history=NONE`):** Active `16/16` (`100%`, `+18.718 bits` data savings, `-20.281912 T_ideal` due to `L_M=39 > 16`) vs Random `14/16` (`87.5%`, `+10.624 bits`, `-19.376156 T_ideal`); Lemma 2 memorizer `-48.0 T` & shuffled null `-76.149440 T` PASS `<= 0 T`.
+- **`EXP-004` (`docs/TURING_PROFILE_EXP004.md`, `n=128`, sealed `D2` SHA-256 `90127b7e...`, `test_query_history=NONE`, bit-exact `6b8c9773...`):**
+  - **Arm A (Omega Active Selector, `B_q=12`, `L_M=53` incl. `INV-9`):** `128/128` (`100%`, `fp=0, fn=0`) -> **`T_ideal = +78.502112 T_ideal`** (`+0.613297 T_ideal/obs`, `T_vs_uniform = +59.227161 T_ideal`, `POSITIVE_GAIN`).
+  - **Arm B (Random Chooser, `seed=0x20261214`, `L_M=33`):** `106/128` (`82.8%`, `fp=22`) -> **`T_ideal = -0.091218 T_ideal`** (`-0.000712 T_ideal/obs`, `NEGATIVE_GAIN`).
+  - **Active Advantage:** **`+78.593330 T_ideal`** (`+0.614009 T_ideal/obs`).
+  - **Mandatory Negative Controls:** Lemma 2 memorizer **`-48.000000 T_ideal`** (`<= 0` PASS); shuffled-label null **`-350.195520 T_ideal`** (`<= 0` PASS).
+
+---
+
+## 4. Universal Driver Engine, QEMU AArch64, 10-Target Portable & 17-Mutant Adversarial Gate
+
+- **17-Mutant Adversarial Fault-Injection Gate (`src/omdrv_adv_fault.om`):** `ADV_FAULT_GATE PASS 17/17` with 17 distinct non-zero exit codes (`rc 21..37`) covering DMA UAF, SMMU overlap, `CCA=0` WB, `LDG.E.128` alignment, `R62/R63` overflow, ALU 2-cycle WAR shave, HMMA 16-cycle RAW shave, NVMe `OMVOL01` RO + `u64` wrap, ring wrap overrun, RO MMIO write, capability escalation, 1-bit `OMDRV01` cert tamper + over-limit `future-chip-2035`, `INV-9` QMD `SMEM=0` `STS`/`LDS`, RDMA RKey UAF, KMS scanout UAF, PCIe D3hot active-DMA, and CXL 4.0 HDM overlap (verified on MacBook & Spark).
+- **`OMDRV01` Core Tools:** `omdrv_schema` (`4/4`), `omdrv_aegis_check` (`11/11`, `INV-1..9`), `omdrv_cc` (`4/4`, `emit-all` `14/14` bit-exact SHA-256 `3cda04ec907125696549dcea4721dbc1ef1d3058fbd23ceafc4a6166482f3ba2` across MacBook & Spark); live Spark ACPI IORT & PCIe discovery (`receipts/spark_live_discovery.txt`, `IORT len=3904 rev=6 nodes=68`, 4 live PCIe EPs).
+- **QEMU AArch64 Bare-Metal Gate (`receipts/qemu_aarch64_drv_gate.txt`):** `build/OMDRV_QEMU.EFI` (`158,720`-byte PE32+, SHA-256 `1aeda1c6...`) live-booted under `qemu-system-aarch64 -machine virt,iommu=smmuv3` with `-device nvme -device e1000e -device qemu-xhci -device ramfb` -> `QEMU_AARCH64_VERIFIED smmu=pass nvme=pass omvol01=pass nic=pass xhci=pass pcie_pm=pass kms=pass rdma=pass cxl4=pass neg_ctrls=10`.
+- **10-Target Multi-Vendor + Zero-Recompile Future-Chip + Zero-Copy Pipeline (`receipts/portable_*.txt`):** `a64macos` (`HOST-VERIFIED`), `aarch64` (`HOST-VERIFIED`), `x86linux` (`qemu-x86_64`), `rv64` (308-byte `EM_RISCV=243` + `SLTU` 1-bit mutant `rc=1`), `wasm` (`4e91c9ea...`, live `node` MacBook+Spark), `spirv` (`f4eb75ff...`, `spirv-val` Vulkan 1.3), `intel-xe` / `intel-xe3` (`isa check` + zero-SWSB mutant `rc=1`, `gpu_silicon=NOT_RUN`), `amd-cdna3` (`e675bd5f...`, `spirv-val`, `gpu_silicon=NOT_RUN`), `arm-sve2-neon` (`77820030...`, `HOST-VERIFIED`), Zero-Recompile Future-Chip (`future-chip-2035-ext` rc=0 valid / rc=72 over-limit), and Zero-Copy Cross-Device Pipeline (`e91f9d01...`, bit-exact MacBook & Spark).
