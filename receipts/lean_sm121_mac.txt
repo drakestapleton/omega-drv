@@ -6,6 +6,8 @@ Lean (version 4.32.2, arm64-apple-darwin24.6.0, commit f3b06c705e6c85f5314019d5d
 'OmegaDrvSm121Silicon.sm121_smem_128b_8way_collision' depends on axioms: [propext, Quot.sound]
 'OmegaDrvSm121Silicon.sm121_l0i_cap_and_fp8_reflex' depends on axioms: [propext, Classical.choice, Quot.sound]
 'OmegaDrvSm121Silicon.sm121_qmd_smem_guard' depends on axioms: [propext, Quot.sound]
+'OmegaDrvSm121Silicon.sm121_lop3_w4_exact' depends on axioms: [propext, Quot.sound]
+'OmegaDrvSm121Silicon.sm121_persistent_cta_progress' depends on axioms: [propext, Quot.sound]
 'OmegaDrvSm121Silicon.neg_ctrl_r62_overflow' depends on axioms: [propext, Quot.sound]
 'OmegaDrvSm121Silicon.neg_ctrl_ldg128_unaligned' does not depend on any axioms
 'OmegaDrvSm121Silicon.neg_ctrl_alu_stall4' depends on axioms: [propext, Quot.sound]
@@ -14,4 +16,6 @@ Lean (version 4.32.2, arm64-apple-darwin24.6.0, commit f3b06c705e6c85f5314019d5d
 'OmegaDrvSm121Silicon.neg_ctrl_nested_bssy' depends on axioms: [propext]
 'OmegaDrvSm121Silicon.neg_ctrl_smem_bank_conflict' does not depend on any axioms
 'OmegaDrvSm121Silicon.neg_ctrl_qmd_smem_zero_sts' depends on axioms: [propext, Quot.sound]
+'OmegaDrvSm121Silicon.neg_ctrl_lop3_bias_err' does not depend on any axioms
+'OmegaDrvSm121Silicon.neg_ctrl_persistent_cta_livelock' depends on axioms: [propext, Quot.sound]
 MAC_EXIT=0

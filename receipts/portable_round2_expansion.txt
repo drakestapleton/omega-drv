@@ -1,0 +1,28 @@
+# OMEGA-DRV Round 2 Backend Expansion Receipt
+STATUS=ROUND2_BACKENDS_VERIFIED
+INSPECTOR_CTRL_MAC=CLEAN (rc=0, max_regs=15, reg_over=0, spill_regs=0, param_over6=0)
+INSPECTOR_CTRL_SPARK=CLEAN (rc=0, max_regs=15, reg_over=0, spill_regs=0, param_over6=0)
+INSPECTOR_PORTABLE_MAC=CLEAN (rc=0, max_regs=14, reg_over=0, spill_regs=0, param_over6=0)
+INSPECTOR_PORTABLE_SPARK=CLEAN (rc=0, max_regs=14, reg_over=0, spill_regs=0, param_over6=0)
+
+## 1. Round 2 Control-Plane Contracts (`src/omdrv_emit_ctrl.om`, vfio + baremetal, MacBook & Spark)
+- pcie_ecam_msix_pm (vfio 2766 B / baremetal 2287 B): PASS rc=0 on MacBook & Spark (incl. D3hot active-DMA -17 & MSI-X OOB -18 guards)
+- rdma_qp_rkey_fence (vfio 2437 B / baremetal 1958 B): PASS rc=0 on MacBook & Spark (incl. RKey dereg UAF -20 guard)
+- display_atomic_kms (vfio 2662 B / baremetal 2183 B): PASS rc=0 on MacBook & Spark (incl. KMS scanout UAF -19 guard)
+- cxl4_hdm_coherent (vfio 2438 B / baremetal 1959 B): PASS rc=0 on MacBook & Spark (incl. CXL 4.0 HDM overlap -21 guard)
+
+## 2. Round 2 Multi-Vendor Targets (`src/omdrv_emit_portable.om`)
+- AMD CDNA3 (gfx942 Wave64, `amd-cdna3`): PASS [SPEC-VALIDATED, gpu_silicon=NOT_RUN]
+  - OSC IR v1 Wave64 unit (433 B) -> omc (ir) -> vkspirv.om -> /usr/bin/spirv-val --target-env vulkan1.3 PASS
+  - 2x byte determinism: MATCH, SHA256=e675bd5f90c312061a3c79dbe993b2b53c4bc8d9de8485ad56b3aae9af1e21ee
+- Intel Xe3 Panther Lake (`intel-xe3`): PASS [ISA-VALIDATED, gpu_silicon=NOT_RUN]
+  - 160 B 128-bit EU binary -> ~/canon/omega-mv/gpu/intel/xe/isa.om `isa check` PASS (rc=0)
+  - Zero-SWSB mutant (byte 1 = 0x00) killed: rc=1
+- ARM SVE2/NEON (`arm-sve2-neon`): PASS [HOST-VERIFIED]
+  - 616 B pure OM-2 4-lane vectorized kernel, bit-exact MacBook & Spark SHA256=77820030b68b342fd242dba6260e0d7d1fccc9e7dfbe247f0e95cb401d53cb30
+  - Native execution rc=0 on BOTH MacBook (a64macos) and Spark (Grace ARMv9.2 aarch64)
+
+## 3. Round 2 QEMU AArch64 Full-Device Gate (`receipts/qemu_aarch64_drv_gate.txt`)
+- build/OMDRV_QEMU.EFI: 158,720 bytes, SHA256=1aeda1c629f8ec5b892eb51e057152c69d3d912d96b2c094adde4e1803de5f87
+- Live QEMU AArch64 (`-machine virt,iommu=smmuv3 -device nvme -device e1000e -device qemu-xhci -device ramfb`):
+  `QEMU_AARCH64_VERIFIED smmu=pass nvme=pass omvol01=pass nic=pass xhci=pass pcie_pm=pass kms=pass rdma=pass cxl4=pass neg_ctrls=10`

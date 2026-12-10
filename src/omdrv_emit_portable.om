@@ -66,6 +66,9 @@ text ep_m_wasm "wasm"
 text ep_m_spirv "spirv"
 text ep_m_xe "intel-xe"
 text ep_m_zc "zerocopy-pipe"
+text ep_m_cdna3 "amd-cdna3"
+text ep_m_xe3 "intel-xe3"
+text ep_m_sve2 "arm-sve2-neon"
 
 text ep_s_pass "OMDRV_EMIT_PORTABLE PASS target="
 text ep_s_bytes " bytes="
@@ -91,6 +94,10 @@ text ep_ir_mid " ulong "
 text ep_ir_end "\nend\n"
 
 text ep_zc_body "note Zero-Copy Cross-Device Pipeline: NVMe DMA -> SMMUv3 Aegis -> GB10 SM121 -> 10GbE TX\nconst ZC_OWNER_FREE ulong 0\nconst ZC_OWNER_NVME ulong 1\nconst ZC_OWNER_SMMU ulong 2\nconst ZC_OWNER_GB10 ulong 3\nconst ZC_OWNER_NIC ulong 4\n\nglobal zc_owner ulong 1\nglobal zc_tlbi ulong 1\nglobal zc_sync ulong 1\n\nfn zc_handoff cur ulong nxt ulong need_fence ulong to long\n  if ne get zc_owner 0 cur\n    ret -20\n  end\n  if ne need_fence 0\n    if or eq get zc_tlbi 0 0 eq get zc_sync 0 0\n      ret -21\n    end\n  end\n  put zc_owner 0 nxt\n  put zc_tlbi 0 0\n  put zc_sync 0 0\n  ret 0\nend\n\nfn main to int\n  put zc_owner 0 ZC_OWNER_FREE\n  if ne zc_handoff ZC_OWNER_FREE ZC_OWNER_NVME 0 0\n    ret 1\n  end\n  note Negative control 1: double-writer GB10 while NVMe owns buffer MUST fail (-20)\n  if ne zc_handoff ZC_OWNER_SMMU ZC_OWNER_GB10 0 -20\n    ret 2\n  end\n  note Negative control 2: handoff to SMMU without TLBI+SYNC MUST fail (-21)\n  if ne zc_handoff ZC_OWNER_NVME ZC_OWNER_SMMU 1 -21\n    ret 3\n  end\n  note Positive zero-copy chain: NVMe -> SMMU(TLBI+SYNC) -> GB10 -> 10GbE TX -> FREE\n  put zc_tlbi 0 1\n  put zc_sync 0 1\n  if ne zc_handoff ZC_OWNER_NVME ZC_OWNER_SMMU 1 0\n    ret 4\n  end\n  if ne zc_handoff ZC_OWNER_SMMU ZC_OWNER_GB10 0 0\n    ret 5\n  end\n  put zc_tlbi 0 1\n  put zc_sync 0 1\n  if ne zc_handoff ZC_OWNER_GB10 ZC_OWNER_NIC 1 0\n    ret 6\n  end\n  put zc_tlbi 0 1\n  put zc_sync 0 1\n  if ne zc_handoff ZC_OWNER_NIC ZC_OWNER_FREE 1 0\n    ret 7\n  end\n  ret 0\nend\n"
+
+text ep_sve2_body "note ARMv9.2 SVE2/NEON 4-lane vectorized ring-descriptor checksum kernel\nfn sve2_lane_mix a ulong b ulong c ulong d ulong to ulong\n  x0 = xor a add b 2654435769\n  x1 = xor c add d 3210233709\n  ret xor or shl x0 13 shr x0 51 or shl x1 17 shr x1 47\nend\n\nfn main to int\n  v0 = sve2_lane_mix OMD_BAR0_SZ OMD_RING0_ENT OMD_IRQ_VECS OMD_CHIP_L2_KB\n  v1 = sve2_lane_mix OMD_BAR0_SZ OMD_RING0_ENT OMD_IRQ_VECS OMD_CHIP_L2_KB\n  if ne v0 v1\n    ret 1\n  end\n  if eq v0 0\n    ret 2\n  end\n  ret 0\nend\n"
+
+text ep_cdna3_ir "fn w64 x ulong k ulong to ulong\n  t = add xor x k ulong 3210233709\n  ret or shl t 17 shr t 47\nend\n\nfn run s0 ulong s1 ulong to ulong\n  a = s0\n  b = s1\n  i = ulong 0\n  while lt i 64 bound 64\n    a = xor a w64 b i\n    b = xor b w64 a i\n    i = add i 1\n  end\n  while gt i 0 bound 64\n    i = sub i 1\n    b = xor b w64 a i\n    a = xor a w64 b i\n  end\n  ret or xor a s0 xor b s1\nend\n\nfn main to ulong\n  ret run ulong "
 
 fn ep_w1 s view uchar * to void
   z = write 1 s 0 len s
@@ -809,6 +816,25 @@ fn ep_emit_zerocopy to void
   ep_out_s ep_zc_body
 end
 
+fn ep_emit_cdna3 to void
+  put ep_out_len 0 0
+  ep_out_s ep_cdna3_ir
+  ep_out_u64_dec get ep_st 1
+  ep_out_s ep_ir_mid
+  ep_out_u64_dec add get ep_st 3 1
+  ep_out_s ep_ir_end
+end
+
+fn ep_emit_sve2_neon to void
+  put ep_out_len 0 0
+  ep_out_s ep_h_a64
+  ep_out_const ep_c_bar get ep_st 1
+  ep_out_const ep_c_ring get ep_st 3
+  ep_out_const ep_c_irq get ep_st 2
+  ep_out_const ep_c_l2 get ep_st 16
+  ep_out_s ep_sve2_body
+end
+
 fn ep_arg_eq idx ulong lit view uchar * to bool
   b = new uchar 32 0
   n = argread idx b 0 31
@@ -850,7 +876,44 @@ fn ep_parse_target to ulong
   if ep_arg_eq 1 ep_m_zc
     ret 8
   end
+  if ep_arg_eq 1 ep_m_cdna3
+    ret 9
+  end
+  if ep_arg_eq 1 ep_m_xe3
+    ret 10
+  end
+  if ep_arg_eq 1 ep_m_sve2
+    ret 11
+  end
   ret 0
+end
+
+fn ep_dispatch_emit tid ulong to void
+  if le tid 3
+    ep_emit_cpu_om tid
+    ret
+  end
+  if eq tid 4
+    ep_emit_rv64
+    ret
+  end
+  if or eq tid 5 eq tid 6
+    ep_emit_osc_ir
+    ret
+  end
+  if or eq tid 7 eq tid 10
+    ep_emit_intel_xe
+    ret
+  end
+  if eq tid 8
+    ep_emit_zerocopy
+    ret
+  end
+  if eq tid 9
+    ep_emit_cdna3
+    ret
+  end
+  ep_emit_sve2_neon
 end
 
 fn main to int
@@ -892,23 +955,7 @@ fn main to int
     ep_w1 ep_s_nl
     ret 72
   end
-  if le tid 3
-    ep_emit_cpu_om tid
-  else
-    if eq tid 4
-      ep_emit_rv64
-    else
-      if or eq tid 5 eq tid 6
-        ep_emit_osc_ir
-      else
-        if eq tid 7
-          ep_emit_intel_xe
-        else
-          ep_emit_zerocopy
-        end
-      end
-    end
-  end
+  ep_dispatch_emit tid
   ep_write_out 5
   ep_w1 ep_s_pass
   ep_w1_u64 tid

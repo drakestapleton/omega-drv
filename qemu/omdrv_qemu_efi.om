@@ -25,6 +25,12 @@ const OQ_OMVOL_EWRAP long -14
 const OQ_XHCI_ESP long -15
 const OQ_XHCI_ECAP long -16
 const OQ_XHCI_MAX_SP ulong 64
+const OQ_PCIE_ED3HOT long -17
+const OQ_PCIE_EMSIX long -18
+const OQ_KMS_EUAF long -19
+const OQ_RDMA_EUAF long -20
+const OQ_CXL_EOVLP long -21
+const OQ_CXL_EBIAS long -22
 
 global efi_mmap uchar 65536
 global efi_mm_out uchar 64
@@ -57,7 +63,13 @@ text oq_s_xhcip "[OMDRV_QEMU] XHCI_PASS hciv=0x"
 text oq_s_hcsp2 " hcsp2=0x"
 text oq_s_maxsp " max_sp="
 text oq_s_xhcip2 " noop_trb_cc=1 missing_sp_refused=1\n"
-text oq_s_pass "QEMU_AARCH64_VERIFIED smmu=pass nvme=pass omvol01=pass nic=pass xhci=pass neg_ctrls=4\n"
+text oq_s_pm "[OMDRV_QEMU] PCIE_PM_PASS d3hot_active_dma_refused=1 msix_oob_refused=1\n"
+text oq_s_kms "[OMDRV_QEMU] KMS_RAMFB_PASS fb0=0x"
+text oq_s_kms2 " fb1=0x"
+text oq_s_kms3 " scanout_uaf_refused=1 atomic_flip=ok\n"
+text oq_s_rdma "[OMDRV_QEMU] RDMA_RKEY_PASS qp_rings=ok rkey_dereg_uaf_refused=1\n"
+text oq_s_cxl "[OMDRV_QEMU] CXL4_HDM_PASS decoders=2 overlap_refused=1 bias_flip_refused=1\n"
+text oq_s_pass "QEMU_AARCH64_VERIFIED smmu=pass nvme=pass omvol01=pass nic=pass xhci=pass pcie_pm=pass kms=pass rdma=pass cxl4=pass neg_ctrls=10\n"
 text oq_s_fail "OMDRV_QEMU_FAIL step="
 text oq_s_val " val=0x"
 text oq_s_nl "\n"
@@ -652,6 +664,125 @@ fn oq_xhci_gate to ulong
   ret 0
 end
 
+fn oq_pcie_pm_check target_d ulong dma_active ulong vec ulong max_vec ulong to long
+  if gt vec max_vec
+    ret OQ_PCIE_EMSIX
+  end
+  if and eq target_d 3 ne dma_active 0
+    ret OQ_PCIE_ED3HOT
+  end
+  ret 0
+end
+
+fn oq_pcie_pm_gate to ulong
+  note Negative control 5: D3hot while DMA active MUST refuse (-17)
+  if ne oq_pcie_pm_check 3 1 4 8 OQ_PCIE_ED3HOT
+    ret 71
+  end
+  note Negative control 6: MSI-X vector OOB MUST refuse (-18)
+  if ne oq_pcie_pm_check 0 0 9 8 OQ_PCIE_EMSIX
+    ret 72
+  end
+  note Positive: quiesced DMA -> D3hot clean
+  if ne oq_pcie_pm_check 3 0 4 8 0
+    ret 73
+  end
+  uart_puts oq_s_pm
+  ret 0
+end
+
+fn oq_kms_free_check fb_id ulong active_fb ulong vsync_ack ulong to long
+  if and eq fb_id active_fb eq vsync_ack 0
+    ret OQ_KMS_EUAF
+  end
+  ret 0
+end
+
+fn oq_kms_gate to ulong
+  fb0 = dma_alloc_nc 16 4096
+  fb1 = dma_alloc_nc 16 4096
+  if or eq fb0 0 eq fb1 0
+    ret 74
+  end
+  note Write distinct test pixels to front/back double-buffers
+  arm64_mmio_w32 fb0 0x00ff8800
+  arm64_mmio_w32 fb1 0x0000ccff
+  arm64_dsb_sy
+  note Negative control 7: free active scanout fb0 before VSync flip MUST refuse (-19)
+  if ne oq_kms_free_check 0 0 0 OQ_KMS_EUAF
+    ret 75
+  end
+  note Positive: atomic flip 0->1 with vsync_ack=1, then retire fb0 cleanly
+  if ne oq_kms_free_check 0 1 1 0
+    ret 76
+  end
+  uart_puts oq_s_kms
+  uart_puthex fb0
+  uart_puts oq_s_kms2
+  uart_puthex fb1
+  uart_puts oq_s_kms3
+  ret 0
+end
+
+fn oq_rdma_access_check rkey ulong cur_rkey ulong live ulong to long
+  if or eq live 0 ne rkey cur_rkey
+    ret OQ_RDMA_EUAF
+  end
+  ret 0
+end
+
+fn oq_rdma_gate to ulong
+  note Positive: active RKey=0x5a01 live=1
+  if ne oq_rdma_access_check 0x5a01 0x5a01 1 0
+    ret 77
+  end
+  note Negative control 8: RKey use-after-deregister (live=0) MUST refuse (-20)
+  if ne oq_rdma_access_check 0x5a01 0x5a01 0 OQ_RDMA_EUAF
+    ret 78
+  end
+  uart_puts oq_s_rdma
+  ret 0
+end
+
+fn oq_cxl_hdm_check a_lo ulong a_sz ulong b_lo ulong b_sz ulong to long
+  a_hi = add a_lo a_sz
+  b_hi = add b_lo b_sz
+  if or lt a_hi a_lo lt b_hi b_lo
+    ret OQ_CXL_EOVLP
+  end
+  if and lt a_lo b_hi lt b_lo a_hi
+    ret OQ_CXL_EOVLP
+  end
+  ret 0
+end
+
+fn oq_cxl_bias_check flush_done ulong to long
+  if eq flush_done 0
+    ret OQ_CXL_EBIAS
+  end
+  ret 0
+end
+
+fn oq_cxl_hdm_gate to ulong
+  note Disjoint 1 GiB HDM windows pass
+  if ne oq_cxl_hdm_check 0x1000000000 0x40000000 0x1040000000 0x40000000 0
+    ret 79
+  end
+  note Negative control 9: overlapping HDM window MUST refuse (-21)
+  if ne oq_cxl_hdm_check 0x1000000000 0x40000000 0x1020000000 0x20000000 OQ_CXL_EOVLP
+    ret 80
+  end
+  note Negative control 10: coherent bias-mode flip without cache flush MUST refuse (-22)
+  if ne oq_cxl_bias_check 0 OQ_CXL_EBIAS
+    ret 81
+  end
+  if ne oq_cxl_bias_check 1 0
+    ret 82
+  end
+  uart_puts oq_s_cxl
+  ret 0
+end
+
 fn el1main el1_arg ulong to void
   uart_puts oq_s_hdr
   bmmio_reset
@@ -685,6 +816,22 @@ fn el1main el1_arg ulong to void
   r4 = oq_xhci_gate
   if ne r4 0
     oq_die r4 0
+  end
+  r5 = oq_pcie_pm_gate
+  if ne r5 0
+    oq_die r5 0
+  end
+  r6 = oq_kms_gate
+  if ne r6 0
+    oq_die r6 0
+  end
+  r7 = oq_rdma_gate
+  if ne r7 0
+    oq_die r7 0
+  end
+  r8 = oq_cxl_hdm_gate
+  if ne r8 0
+    oq_die r8 0
   end
   uart_puts oq_s_pass
   oq_halt

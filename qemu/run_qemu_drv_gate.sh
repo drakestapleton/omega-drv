@@ -59,6 +59,7 @@ timeout 60 "$QEMU_BIN" \
   -netdev user,id=net0 \
   -device e1000e,netdev=net0 \
   -device qemu-xhci \
+  -device ramfb \
   -serial file:"$TMP/qemu.log" </dev/null >/dev/null 2>&1 || true
 
 tr -d '\r' < "$TMP/qemu.log" > "$TMP/qemu_clean.log"
@@ -89,6 +90,10 @@ grep -q '\[OMDRV_QEMU\] SMMU_AEGIS_PASS' "$TMP/qemu_clean.log"
 grep -q '\[OMDRV_QEMU\] NVME_PASS' "$TMP/qemu_clean.log"
 grep -q '\[OMDRV_QEMU\] NIC_PASS' "$TMP/qemu_clean.log"
 grep -q '\[OMDRV_QEMU\] XHCI_PASS' "$TMP/qemu_clean.log"
+grep -q '\[OMDRV_QEMU\] PCIE_PM_PASS' "$TMP/qemu_clean.log"
+grep -q '\[OMDRV_QEMU\] KMS_RAMFB_PASS' "$TMP/qemu_clean.log"
+grep -q '\[OMDRV_QEMU\] RDMA_RKEY_PASS' "$TMP/qemu_clean.log"
+grep -q '\[OMDRV_QEMU\] CXL4_HDM_PASS' "$TMP/qemu_clean.log"
 grep -q 'QEMU_AARCH64_VERIFIED' "$TMP/qemu_clean.log"
 
 echo "PASS: QEMU_AARCH64_VERIFIED ($EFI_BYTES bytes, sha256=$EFI_SHA)"

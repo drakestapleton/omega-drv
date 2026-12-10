@@ -80,7 +80,9 @@ text ec_s_fn_ring "fn drv_ring_next idx ulong to ulong\n  ret and add idx 1 DRV_
 text ec_s_fn_aegis "fn drv_aegis_unmap_fence mapped ulong tlbi_done ulong sync_done ulong to long\n  if eq mapped 1\n    ret -10\n  end\n  if or eq tlbi_done 0 eq sync_done 0\n    ret -11\n  end\n  ret 0\nend\n\n"
 text ec_s_nvme_fn "fn drv_omvol01_guard lba ulong nblk ulong to long\n  if eq nblk 0\n    ret 0\n  end\n  end_lba = add lba sub nblk 1\n  if lt end_lba lba\n    ret -14\n  end\n  i = ulong 0\n  while lt i 128 bound 128\n    plo = add 2048 mul i 16384\n    phi = add plo 4095\n    if and le lba phi ge end_lba plo\n      ret -13\n    end\n    i = add i 1\n  end\n  ret 0\nend\n\n"
 text ec_s_xhci_fn "fn drv_xhci_sp_guard hcsp2 ulong dcbaa0 ulong to long\n  hi = and shr hcsp2 21 31\n  lo = and shr hcsp2 27 31\n  max_sp = or shl hi 5 lo\n  if gt max_sp 64\n    ret -16\n  end\n  if and gt max_sp 0 eq dcbaa0 0\n    ret -15\n  end\n  ret 0\nend\n\n"
-text ec_s_vfio_main "fn main to int\n  if ne drv_mmio_guard DRV_REG0_OFF DRV_REG0_WIDTH 0 DRV_REG0_MODE 0\n    ret 1\n  end\n  if ne drv_mmio_guard 0 4 1 1 -4\n    ret 2\n  end\n  if ne drv_aegis_unmap_fence 1 0 0 -10\n    ret 3\n  end\n  if ne drv_aegis_unmap_fence 0 1 0 -11\n    ret 4\n  end\n  if ne drv_aegis_unmap_fence 0 1 1 0\n    ret 5\n  end\n  if gt DRV_RING0_ENT 0\n    nx = drv_ring_next DRV_RING0_MASK\n    if ne nx 0\n      ret 6\n    end\n  end\n  ret 0\nend\n"
+text ec_s_r2_pm_kms "fn drv_pcie_pm_guard target_d ulong dma_act ulong vec ulong max_v ulong to long\n  if gt vec max_v\n    ret -18\n  end\n  if and eq target_d 3 ne dma_act 0\n    ret -17\n  end\n  ret 0\nend\n\nfn drv_kms_flip_guard fb_id ulong act_fb ulong vsync_ok ulong to long\n  if and eq fb_id act_fb eq vsync_ok 0\n    ret -19\n  end\n  ret 0\nend\n\n"
+text ec_s_r2_rdma_cxl "fn drv_rdma_rkey_guard rk ulong cur_rk ulong live ulong to long\n  if or eq live 0 ne rk cur_rk\n    ret -20\n  end\n  ret 0\nend\n\nfn drv_cxl4_hdm_guard alo ulong asz ulong blo ulong bsz ulong to long\n  ahi = add alo asz\n  bhi = add blo bsz\n  if or lt ahi alo lt bhi blo\n    ret -21\n  end\n  if and lt alo bhi lt blo ahi\n    ret -21\n  end\n  ret 0\nend\n\n"
+text ec_s_vfio_main "fn main to int\n  if ne drv_mmio_guard DRV_REG0_OFF DRV_REG0_WIDTH 0 DRV_REG0_MODE 0\n    ret 1\n  end\n  if ne drv_mmio_guard 0 4 1 1 -4\n    ret 2\n  end\n  if ne drv_aegis_unmap_fence 1 0 0 -10\n    ret 3\n  end\n  if ne drv_aegis_unmap_fence 0 1 0 -11\n    ret 4\n  end\n  if ne drv_aegis_unmap_fence 0 1 1 0\n    ret 5\n  end\n  if gt DRV_RING0_ENT 0\n    nx = drv_ring_next DRV_RING0_MASK\n    if ne nx 0\n      ret 6\n    end\n  end\n  if ne drv_pcie_pm_guard 3 1 0 DRV_IRQ_VECS -17\n    ret 7\n  end\n  if ne drv_kms_flip_guard 0 0 0 -19\n    ret 8\n  end\n  if ne drv_rdma_rkey_guard 23041 23041 0 -20\n    ret 9\n  end\n  if ne drv_cxl4_hdm_guard 4096 4096 4096 4096 -21\n    ret 10\n  end\n  ret 0\nend\n"
 text ec_s_bm_fn "fn drv_bm_fence_write base ulong off ulong val ulong to long\n  if ne drv_mmio_guard off 4 1 2 0\n    ret -3\n  end\n  z = add base off\n  if eq z 0\n    ret -5\n  end\n  if eq val 0\n    ret 0\n  end\n  ret 0\nend\n"
 
 text ec_s_pass1 "OMDRV_EMIT_CTRL PASS mode="
@@ -836,6 +838,8 @@ fn ec_emit_kernel is_bm ulong to void
   ec_emit_s ec_s_fn_mmio
   ec_emit_s ec_s_fn_ring
   ec_emit_s ec_s_fn_aegis
+  ec_emit_s ec_s_r2_pm_kms
+  ec_emit_s ec_s_r2_rdma_cxl
   kind = get ec_st 12
   if eq kind 2
     ec_emit_s ec_s_nvme_fn

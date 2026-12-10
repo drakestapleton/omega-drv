@@ -602,6 +602,277 @@ theorem neg_ctrl_cap_escalation :
   have h1 := hsub 1 (by decide)
   exact Bool.noConfusion h1
 
+
+/-! ## 9. Round 2 Next-Gen Universal Driver Theorems (RDMA, KMS, PCIe PM, CXL 4.0) -/
+
+/-! ### 9a. RDMA RKey Zero-Use-After-Deregister -/
+
+structure RdmaMrState where
+  rkeyValid   : Nat → Bool
+  qpBound     : Nat → Bool
+  inflightWqe : Nat → Nat
+  mrFreed     : Nat → Bool
+
+def updateNat (f : Nat → Nat) (k v : Nat) : Nat → Nat :=
+  fun x => if x = k then v else f x
+
+/-- No deregistered/freed RDMA Memory Region may retain a valid RKey, an active
+    QP binding, or non-zero in-flight WQEs. -/
+def RdmaZeroUafInv (s : RdmaMrState) : Prop :=
+  ∀ rk : Nat, s.mrFreed rk = true →
+    s.rkeyValid rk = false ∧ s.qpBound rk = false ∧ s.inflightWqe rk = 0
+
+def rdmaInvalidateRkey (s : RdmaMrState) (rk : Nat) : RdmaMrState :=
+  { s with rkeyValid := updateBool s.rkeyValid rk false }
+
+def rdmaDrainQp (s : RdmaMrState) (rk : Nat) : RdmaMrState :=
+  if s.rkeyValid rk = false then
+    { s with
+      qpBound     := updateBool s.qpBound rk false
+      inflightWqe := updateNat s.inflightWqe rk 0 }
+  else s
+
+def rdmaDeregFree (s : RdmaMrState) (rk : Nat) : RdmaMrState :=
+  if s.rkeyValid rk = false ∧ s.qpBound rk = false ∧ s.inflightWqe rk = 0 then
+    { s with mrFreed := updateBool s.mrFreed rk true }
+  else s
+
+def rdmaTeardown (s : RdmaMrState) (rk : Nat) : RdmaMrState :=
+  rdmaDeregFree (rdmaDrainQp (rdmaInvalidateRkey s rk) rk) rk
+
+/-- Theorem 8 (`rdma_rkey_zero_uaf`): Executing `invalidate -> drain QP -> deregister/free`
+    preserves `RdmaZeroUafInv` and guarantees the freed MR has `rkeyValid = false`,
+    `qpBound = false`, and `inflightWqe = 0`. -/
+theorem rdma_rkey_zero_uaf (s : RdmaMrState) (rk : Nat) (hinv : RdmaZeroUafInv s) :
+    RdmaZeroUafInv (rdmaTeardown s rk) ∧
+    (rdmaTeardown s rk).mrFreed rk = true ∧
+    (rdmaTeardown s rk).rkeyValid rk = false ∧
+    (rdmaTeardown s rk).inflightWqe rk = 0 := by
+  have hinv1 : RdmaZeroUafInv (rdmaInvalidateRkey s rk) := by
+    intro q hq
+    have h0 := hinv q hq
+    refine ⟨?_, h0.2.1, h0.2.2⟩
+    by_cases hqr : q = rk
+    · subst hqr; simp [rdmaInvalidateRkey, updateBool]
+    · simp [rdmaInvalidateRkey, updateBool, hqr, h0.1]
+  have hrk1 : (rdmaInvalidateRkey s rk).rkeyValid rk = false := by
+    simp [rdmaInvalidateRkey, updateBool]
+  have hinv2 : RdmaZeroUafInv (rdmaDrainQp (rdmaInvalidateRkey s rk) rk) := by
+    intro q hq
+    simp [rdmaDrainQp, hrk1] at hq ⊢
+    have h0 := hinv1 q hq
+    refine ⟨h0.1, ?_, ?_⟩
+    · by_cases hqr : q = rk
+      · subst hqr; simp [updateBool]
+      · simp [updateBool, hqr, h0.2.1]
+    · by_cases hqr : q = rk
+      · subst hqr; simp [updateNat]
+      · simp [updateNat, hqr, h0.2.2]
+  have hrk2 : (rdmaDrainQp (rdmaInvalidateRkey s rk) rk).rkeyValid rk = false := by
+    simp [rdmaDrainQp, hrk1]
+  have hqp2 : (rdmaDrainQp (rdmaInvalidateRkey s rk) rk).qpBound rk = false := by
+    simp [rdmaDrainQp, hrk1, updateBool]
+  have hwqe2 : (rdmaDrainQp (rdmaInvalidateRkey s rk) rk).inflightWqe rk = 0 := by
+    simp [rdmaDrainQp, hrk1, updateNat]
+  have hinv3 : RdmaZeroUafInv (rdmaTeardown s rk) := by
+    intro q hq
+    unfold rdmaTeardown rdmaDeregFree at hq ⊢
+    simp [hrk2, hqp2, hwqe2] at hq ⊢
+    by_cases hqr : q = rk
+    · subst hqr; exact ⟨hrk2, hqp2, hwqe2⟩
+    · simp [updateBool, hqr] at hq
+      exact hinv2 q hq
+  have hfree3 : (rdmaTeardown s rk).mrFreed rk = true := by
+    unfold rdmaTeardown rdmaDeregFree
+    simp [hrk2, hqp2, hwqe2, updateBool]
+  have hpost := hinv3 rk hfree3
+  exact ⟨hinv3, hfree3, hpost.1, hpost.2.2⟩
+
+/-- Negative Control 8 (`neg_ctrl_rdma_uaf`): Freeing an RDMA MR while its RKey
+    is still valid and an in-flight WQE remains violates `RdmaZeroUafInv`. -/
+theorem neg_ctrl_rdma_uaf :
+    ∃ (s : RdmaMrState), ¬ RdmaZeroUafInv s := by
+  let broken : RdmaMrState :=
+    { rkeyValid   := fun rk => decide (rk = 9)
+      qpBound     := fun rk => decide (rk = 9)
+      inflightWqe := fun rk => if rk = 9 then 1 else 0
+      mrFreed     := fun rk => decide (rk = 9) }
+  refine ⟨broken, ?_⟩
+  intro hinv
+  have h9 := hinv 9 (by decide)
+  have hv : broken.rkeyValid 9 = true := by decide
+  rw [hv] at h9
+  exact Bool.noConfusion h9.1
+
+
+/-! ### 9b. Atomic KMS Double-Buffer Zero-Tear & Zero-Scanout-UAF -/
+
+structure KmsState where
+  frontBuf      : Nat
+  backBuf       : Nat
+  vsyncComplete : Bool
+  freedBuf      : Nat → Bool
+
+/-- Atomic KMS double-buffer invariant: front (scanout) and back (draw) buffers
+    are strictly distinct (zero tearing) and neither is freed (zero scanout UAF). -/
+def KmsSafeInv (s : KmsState) : Prop :=
+  s.frontBuf ≠ s.backBuf ∧
+  s.freedBuf s.frontBuf = false ∧
+  s.freedBuf s.backBuf = false
+
+def kmsAtomicFlip (s : KmsState) : KmsState :=
+  if s.vsyncComplete = true then
+    { s with frontBuf := s.backBuf, backBuf := s.frontBuf, vsyncComplete := false }
+  else s
+
+def kmsRetireBuf (s : KmsState) (b : Nat) : KmsState :=
+  if b ≠ s.frontBuf ∧ b ≠ s.backBuf then
+    { s with freedBuf := updateBool s.freedBuf b true }
+  else s
+
+/-- Theorem 9 (`kms_atomic_flip_safe`): Both VSync-gated `kmsAtomicFlip` and
+    guarded `kmsRetireBuf` strictly preserve `KmsSafeInv` (zero tearing, zero
+    scanout use-after-free). -/
+theorem kms_atomic_flip_safe (s : KmsState) (b : Nat) (hinv : KmsSafeInv s) :
+    KmsSafeInv (kmsAtomicFlip s) ∧ KmsSafeInv (kmsRetireBuf s b) := by
+  rcases hinv with ⟨hne, hf, hb⟩
+  constructor
+  · by_cases hv : s.vsyncComplete = true
+    · simp [kmsAtomicFlip, hv, KmsSafeInv]
+      exact ⟨fun h => hne h.symm, hb, hf⟩
+    · simp [kmsAtomicFlip, hv, KmsSafeInv, hne, hf, hb]
+  · by_cases hok : b ≠ s.frontBuf ∧ b ≠ s.backBuf
+    · simp [kmsRetireBuf, hok, KmsSafeInv, hne]
+      have h1 : s.frontBuf ≠ b := fun h => hok.1 h.symm
+      have h2 : s.backBuf ≠ b := fun h => hok.2 h.symm
+      exact ⟨by simp [updateBool, h1, hf], by simp [updateBool, h2, hb]⟩
+    · simp [kmsRetireBuf, hok, KmsSafeInv, hne, hf, hb]
+
+/-- Negative Control 9 (`neg_ctrl_kms_scanout_uaf`): Freeing the active scanout
+    `frontBuf` violates `KmsSafeInv`. -/
+theorem neg_ctrl_kms_scanout_uaf :
+    ∃ (s : KmsState), ¬ KmsSafeInv s := by
+  let broken : KmsState :=
+    { frontBuf := 0, backBuf := 1, vsyncComplete := false
+      freedBuf := fun b => decide (b = 0) }
+  refine ⟨broken, ?_⟩
+  intro hinv
+  have hf : broken.freedBuf broken.frontBuf = true := by decide
+  have hinv_f := hinv.2.1
+  rw [hf] at hinv_f
+  exact Bool.noConfusion hinv_f
+
+
+/-! ### 9c. PCIe MSI-X Vector Bounds & D3hot DMA-Quiesce -/
+
+inductive PciePowerState where
+  | d0
+  | d3hot
+  deriving DecidableEq, Repr
+
+structure PcieDevState where
+  power       : PciePowerState
+  busMasterEn : Bool
+  activeDma   : Nat
+  msixMaxVec  : Nat
+  msixVec     : Nat
+  deriving DecidableEq, Repr
+
+/-- PCIe power-management and MSI-X safety predicate: vector index is strictly
+    within `msixMaxVec`, and `D3hot` requires Bus Master Enable cleared and zero
+    active DMA transactions. -/
+def PciePmSafe (s : PcieDevState) : Prop :=
+  s.msixVec < s.msixMaxVec ∧
+  (s.power = .d3hot → s.busMasterEn = false ∧ s.activeDma = 0)
+
+def pcieEnterD3hot (s : PcieDevState) : PcieDevState :=
+  { s with power := .d3hot, busMasterEn := false, activeDma := 0 }
+
+/-- Theorem 10 (`pcie_pm_dma_quiesce`): Transitioning any MSI-X-valid PCIe
+    device into `D3hot` via `pcieEnterD3hot` preserves MSI-X vector bounds and
+    guarantees `busMasterEn = false` and `activeDma = 0`. -/
+theorem pcie_pm_dma_quiesce (s : PcieDevState) (hvec : s.msixVec < s.msixMaxVec) :
+    PciePmSafe (pcieEnterD3hot s) ∧
+    (pcieEnterD3hot s).busMasterEn = false ∧
+    (pcieEnterD3hot s).activeDma = 0 := by
+  refine ⟨⟨hvec, fun _ => ⟨rfl, rfl⟩⟩, rfl, rfl⟩
+
+/-- Negative Control 10 (`neg_ctrl_pcie_d3hot_dma`): Entering `D3hot` while DMA
+    is still active (`activeDma = 1`, `busMasterEn = true`) violates `PciePmSafe`. -/
+theorem neg_ctrl_pcie_d3hot_dma :
+    ∃ (s : PcieDevState), ¬ PciePmSafe s := by
+  let broken : PcieDevState := ⟨.d3hot, true, 1, 32, 0⟩
+  refine ⟨broken, ?_⟩
+  intro hsafe
+  have hd3 := hsafe.2 rfl
+  exact Bool.noConfusion hd3.1
+
+
+/-! ### 9d. CXL 4.0 HDM Non-Overlapping Coherent Decoder -/
+
+inductive CxlBiasMode where
+  | hostBias
+  | devBias
+  deriving DecidableEq, Repr
+
+structure HdmDecoder where
+  decoderId : Nat
+  base      : Nat
+  len       : Nat
+  committed : Bool
+  bias      : CxlBiasMode
+  deriving DecidableEq, Repr
+
+def inHdm (d : HdmDecoder) (addr : Nat) : Prop :=
+  d.base ≤ addr ∧ addr < d.base + d.len
+
+def hdmDisjoint (d1 d2 : HdmDecoder) : Prop :=
+  d1.base + d1.len ≤ d2.base ∨ d2.base + d2.len ≤ d1.base
+
+def HdmTableSafe (tbl : List HdmDecoder) : Prop :=
+  (∀ d ∈ tbl, d.committed = true → d.len > 0) ∧
+  (∀ d1 ∈ tbl, ∀ d2 ∈ tbl,
+    d1.committed = true → d2.committed = true →
+    d1.decoderId ≠ d2.decoderId → hdmDisjoint d1 d2)
+
+def flipBias (d : HdmDecoder) : HdmDecoder :=
+  { d with bias := match d.bias with | .hostBias => .devBias | .devBias => .hostBias }
+
+/-- Theorem 11 (`cxl_hdm_disjoint`): In any admitted CXL 4.0 HDM decoder table,
+    (a) no host physical address belongs to two distinct committed HDM decoders, and
+    (b) coherent bias-mode flips (`hostBias <-> devBias`) preserve `HdmTableSafe`. -/
+theorem cxl_hdm_disjoint (tbl : List HdmDecoder) (hsafe : HdmTableSafe tbl) :
+    (∀ d1 ∈ tbl, ∀ d2 ∈ tbl,
+      d1.committed = true → d2.committed = true →
+      d1.decoderId ≠ d2.decoderId →
+      ∀ addr : Nat, ¬ (inHdm d1 addr ∧ inHdm d2 addr)) ∧
+    HdmTableSafe (tbl.map flipBias) := by
+  constructor
+  · intro d1 h1 d2 h2 hc1 hc2 hne addr ⟨ha1, ha2⟩
+    have hdisj := hsafe.2 d1 h1 d2 h2 hc1 hc2 hne
+    unfold inHdm at ha1 ha2
+    unfold hdmDisjoint at hdisj
+    omega
+  · constructor
+    · intro d hd hc
+      rcases List.mem_map.mp hd with ⟨d0, hd0, rfl⟩
+      exact hsafe.1 d0 hd0 hc
+    · intro d1 h1 d2 h2 hc1 hc2 hne
+      rcases List.mem_map.mp h1 with ⟨a1, ha1, rfl⟩
+      rcases List.mem_map.mp h2 with ⟨a2, ha2, rfl⟩
+      exact hsafe.2 a1 ha1 a2 ha2 hc1 hc2 hne
+
+/-- Negative Control 11 (`neg_ctrl_cxl_hdm_overlap`): Two committed CXL 4.0 HDM
+    decoders with overlapping HPA windows violate `HdmTableSafe`. -/
+theorem neg_ctrl_cxl_hdm_overlap :
+    ∃ (tbl : List HdmDecoder), ¬ HdmTableSafe tbl := by
+  let d1 : HdmDecoder := ⟨0, 0x10000, 0x20000, true, .hostBias⟩
+  let d2 : HdmDecoder := ⟨1, 0x20000, 0x20000, true, .devBias⟩
+  refine ⟨[d1, d2], ?_⟩
+  intro hsafe
+  have hdisj := hsafe.2 d1 (List.Mem.head _) d2 (List.Mem.tail _ (List.Mem.head _)) rfl rfl (by decide)
+  exact (by decide : ¬ (0x10000 + 0x20000 ≤ 0x20000 ∨ 0x20000 + 0x20000 ≤ 0x10000)) hdisj
+
 end OmegaDrvUniversalSafety
 
 /-! ## Explicit `#print axioms` Audit Checks -/
@@ -616,6 +887,10 @@ end OmegaDrvUniversalSafety
 #print axioms OmegaDrvUniversalSafety.future_table_sound
 #print axioms OmegaDrvUniversalSafety.cap_monotone
 #print axioms OmegaDrvUniversalSafety.zero_copy_handoff_safe
+#print axioms OmegaDrvUniversalSafety.rdma_rkey_zero_uaf
+#print axioms OmegaDrvUniversalSafety.kms_atomic_flip_safe
+#print axioms OmegaDrvUniversalSafety.pcie_pm_dma_quiesce
+#print axioms OmegaDrvUniversalSafety.cxl_hdm_disjoint
 #print axioms OmegaDrvUniversalSafety.neg_ctrl_dma_uaf
 #print axioms OmegaDrvUniversalSafety.neg_ctrl_smmu_overlap
 #print axioms OmegaDrvUniversalSafety.neg_ctrl_cca0_wb
@@ -623,3 +898,7 @@ end OmegaDrvUniversalSafety
 #print axioms OmegaDrvUniversalSafety.neg_ctrl_omvol01_wrap
 #print axioms OmegaDrvUniversalSafety.neg_ctrl_mmio_ro_write
 #print axioms OmegaDrvUniversalSafety.neg_ctrl_cap_escalation
+#print axioms OmegaDrvUniversalSafety.neg_ctrl_rdma_uaf
+#print axioms OmegaDrvUniversalSafety.neg_ctrl_kms_scanout_uaf
+#print axioms OmegaDrvUniversalSafety.neg_ctrl_pcie_d3hot_dma
+#print axioms OmegaDrvUniversalSafety.neg_ctrl_cxl_hdm_overlap

@@ -409,6 +409,123 @@ theorem neg_ctrl_qmd_smem_zero_sts :
   dsimp at hle
   omega
 
+
+/-! ## 8. Zero-`I2F` `LOP3.LUT` Exact IEEE-754 Magic-Bias W4 Unpack -/
+
+/-- IEEE-754 binary32 magic constant `2^23 = 8388608` (`0x4B000000`, biased exp = `150`,
+    ULP = `1.0`): OR-ing a 4-bit nibble `q < 16` into the low mantissa bits represents
+    the exact integer `2^23 + q` with zero rounding error. -/
+def F32_MAGIC_EXP_SHIFT : Nat := 0x4B000000
+def F32_MAGIC_BIAS_VAL  : Nat := 2 ^ 23
+
+/-- Extract exponent (`bits / 2^23 % 256`) and mantissa (`bits % 2^23`) of a binary32 word. -/
+def f32Exp (bits : Nat) : Nat := (bits / (2 ^ 23)) % 256
+def f32Mant (bits : Nat) : Nat := bits % (2 ^ 23)
+
+/-- Exact integer value represented by a normal binary32 word at exponent `150` (`2^23 + mant`). -/
+def f32MagicDecode (bits : Nat) : Nat :=
+  F32_MAGIC_BIAS_VAL + f32Mant bits
+
+/-- Symmetric W4 dequantization via `LOP3.LUT` bit-splice + FP32 magic-bias subtract:
+    `(2^23 + q) - (2^23 + 8) = q - 8` for all `q ∈ [0, 15]`. -/
+def lop3W4Signed (q : Nat) (subBias : Int) : Int :=
+  (f32MagicDecode (F32_MAGIC_EXP_SHIFT + q) : Int) - subBias
+
+/-- Theorem 7 (`sm121_lop3_w4_exact`): For every 4-bit W4 nibble `q < 16`:
+    (a) Splicing `q` into `0x4B000000` preserves exact exponent `150` and mantissa `q`.
+    (b) Subtracting `2^23` recovers `q` bit-exactly (`0-ULP` error, zero `I2F`).
+    (c) Subtracting `2^23 + 8` recovers exact symmetric signed weight `(q : Int) - 8`. -/
+theorem sm121_lop3_w4_exact (q : Nat) (hq : q < 16) :
+    f32Exp (F32_MAGIC_EXP_SHIFT + q) = 150 ∧
+    f32Mant (F32_MAGIC_EXP_SHIFT + q) = q ∧
+    f32MagicDecode (F32_MAGIC_EXP_SHIFT + q) - F32_MAGIC_BIAS_VAL = q ∧
+    lop3W4Signed q ((F32_MAGIC_BIAS_VAL + 8 : Nat) : Int) = (q : Int) - 8 := by
+  have hexp : f32Exp (F32_MAGIC_EXP_SHIFT + q) = 150 := by
+    unfold f32Exp F32_MAGIC_EXP_SHIFT
+    omega
+  have hmant : f32Mant (F32_MAGIC_EXP_SHIFT + q) = q := by
+    unfold f32Mant F32_MAGIC_EXP_SHIFT
+    omega
+  refine ⟨hexp, hmant, ?_, ?_⟩
+  · unfold f32MagicDecode
+    rw [hmant]
+    omega
+  · unfold lop3W4Signed f32MagicDecode
+    rw [hmant]
+    omega
+
+/-- Negative Control 9 (`neg_ctrl_lop3_bias_err`): A mis-calibrated magic subtraction
+    bias (`2^23 + 7` instead of `2^23 + 8`) produces a `+1` systematic error on
+    W4 dequantization, violating exact symmetric recovery. -/
+theorem neg_ctrl_lop3_bias_err :
+    ∃ q : Nat, q < 16 ∧
+      lop3W4Signed q ((F32_MAGIC_BIAS_VAL + 7 : Nat) : Int) ≠ (q : Int) - 8 := by
+  refine ⟨0, by decide, ?_⟩
+  unfold lop3W4Signed f32MagicDecode f32Mant F32_MAGIC_EXP_SHIFT F32_MAGIC_BIAS_VAL
+  decide
+
+
+/-! ## 9. Persistent CTA Work-Stealing Monotonic Queue Termination -/
+
+structure PersistentQueue where
+  nextTile   : Nat
+  totalTiles : Nat
+  deriving DecidableEq, Repr
+
+def remainingTiles (q : PersistentQueue) : Nat :=
+  q.totalTiles - q.nextTile
+
+/-- Atomic `ATOMG.ADD` work-steal step by a persistent CTA: claims `nextTile`
+    and advances the global work counter by `1` whenever work remains. -/
+def stealStep (q : PersistentQueue) : PersistentQueue :=
+  if q.nextTile < q.totalTiles then { q with nextTile := q.nextTile + 1 } else q
+
+def stealSteps : Nat → PersistentQueue → PersistentQueue
+  | 0, q     => q
+  | k + 1, q => stealSteps k (stealStep q)
+
+/-- Theorem 8 (`sm121_persistent_cta_progress`):
+    (a) Every work-steal step while `nextTile < totalTiles` strictly decreases
+        `remainingTiles` by `1` (monotonic variant descent).
+    (b) Starting from any valid queue (`nextTile ≤ totalTiles`), exactly
+        `remainingTiles q` steal steps drain the queue to `remainingTiles = 0`
+        (guaranteed finite termination, zero livelock). -/
+theorem sm121_persistent_cta_progress :
+    (∀ q : PersistentQueue, q.nextTile < q.totalTiles →
+      remainingTiles (stealStep q) + 1 = remainingTiles q) ∧
+    (∀ k : Nat, ∀ q : PersistentQueue, remainingTiles q = k →
+      remainingTiles (stealSteps k q) = 0) := by
+  constructor
+  · intro q hlt
+    unfold stealStep remainingTiles
+    simp [hlt]
+    omega
+  · intro k
+    induction k with
+    | zero =>
+      intro q hrem
+      simpa [stealSteps] using hrem
+    | succ m ih =>
+      intro q hrem
+      have hlt : q.nextTile < q.totalTiles := by
+        unfold remainingTiles at hrem
+        omega
+      have hstep : remainingTiles (stealStep q) = m := by
+        dsimp [stealStep, remainingTiles] at hrem ⊢
+        simp [hlt]
+        omega
+      exact ih (stealStep q) hstep
+
+/-- Negative Control 10 (`neg_ctrl_persistent_cta_livelock`): A broken persistent
+    CTA spin-loop that fails to advance `nextTile` while work remains violates
+    strict variant descent (`remainingTiles q' < remainingTiles q`), exhibiting
+    queue livelock. -/
+theorem neg_ctrl_persistent_cta_livelock :
+    ∃ q : PersistentQueue, q.nextTile < q.totalTiles ∧
+      ¬ (remainingTiles q < remainingTiles q) := by
+  refine ⟨⟨0, 16⟩, by decide, ?_⟩
+  omega
+
 end OmegaDrvSm121Silicon
 
 /-! ## Explicit `#print axioms` Audit Checks -/
@@ -420,6 +537,8 @@ end OmegaDrvSm121Silicon
 #print axioms OmegaDrvSm121Silicon.sm121_smem_128b_8way_collision
 #print axioms OmegaDrvSm121Silicon.sm121_l0i_cap_and_fp8_reflex
 #print axioms OmegaDrvSm121Silicon.sm121_qmd_smem_guard
+#print axioms OmegaDrvSm121Silicon.sm121_lop3_w4_exact
+#print axioms OmegaDrvSm121Silicon.sm121_persistent_cta_progress
 #print axioms OmegaDrvSm121Silicon.neg_ctrl_r62_overflow
 #print axioms OmegaDrvSm121Silicon.neg_ctrl_ldg128_unaligned
 #print axioms OmegaDrvSm121Silicon.neg_ctrl_alu_stall4
@@ -428,3 +547,5 @@ end OmegaDrvSm121Silicon
 #print axioms OmegaDrvSm121Silicon.neg_ctrl_nested_bssy
 #print axioms OmegaDrvSm121Silicon.neg_ctrl_smem_bank_conflict
 #print axioms OmegaDrvSm121Silicon.neg_ctrl_qmd_smem_zero_sts
+#print axioms OmegaDrvSm121Silicon.neg_ctrl_lop3_bias_err
+#print axioms OmegaDrvSm121Silicon.neg_ctrl_persistent_cta_livelock

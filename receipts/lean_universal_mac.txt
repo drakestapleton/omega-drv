@@ -9,6 +9,10 @@ Lean (version 4.32.2, arm64-apple-darwin24.6.0, commit f3b06c705e6c85f5314019d5d
 'OmegaDrvUniversalSafety.future_table_sound' depends on axioms: [propext]
 'OmegaDrvUniversalSafety.cap_monotone' depends on axioms: [propext]
 'OmegaDrvUniversalSafety.zero_copy_handoff_safe' depends on axioms: [propext]
+'OmegaDrvUniversalSafety.rdma_rkey_zero_uaf' depends on axioms: [propext]
+'OmegaDrvUniversalSafety.kms_atomic_flip_safe' depends on axioms: [propext]
+'OmegaDrvUniversalSafety.pcie_pm_dma_quiesce' does not depend on any axioms
+'OmegaDrvUniversalSafety.cxl_hdm_disjoint' depends on axioms: [propext, Quot.sound]
 'OmegaDrvUniversalSafety.neg_ctrl_dma_uaf' does not depend on any axioms
 'OmegaDrvUniversalSafety.neg_ctrl_smmu_overlap' does not depend on any axioms
 'OmegaDrvUniversalSafety.neg_ctrl_cca0_wb' depends on axioms: [propext]
@@ -16,4 +20,8 @@ Lean (version 4.32.2, arm64-apple-darwin24.6.0, commit f3b06c705e6c85f5314019d5d
 'OmegaDrvUniversalSafety.neg_ctrl_omvol01_wrap' depends on axioms: [propext, Quot.sound]
 'OmegaDrvUniversalSafety.neg_ctrl_mmio_ro_write' does not depend on any axioms
 'OmegaDrvUniversalSafety.neg_ctrl_cap_escalation' does not depend on any axioms
+'OmegaDrvUniversalSafety.neg_ctrl_rdma_uaf' does not depend on any axioms
+'OmegaDrvUniversalSafety.neg_ctrl_kms_scanout_uaf' does not depend on any axioms
+'OmegaDrvUniversalSafety.neg_ctrl_pcie_d3hot_dma' does not depend on any axioms
+'OmegaDrvUniversalSafety.neg_ctrl_cxl_hdm_overlap' does not depend on any axioms
 MAC_EXIT=0
