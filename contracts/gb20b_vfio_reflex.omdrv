@@ -1,0 +1,20 @@
+OMDRV01
+# Contract 4: DGX Spark GB20B Ultra-Low-Latency Reflex Poll-Ring Kernel
+contract gb20b_vfio_reflex
+device gb20b-vfio
+chip sm121
+bar 0 0x24000000 67108864
+reg boot_0 0 0x00000000 4 ro
+reg gpput 0 0x0000208c 4 rw
+reg doorbell 0 0x00000090 4 wo
+resv msi_g20 0x0000000008000000 1048576 msi
+resv rmr_lo 0x00000000a1600000 404750336 rmr
+resv rmr_hi 0x0000000280000000 2197815296 rmr
+dma reflex_ring 0x00000000c0000000 65536 rw
+dma reflex_slot 0x00000000c0010000 65536 rw
+ring rx_cmd 256 64 0x00000000c0000000
+irq poll 0
+reset forbid-flr-sbr
+fence cpufence doorbell
+kernel reflex_poll_v1 48 4 32 16384 reflex-poll 0x07 1
+lifecycle init->bound->mapped->active->quiesced->unmapped

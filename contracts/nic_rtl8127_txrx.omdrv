@@ -1,0 +1,24 @@
+OMDRV01
+# Contract 7: Realtek RTL8127 10GbE TX/RX Descriptor Ring Contract (Read-Only Live Audit on Spark)
+contract nic_rtl8127_txrx
+device nic-rtl8127-10gbe
+chip grace-x925
+bar 0 0x6e900000 262144
+reg mac_idr0 0 0x00000000 4 ro
+reg mac_idr4 0 0x00000004 4 ro
+reg tx_desc_lo 0 0x00000020 4 rw
+reg tx_desc_hi 0 0x00000024 4 rw
+reg cmd_reg 0 0x00000037 1 rw
+reg tx_poll 0 0x00000038 1 wo
+reg rx_desc_lo 0 0x000000e4 4 rw
+reg rx_desc_hi 0 0x000000e8 4 rw
+resv msi_std 0x0000000008000000 1048576 msi
+dma tx_ring_mem 0x00000000c1000000 65536 rw
+dma rx_ring_mem 0x00000000c1010000 65536 rw
+dma pkt_pool 0x00000000c1020000 2097152 rw
+ring tx_desc 1024 16 0x00000000c1000000
+ring rx_desc 1024 16 0x00000000c1010000
+irq msix 16
+reset read-only-audit
+fence dmb-ishst tx_poll
+lifecycle audit-only

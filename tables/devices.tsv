@@ -1,0 +1,45 @@
+# OMEGA-DRV Universal Device-Bus Dictionary (tables/devices.tsv)
+#
+# HOW MAINTAINERS ADD ANY NEW DEVICE IN 10 SECONDS (ZERO COMPILER RECOMPILE NEEDED):
+# Copy any row below, fill in the 18 tab-separated columns from the PCIe/ACPI/device manual, and save.
+# `omdrv_cc` and `omdrv_aegis_check` parse this table at runtime — zero engine recompile required.
+#
+# COLUMNS (tab-separated, 18 columns):
+#  1. id            : Unique device-target identifier
+#  2. bus           : Bus / attach transport: pcie-vfio | pcie-baremetal | pcie-qemu | acpi-mmio | acpi-smmuv3 | cxl4-mmio | photonic-fab | virt-mbox
+#  3. vendor_id     : 16-bit PCI/ACPI vendor ID (hex, e.g. 0x10de; 0x0000 for virtual/forward)
+#  4. device_id     : 16-bit PCI/ACPI device ID (hex, e.g. 0x2e12)
+#  5. class_code    : 24-bit PCI class/subclass/prog-if (hex, e.g. 0x030000)
+#  6. bdf_or_hid    : Default BDF or ACPI HID (e.g. 000f:01:00.0, NVDA8000:00, QEMU:nvme0)
+#  7. iommu_group   : Default IOMMU group ID (-1 if bare-metal / emulated / no-IOMMU)
+#  8. bar0_bytes    : Primary MMIO BAR0 size in bytes
+#  9. bar2_bytes    : Secondary MMIO BAR2 size in bytes (0 if none)
+# 10. dma_min_iova  : Minimum Aegis-permitted DMA IOVA (hex, page-aligned)
+# 11. dma_max_iova  : Maximum Aegis-permitted DMA IOVA exclusive (hex, page-aligned)
+# 12. resv_policy   : Reserved-region exclusion policy: spark-g20-rmr | standard-msi | none-baremetal | qemu-ident | cxl-coherent
+# 13. ring_max_ent  : Maximum ring/queue entries (must be power of 2, or 0 for register-only)
+# 14. msix_max_vec  : Maximum MSI-X / interrupt vectors permitted
+# 15. reset_policy  : Reset safety rule: forbid-flr-sbr | standard-flr | csts-en-toggle | soft-cmd-reset | smmu-cr0-disable | read-only-audit
+# 16. backend_kind  : Driver codegen backend: gb20b-sm121 | nvme-sqcq | nic-ring | xhci-trb | smmuv3-cmdq | hda-corb | wifi-sdma | cdna-cp | xe-guc | agx-mbox | future-cxl4
+# 17. chip_ref      : Foreign key into tables/chips.tsv (id column)
+# 18. notes         : Plain-English description & safety boundary
+#
+id	bus	vendor_id	device_id	class_code	bdf_or_hid	iommu_group	bar0_bytes	bar2_bytes	dma_min_iova	dma_max_iova	resv_policy	ring_max_ent	msix_max_vec	reset_policy	backend_kind	chip_ref	notes
+gb20b-vfio	pcie-vfio	0x10de	0x2e12	0x030000	000f:01:00.0	20	67108864	0	0x00000000c0000000	0x0000000280000000	spark-g20-rmr	4096	9	forbid-flr-sbr	gb20b-sm121	sm121	DGX Spark GB20B SM121 GPU over vfio-pci + SMMUv3 (Trap 18: no FLR/SBR)
+gb20b-baremetal	pcie-baremetal	0x10de	0x2e12	0x030000	000f:01:00.0	-1	67108864	0	0x00000000c0000000	0x0000000280000000	none-baremetal	4096	9	forbid-flr-sbr	gb20b-sm121	apu-gb10	DGX Spark GB20B bare-metal Aienux SPARK.EFI direct MMIO view
+nvme-samsung-a810	pcie-vfio	0x144d	0xa810	0x010802	0004:01:00.0	13	16384	0	0x00000000c0000000	0x0000000100000000	standard-msi	1024	64	read-only-audit	nvme-sqcq	grace-x925	Spark root OS NVMe (NEVER unbind live; contract & read-only audit target)
+nvme-qemu	pcie-qemu	0x1b36	0x0010	0x010802	0000:00:04.0	-1	16384	0	0x0000000040000000	0x0000000080000000	qemu-ident	256	8	csts-en-toggle	nvme-sqcq	arm-linux-a64	QEMU virt AArch64 NVMe controller for live end-to-end SQ/CQ ring verification
+nic-rtl8127-10gbe	pcie-vfio	0x10ec	0x8127	0x020000	0007:01:00.0	15	262144	16384	0x00000000c0000000	0x0000000100000000	standard-msi	1024	32	read-only-audit	nic-ring	grace-x925	Spark Realtek 10GbE LAN (NEVER unbind live; TX/RX ring contract target)
+nic-qemu-e1000e	pcie-qemu	0x8086	0x10d3	0x020000	0000:00:03.0	-1	131072	16384	0x0000000040000000	0x0000000080000000	qemu-ident	256	5	soft-cmd-reset	nic-ring	arm-linux-a64	QEMU virt AArch64 e1000e NIC for live TX/RX descriptor ring verification
+xhci-nvda8000	acpi-mmio	0x10de	0x8000	0x0c0330	NVDA8000:00	0	65536	0	0x00000000c0000000	0x0000000100000000	standard-msi	256	16	read-only-audit	xhci-trb	grace-a725	Spark ACPI xHCI USB3 controller (IOMMU groups 0..3,5)
+xhci-qemu	pcie-qemu	0x1b36	0x000d	0x0c0330	0000:00:05.0	-1	16384	0	0x0000000040000000	0x0000000080000000	qemu-ident	256	16	soft-cmd-reset	xhci-trb	arm-linux-a64	QEMU virt AArch64 qemu-xhci controller for live TRB/DCBAA/scratchpad test
+smmuv3-arm-a	acpi-smmuv3	0x13b5	0x0490	0x080600	smmu3.0x13000000	-1	131072	0	0x00000000c0000000	0x0000000280000000	spark-g20-rmr	1024	4	smmu-cr0-disable	smmuv3-cmdq	grace-x925	DGX Spark ARM SMMUv3 instance 0 (MMIO 0x13000000, CMDQ/EVENTQ/STE)
+smmuv3-arm-b	acpi-smmuv3	0x13b5	0x0490	0x080600	smmu3.0x13800000	-1	131072	0	0x00000000c0000000	0x0000000280000000	spark-g20-rmr	1024	4	smmu-cr0-disable	smmuv3-cmdq	grace-x925	DGX Spark ARM SMMUv3 instance 1 (MMIO 0x13800000, CMDQ/EVENTQ/STE)
+hda-nvda2014	acpi-mmio	0x10de	0x2014	0x040300	NVDA2014:00	18	16384	0	0x00000000c0000000	0x0000000100000000	standard-msi	256	2	read-only-audit	hda-corb	grace-a725	DGX Spark ACPI HDA audio controller (IOMMU group 18, CORB/RIRB)
+wifi7-mt7925	pcie-vfio	0x14c3	0x7925	0x028000	0009:01:00.0	17	2097152	32768	0x00000000c0000000	0x0000000100000000	standard-msi	512	16	read-only-audit	wifi-sdma	grace-a725	DGX Spark MediaTek MT7925 Wi-Fi 7 endpoint (IOMMU group 17)
+amd-cdna-cp	pcie-vfio	0x1002	0x74a1	0x038000	0000:01:00.0	-1	16777216	0	0x00000000c0000000	0x0000001000000000	standard-msi	4096	16	standard-flr	cdna-cp	amd-mi350x-cdna4	AMD Instinct CDNA3/CDNA4 Command Processor AQL packet ring target
+intel-xe-guc	pcie-vfio	0x8086	0xe20b	0x030000	0000:03:00.0	-1	16777216	0	0x00000000c0000000	0x0000000800000000	standard-msi	2048	8	standard-flr	xe-guc	intel-xe2	Intel Arc Xe2/Xe3 GuC submission ring & CTB doorbell target
+apple-agx-mbox	virt-mbox	0x106b	0x0001	0x030000	AGX:mbox0	-1	65536	0	0x0000000100000000	0x0000000200000000	standard-msi	512	4	read-only-audit	agx-mbox	apple-m	Apple Silicon AGX ASC firmware mailbox & stamp ring contract target
+cxl4-mem-2030	cxl4-mmio	0x1e98	0x4000	0x050210	CXL4:mem0	-1	1048576	65536	0x0000001000000000	0x0000002000000000	cxl-coherent	4096	32	soft-cmd-reset	future-cxl4	nvidia-rubin-r100	Forward CXL 4.0 Type-3 coherent memory & DOE mailbox target (2030)
+photonic-fabric-2032	photonic-fab	0x1e98	0x8000	0x020700	PHOTON:fab0	-1	2097152	65536	0x0000002000000000	0x0000004000000000	cxl-coherent	8192	64	soft-cmd-reset	future-cxl4	future-chip-2035	Forward 2032 optical coherent switch fabric RDMA ring target
+future-npu-2035	cxl4-mmio	0x1e98	0x9000	0x120000	CXL4:npu2035	-1	4194304	131072	0x0000004000000000	0x0000008000000000	cxl-coherent	4096	32	soft-cmd-reset	future-cxl4	future-chip-2035	Forward 2035 CXL4 systolic NPU proving zero-recompile driver extensibility

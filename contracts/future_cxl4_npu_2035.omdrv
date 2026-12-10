@@ -1,0 +1,19 @@
+OMDRV01
+# Contract 9: Forward 2035 CXL 4.0 Coherent Systolic NPU (Zero-Recompile Extensibility Proof)
+contract future_cxl4_npu_2035
+device future-npu-2035
+chip future-chip-2035
+bar 0 0x80000000 4194304
+reg cxl_cap 0 0x00000000 8 ro
+reg doe_ctrl 0 0x00000010 4 rw
+reg doe_stat 0 0x00000014 4 ro
+reg tile_db 0 0x00001000 8 wo
+resv msi_std 0x0000000008000000 1048576 msi
+dma tile_ring_buf 0x0000004000000000 1048576 rw
+dma weight_slab 0x0000004001000000 67108864 ro
+dma act_slab 0x0000004005000000 67108864 rw
+ring tile_cmd 4096 64 0x0000004000000000
+irq msix 32
+reset soft-cmd-reset
+fence dsb-sy tile_db
+lifecycle init->bound->mapped->active->quiesced->unmapped

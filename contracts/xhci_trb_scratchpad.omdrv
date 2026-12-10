@@ -1,0 +1,25 @@
+OMDRV01
+# Contract 8: xHCI USB3 TRB Command/Event Ring & DCBAA Scratchpad Contract (QEMU & NVDA8000)
+contract xhci_trb_scratchpad
+device xhci-qemu
+chip arm-linux-a64
+bar 0 0x10100000 16384
+reg caplength 0 0x00000000 4 ro
+reg hcsparams1 0 0x00000004 4 ro
+reg dboff 0 0x00000014 4 ro
+reg rtsoff 0 0x00000018 4 ro
+reg usbcmd 0 0x00000040 4 rw
+reg usbsts 0 0x00000044 4 ro
+reg dcbaap 0 0x00000070 8 rw
+reg crcr 0 0x00000058 8 rw
+resv msi_std 0x0000000008000000 1048576 msi
+dma dcbaa_buf 0x0000000041000000 4096 rw
+dma cmd_trb_buf 0x0000000041001000 4096 rw
+dma evt_trb_buf 0x0000000041002000 4096 rw
+dma scratch_buf 0x0000000041004000 16384 rw
+ring cmd_trb 256 16 0x0000000041001000
+ring evt_trb 256 16 0x0000000041002000
+irq msix 4
+reset soft-cmd-reset
+fence dsb-sy crcr
+lifecycle init->bound->mapped->active->quiesced->unmapped

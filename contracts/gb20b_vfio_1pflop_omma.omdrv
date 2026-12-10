@@ -1,0 +1,25 @@
+OMDRV01
+# Contract 1: DGX Spark GB20B SM121 48-SM 1-PFLOP NVFP4 2:4 Sparse OMMA Kernel
+contract gb20b_vfio_1pflop_omma
+device gb20b-vfio
+chip sm121
+bar 0 0x24000000 67108864
+reg boot_0 0 0x00000000 4 ro
+reg boot_42 0 0x00000108 4 ro
+reg fwsec_st 0 0x000005e0 4 ro
+reg gpput 0 0x0000208c 4 rw
+reg doorbell 0 0x00000090 4 wo
+resv msi_g20 0x0000000008000000 1048576 msi
+resv rmr_lo 0x00000000a1600000 404750336 rmr
+resv rmr_hi 0x0000000280000000 2197815296 rmr
+dma cmd_ring 0x00000000c0000000 1048576 rw
+dma mat_a_nvfp4 0x00000000c1000000 16777216 ro
+dma mat_b_nvfp4 0x00000000c2000000 16777216 ro
+dma mat_c_out 0x00000000c3000000 16777216 rw
+dma qmd_buf 0x00000000c4000000 65536 rw
+ring gpfifo 1024 8 0x00000000c0000000
+irq msix 9
+reset forbid-flr-sbr
+fence dsb-sy doorbell
+kernel omma_sf_sp_168128 48 8 64 98304 omma-sf-sp-168128 0x3f 1
+lifecycle init->bound->mapped->active->quiesced->unmapped

@@ -1,0 +1,25 @@
+OMDRV01
+# Contract 6: NVMe Admin/IO SQ+CQ Ring Contract (OMVOL01 Storage Engine, QEMU & Samsung A810)
+contract nvme_sqcq_omvol01
+device nvme-qemu
+chip arm-linux-a64
+bar 0 0x10000000 16384
+reg cap 0 0x00000000 8 ro
+reg vs 0 0x00000008 4 ro
+reg cc 0 0x00000014 4 rw
+reg csts 0 0x0000001c 4 ro
+reg aqa 0 0x00000024 4 rw
+reg asq 0 0x00000028 8 rw
+reg acq 0 0x00000030 8 rw
+reg sq0tdbl 0 0x00001000 4 wo
+reg cq0hdbl 0 0x00001004 4 wo
+resv msi_std 0x0000000008000000 1048576 msi
+dma admin_sq_buf 0x0000000040000000 16384 rw
+dma admin_cq_buf 0x0000000040004000 16384 rw
+dma io_data_buf 0x0000000040010000 65536 rw
+ring admin_sq 64 64 0x0000000040000000
+ring admin_cq 64 16 0x0000000040004000
+irq msix 4
+reset csts-en-toggle
+fence dsb-sy sq0tdbl
+lifecycle init->bound->mapped->active->quiesced->unmapped

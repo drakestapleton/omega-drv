@@ -1,0 +1,27 @@
+OMDRV01
+# Contract 5: ARM SMMUv3 Aegis IOMMU Fence & CMDQ/EVENTQ/STE Contract
+contract smmuv3_aegis_fence
+device smmuv3-arm-a
+chip grace-x925
+bar 0 0x13000000 131072
+reg idr0 0 0x00000000 4 ro
+reg idr1 0 0x00000004 4 ro
+reg cr0 0 0x00000020 4 rw
+reg cr0ack 0 0x00000024 4 ro
+reg strtab_base 0 0x00000080 8 rw
+reg cmdq_base 0 0x00000090 8 rw
+reg cmdq_prod 0 0x00000098 4 rw
+reg cmdq_cons 0 0x0000009c 4 ro
+reg eventq_base 0 0x000000a0 8 rw
+resv msi_g20 0x0000000008000000 1048576 msi
+resv rmr_lo 0x00000000a1600000 404750336 rmr
+resv rmr_hi 0x0000000280000000 2197815296 rmr
+dma cmdq_mem 0x00000000c0200000 65536 rw
+dma eventq_mem 0x00000000c0210000 65536 rw
+dma ste_tab 0x00000000c0220000 65536 rw
+ring cmdq 1024 16 0x00000000c0200000
+ring eventq 1024 32 0x00000000c0210000
+irq msix 4
+reset smmu-cr0-disable
+fence smmu-sync cmdq_prod
+lifecycle init->bound->mapped->active->quiesced->unmapped

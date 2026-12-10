@@ -1,0 +1,23 @@
+OMDRV01
+# Contract 2: DGX Spark GB20B SM121 48-SM Dense BF16 HMMA.16816.F32.BF16 Kernel
+contract gb20b_vfio_hmma_bf16
+device gb20b-vfio
+chip sm121
+bar 0 0x24000000 67108864
+reg boot_0 0 0x00000000 4 ro
+reg boot_42 0 0x00000108 4 ro
+reg gpput 0 0x0000208c 4 rw
+reg doorbell 0 0x00000090 4 wo
+resv msi_g20 0x0000000008000000 1048576 msi
+resv rmr_lo 0x00000000a1600000 404750336 rmr
+resv rmr_hi 0x0000000280000000 2197815296 rmr
+dma cmd_ring 0x00000000c0000000 1048576 rw
+dma mat_a_bf16 0x00000000c5000000 33554432 ro
+dma mat_b_bf16 0x00000000c7000000 33554432 ro
+dma mat_c_f32 0x00000000c9000000 33554432 rw
+ring gpfifo 1024 8 0x00000000c0000000
+irq msix 9
+reset forbid-flr-sbr
+fence dsb-sy doorbell
+kernel hmma_16816_bf16 48 8 96 65536 hmma-16816-bf16 0x1f 1
+lifecycle init->bound->mapped->active->quiesced->unmapped
