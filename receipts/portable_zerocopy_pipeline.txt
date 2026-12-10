@@ -1,0 +1,25 @@
+# OMEGA-DRV Wave 3 Zero-Copy Cross-Device Pipeline Receipt
+STATUS=ZEROCOPY_PIPELINE_VERIFIED
+CONTRACT=contracts/gb20b_nvme_nic_pipeline.omdrv
+CONTRACT_CERT_SHA256=c01a86d17f5e8ff0f2be0ada64cae662ad7c8ef743421e0cd2ef0cd229fe5461
+DEVICE=gb20b-vfio
+CHIP=sm121 (l2_kb=24576, ngpr=64, smem=101376)
+
+## Synthesized Zero-Copy Pipeline (`omdrv_emit_portable zerocopy-pipe`)
+- Emitted pure OM-2 verifier: 1522 bytes
+- MacBook SHA-256: e91f9d01ff580bb87974eca72de32eb7c2c6d38bbba2c215cee776b599da4e75
+- Spark   SHA-256: e91f9d01ff580bb87974eca72de32eb7c2c6d38bbba2c215cee776b599da4e75
+- Cross-Host Parity: BIT_EXACT_MATCH
+- Native Execution (MacBook a64macos): PASS (rc=0, HOST-VERIFIED)
+- Native Execution (Spark aarch64): PASS (rc=0, HOST-VERIFIED)
+- Ownership Handoff Verified: FREE -> NVMe DMA -> SMMUv3 Aegis (TLBI+SYNC) -> GB10 SM121 -> 10GbE TX (TLBI+SYNC) -> FREE (TLBI+SYNC)
+- Runtime Negative Control 1 (double-writer GB10 while NVMe owns buffer): REFUSED (-20)
+- Runtime Negative Control 2 (handoff requiring SMMUv3 fence without TLBI+SYNC): REFUSED (-21)
+
+## Compile-Time Contract Negative Controls (SM121 Resource Ceilings)
+- Mutant 1 (regs_per_thread 64 -> 80 > chip.ngpr=64): FAIL_CLOSED (rc=72)
+- Mutant 2 (smem_bytes 65536 -> 131072 > chip.smem=101376): FAIL_CLOSED (rc=72)
+
+## Dual-Target Control-Plane Emitter on Pipeline Contract (`omdrv_emit_ctrl`)
+- vfio mode: 1522 bytes emitted, compiled & executed natively rc=0
+- baremetal mode: 1291 bytes emitted cleanly

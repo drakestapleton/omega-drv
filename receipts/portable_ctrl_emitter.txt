@@ -1,0 +1,23 @@
+# OMEGA-DRV Dual-Target Control-Plane Device-Kernel Emitter Receipt
+STATUS=CTRL_DUAL_TARGET_VERIFIED
+SOURCE=src/omdrv_emit_ctrl.om
+INSPECTOR_MAC=CLEAN (rc=0, max_regs=15, reg_over=0, spill_regs=0, param_over6=0)
+INSPECTOR_SPARK=CLEAN (rc=0, max_regs=15, reg_over=0, spill_regs=0, param_over6=0)
+TABLES=tables/devices.tsv
+
+## Dual-Target Emission & Execution (5/5 Contracts x vfio + baremetal, MacBook + Spark)
+1. smmuv3_aegis_fence (kind=1 smmuv3-cmdq):
+   - vfio: 1519 B, compiled & executed natively rc=0 (MacBook & Spark)
+   - baremetal: 1288 B emitted cleanly
+2. nvme_sqcq_omvol01 (kind=2 nvme-sqcq, includes OMVOL01 128-part RO + u64-wrap guard):
+   - vfio: 1849 B, compiled & executed natively rc=0 (MacBook & Spark)
+   - baremetal: 1618 B emitted cleanly
+3. nic_rtl8127_txrx (kind=3 nic-ring):
+   - vfio: 1524 B, compiled & executed natively rc=0 (MacBook & Spark)
+   - baremetal: 1293 B emitted cleanly
+4. xhci_trb_scratchpad (kind=4 xhci-trb, includes HCSPARAMS2 36-scratchpad guard):
+   - vfio: 1748 B, compiled & executed natively rc=0 (MacBook & Spark)
+   - baremetal: 1517 B emitted cleanly
+5. future_cxl4_npu_2035 (kind=5 future-cxl4):
+   - vfio: 1529 B, compiled & executed natively rc=0 (MacBook & Spark)
+   - baremetal: 1298 B emitted cleanly

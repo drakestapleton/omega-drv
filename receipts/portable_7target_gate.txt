@@ -1,0 +1,45 @@
+# OMEGA-DRV 7-Target Multi-Vendor + Zero-Recompile Future-Chip + Zero-Copy Pipeline Receipt
+STATUS=PORTABLE_7TARGET_VERIFIED
+SOURCE=src/omdrv_emit_portable.om
+INSPECTOR_MAC=CLEAN (rc=0, max_regs=14, reg_over=0, spill_regs=0, param_over6=0)
+INSPECTOR_SPARK=CLEAN (rc=0, max_regs=14, reg_over=0, spill_regs=0, param_over6=0)
+CONTRACT=contracts/nvme_sqcq_omvol01.omdrv
+TABLES=tables/chips.tsv,tables/devices.tsv
+
+## 7-Target Multi-Vendor Verification Matrix
+1. APPLE_SILICON_MACHO (a64macos): PASS [HOST-VERIFIED]
+   - Emitted 827 bytes pure OM-2, compiled with ~/.local/bin/omc (a64macos), codesigned, native MacBook run rc=0
+2. GRACE_ARM64_LINUX_ELF (aarch64): PASS [HOST-VERIFIED]
+   - Emitted 811 bytes pure OM-2, compiled with ~/canon/omega-mv/seed/out/omc (aarch64), native Spark run rc=0
+3. X86_64_STATIC_ELF (x86linux): PASS [ELF BUILT + EMULATED]
+   - Emitted 827 bytes pure OM-2, compiled with omc (target x86linux), file="ELF 64-bit LSB executable, x86-64, statically linked", /usr/bin/qemu-x86_64 rc=0
+4. RISCV_RV64GC_STATIC_ELF (rv64): PASS [ELF BUILT + EMULATED]
+   - Direct-to-bytes 308 B static ELF64 (EM_RISCV=243, UCB RISC-V, no dynamic section)
+   - Live /usr/bin/qemu-riscv64 rc=0
+   - 1-bit reverse-loop mutant (byte 242 xor 0x10) killed via SLTU a0,x0,a0 exit normalization: rc=1
+5. WEBASSEMBLY (wasm): PASS [HOST-VERIFIED]
+   - OSC IR v1 (430 B) -> omc (ir) -> ~/canon/omega-mv/seed/wasm/irwasm.om (OM-1)
+   - 2x byte determinism: MATCH (cmp exit 0)
+   - SHA256=4e91c9ea08dc409f59aa9a8a4a16840328db7ee0bcc781252476b77017eaa85d
+   - Live node execution on Spark: result=0 (PASS)
+   - Live node execution on MacBook: result=0 (PASS)
+6. VULKAN_1_3_SPIRV (spirv): PASS [SPEC-VALIDATED]
+   - OSC IR v1 (430 B) -> omc (ir) -> ~/canon/omega-mv/seed/spirv/vkspirv.om (OM-1)
+   - 2x byte determinism: MATCH (cmp exit 0)
+   - SHA256=f4eb75ffd0813bf3c1237e1d2a130b47085ec4285068c9a19194f3b0187e80a4
+   - /usr/bin/spirv-val --target-env vulkan1.3: PASS (rc=0)
+7. INTEL_XE2_XE3_EU (intel-xe): PASS [ISA-VALIDATED, gpu_silicon=NOT_RUN]
+   - Direct-to-bytes 160 B 128-bit EU binary (non-zero SWSB on every instruction, zero LSC loads in loops, SEND_EOT terminator)
+   - ~/canon/omega-mv/gpu/intel/xe/isa.om `isa check`: PASS (rc=0)
+   - Zero-SWSB mutant (byte 1 = 0x00) killed: `isa: invalid Xe3 EU kernel binary`, rc=1
+
+## Zero-Recompile Future-Chip Gate
+- Appended synthetic `future-chip-2035-ext` (15 cols, l2_kb=262144) to temp chips.tsv and `future-npu-2035-ext` (18 cols, ring_max_ent=4096) to temp devices.tsv
+- Valid contract emitted cleanly WITHOUT recompiling omdrv_emit_portable: rc=0 (824 bytes, chip_l2_kb=262144)
+- Over-limit contract (ring tile_cmd 8192 > 4096) failed closed: rc=72 (OMDRV_EMIT_PORTABLE FAIL rc=72)
+
+## Wave 3 Deepening: Zero-Copy Cross-Device Pipeline
+- Synthesized `zerocopy-pipe` (1518 bytes pure OM-2): NVMe DMA -> SMMUv3 Aegis fence -> GB10 SM121 compute -> 10GbE TX ring -> FREE
+- Positive 4-stage single-writer ownership handoff: PASS (rc=0 on MacBook & Spark)
+- Negative control 1 (double-writer GB10 while NVMe owns buffer): REFUSED (-20)
+- Negative control 2 (handoff requiring SMMUv3 fence without TLBI+SYNC): REFUSED (-21)
