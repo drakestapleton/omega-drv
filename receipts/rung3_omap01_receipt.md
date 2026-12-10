@@ -7,7 +7,7 @@
 - **Lean 4 Temporal-Safety Proof:** `proofs/OmegaApplianceEnvelope.lean` (`Lean 4.36.0`, `-DwarningAsError=true`, `10/10` theorems, `0 sorry`, `0 native_decide`).
   - `#print axioms OmegaDrv.OMAP01.temporal_zero_unsafe_mmio`: `axioms: [propext]`
   - `broken_model_controls`: `neg_ctrl_bad_cap`, `neg_ctrl_mmio_oob`, `neg_ctrl_dma_oob`, `neg_ctrl_rmr_overlap`, `neg_ctrl_envelope_violation`, `neg_ctrl_qmd_smem0` (all 6 refuted with `wroteMmio = false`).
-- **Hardware Scope:** `MICROKERNEL_SASS_PASS` (LIVE 48-SM Blackwell GB10 VFIO reflex ring `/tmp/omega_vfio_reflex.shm`, `NVIDIA_MODS=0`, `XID_DELTA=0`, `PID_PRE=PID_POST=118126`) + `QEMU_AARCH64_VERIFIED` (`OMAP01.EFI` on `virt,iommu=smmuv3` with NVMe/e1000e/xHCI) + `CPU_ONLY` (100k-tick cross-platform parity on Apple Silicon macOS & DGX Spark). Physical external PCIe `10ec:8127` / xHCI benchtop cable loopback remains `NOT_RUN`.
+- **Hardware Scope:** `MICROKERNEL_SASS_PASS` (LIVE 48-SM Blackwell GB10 VFIO reflex ring `/tmp/omega_vfio_reflex.shm`, `NVIDIA_MODS=0`, `XID_DELTA=0`, `PID_PRE=PID_POST=118126`) + `QEMU_AARCH64_VERIFIED` (`OMAP01.EFI` on `virt,iommu=smmuv3` with NVMe/e1000e/xHCI) + `CPU_ONLY` (100k-tick cross-platform parity on Apple Silicon macOS & DGX Spark). Unexercised boundary (`OPEN`): physical external PCIe `10ec:8127` / xHCI benchtop cable loopback (no physical loopback cable attached).
 
 ## Verified Results
 
