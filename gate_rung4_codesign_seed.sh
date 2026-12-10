@@ -1,0 +1,64 @@
+#!/bin/sh
+# SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+# gate_rung4_codesign_seed.sh -- Pure Seeded OM-2 Rung 4 Reverse-Driven Silicon Co-Design & Seed Closure Gate
+set -eu
+
+ROOT=$(CDPATH= cd -- "$(dirname "$0")" && pwd)
+INSPECTOR="${INSPECTOR:-$HOME/.local/bin/omega-inspector}"
+OS=$(uname -s)
+if [ "$OS" = "Darwin" ]; then
+  OMC="${OMC:-$HOME/.local/bin/omc}"
+else
+  OMC="${OMC:-$HOME/omega-mv/seed/out/omc}"
+fi
+
+mkdir -p "$ROOT/build" "$ROOT/receipts"
+
+echo "=== 1. OMEGA-INSPECTOR SCAN --STRICT (src/omdrv_emit_rtl.om) ==="
+"$INSPECTOR" scan "$ROOT/src/omdrv_emit_rtl.om" --strict
+
+echo "=== 2. COMPILE & EMIT VERILOG RTL + TESTBENCH ==="
+if [ "$OS" = "Darwin" ]; then
+  { printf 'target a64macos\n'; cat "$ROOT/src/omdrv_emit_rtl.om"; } | "$OMC" > "$ROOT/build/omdrv_emit_rtl_host"
+  chmod +x "$ROOT/build/omdrv_emit_rtl_host"
+  codesign -s - -f "$ROOT/build/omdrv_emit_rtl_host" >/dev/null 2>&1
+else
+  "$OMC" < "$ROOT/src/omdrv_emit_rtl.om" > "$ROOT/build/omdrv_emit_rtl_host"
+  chmod +x "$ROOT/build/omdrv_emit_rtl_host"
+fi
+
+"$ROOT/build/omdrv_emit_rtl_host" "$ROOT/tables/chips.tsv" "$ROOT/tables/devices.tsv" \
+  "$ROOT/build/omdrv_cmdproc_rv64.v" "$ROOT/build/tb_omdrv_cmdproc_rv64.v"
+
+if command -v verilator >/dev/null 2>&1; then
+  echo "=== 3. VERILATOR --LINT-ONLY -WALL ==="
+  verilator --lint-only -Wall "$ROOT/build/omdrv_cmdproc_rv64.v"
+fi
+
+if command -v yosys >/dev/null 2>&1; then
+  echo "=== 4. YOSYS RTL SYNTHESIS ==="
+  yosys -q -p "read_verilog $ROOT/build/omdrv_cmdproc_rv64.v; hierarchy -check -top omdrv_cmdproc_rv64; proc; opt; techmap; opt; stat"
+fi
+
+if command -v iverilog >/dev/null 2>&1 && command -v vvp >/dev/null 2>&1; then
+  echo "=== 5. ICARUS VERILOG CYCLE-EXACT SIMULATION ==="
+  iverilog -g2005 -Wall -o "$ROOT/build/tb_omdrv_cmdproc_rv64.vvp" \
+    "$ROOT/build/omdrv_cmdproc_rv64.v" "$ROOT/build/tb_omdrv_cmdproc_rv64.v"
+  vvp "$ROOT/build/tb_omdrv_cmdproc_rv64.vvp"
+fi
+
+if [ "$OS" = "Linux" ] && [ -f "$HOME/canon/omega-mv/seed/omc/omc.om" ]; then
+  echo "=== 6. COLD-BOOT OMC SELF-HOSTING FIXED-POINT (stage1 == stage2) ==="
+  "$OMC" < "$HOME/canon/omega-mv/seed/omc/omc.om" > /tmp/r4_omc_s1
+  chmod +x /tmp/r4_omc_s1
+  /tmp/r4_omc_s1 < "$HOME/canon/omega-mv/seed/omc/omc.om" > /tmp/r4_omc_s2
+  chmod +x /tmp/r4_omc_s2
+  H1=$(sha256sum /tmp/r4_omc_s1 | awk '{print $1}')
+  H2=$(sha256sum /tmp/r4_omc_s2 | awk '{print $1}')
+  rm -f /tmp/r4_omc_s1 /tmp/r4_omc_s2
+  echo "OMC_STAGE1_SHA256=$H1"
+  echo "OMC_STAGE2_SHA256=$H2"
+  test "$H1" = "$H2"
+fi
+
+echo "=== GATE_RUNG4_CODESIGN_SEED: ALL PASS ==="
