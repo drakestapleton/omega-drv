@@ -1,0 +1,19 @@
+Lean (version 4.36.0, aarch64-unknown-linux-gnu, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9, Release)
+'OmegaDrvUniversalSafety.aegis_zero_uaf' depends on axioms: [propext]
+'OmegaDrvUniversalSafety.smmu_disjoint_and_cca' depends on axioms: [propext, Quot.sound]
+'OmegaDrvUniversalSafety.ring_no_overrun' depends on axioms: [propext, Quot.sound]
+'OmegaDrvUniversalSafety.ring_cycle_bit_exact' depends on axioms: [propext, Quot.sound]
+'OmegaDrvUniversalSafety.omvol01_ro_fence_sound' depends on axioms: [propext, Quot.sound]
+'OmegaDrvUniversalSafety.omvol01_no_u64_wrap_bypass' depends on axioms: [propext, Quot.sound]
+'OmegaDrvUniversalSafety.mmio_access_safe' depends on axioms: [propext, Quot.sound]
+'OmegaDrvUniversalSafety.future_table_sound' depends on axioms: [propext]
+'OmegaDrvUniversalSafety.cap_monotone' depends on axioms: [propext]
+'OmegaDrvUniversalSafety.zero_copy_handoff_safe' depends on axioms: [propext]
+'OmegaDrvUniversalSafety.neg_ctrl_dma_uaf' does not depend on any axioms
+'OmegaDrvUniversalSafety.neg_ctrl_smmu_overlap' does not depend on any axioms
+'OmegaDrvUniversalSafety.neg_ctrl_cca0_wb' depends on axioms: [propext]
+'OmegaDrvUniversalSafety.neg_ctrl_ring_overrun' depends on axioms: [propext]
+'OmegaDrvUniversalSafety.neg_ctrl_omvol01_wrap' depends on axioms: [propext, Quot.sound]
+'OmegaDrvUniversalSafety.neg_ctrl_mmio_ro_write' does not depend on any axioms
+'OmegaDrvUniversalSafety.neg_ctrl_cap_escalation' does not depend on any axioms
+SPARK_EXIT=0

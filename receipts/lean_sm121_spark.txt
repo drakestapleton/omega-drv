@@ -1,0 +1,15 @@
+Lean (version 4.36.0, aarch64-unknown-linux-gnu, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9, Release)
+'OmegaDrvSm121Silicon.sm121_reg_ceiling' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OmegaDrvSm121Silicon.sm121_vec_load_align' depends on axioms: [propext, Quot.sound]
+'OmegaDrvSm121Silicon.sm121_latency_and_hazard_free' depends on axioms: [propext]
+'OmegaDrvSm121Silicon.sm121_smem_144b_conflict_free' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OmegaDrvSm121Silicon.sm121_smem_128b_8way_collision' depends on axioms: [propext, Quot.sound]
+'OmegaDrvSm121Silicon.sm121_l0i_cap_and_fp8_reflex' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OmegaDrvSm121Silicon.neg_ctrl_r62_overflow' depends on axioms: [propext, Quot.sound]
+'OmegaDrvSm121Silicon.neg_ctrl_ldg128_unaligned' does not depend on any axioms
+'OmegaDrvSm121Silicon.neg_ctrl_alu_stall4' depends on axioms: [propext, Quot.sound]
+'OmegaDrvSm121Silicon.neg_ctrl_hmma_16cyc' depends on axioms: [propext, Quot.sound]
+'OmegaDrvSm121Silicon.neg_ctrl_omma_under29' depends on axioms: [propext, Quot.sound]
+'OmegaDrvSm121Silicon.neg_ctrl_nested_bssy' depends on axioms: [propext]
+'OmegaDrvSm121Silicon.neg_ctrl_smem_bank_conflict' does not depend on any axioms
+SPARK_EXIT=0

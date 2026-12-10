@@ -1,0 +1,18 @@
+# OMEGA-DRV QEMU AArch64 Bare-Metal Full-Device Gate Receipt
+STATUS=QEMU_AARCH64_VERIFIED
+ARTIFACT=build/OMDRV_QEMU.EFI
+EFI_BYTES=155648
+EFI_SHA256=05e1f9c4142f4b62ff53bad34b695073b592be0e6f4f33bc5cd28c0bcc71367e
+QEMU_CMD=qemu-system-aarch64 -machine virt,gic-version=3,its=on,virtualization=on,iommu=smmuv3 -cpu max -smp 1 -m 2048 -bios /usr/share/AAVMF/AAVMF_CODE.fd -device nvme -device e1000e -device qemu-xhci
+--- SERIAL TRANSCRIPT ---
+UEFI firmware (version 2024.02-2ubuntu0.9 built at 12:48:22 on Jun  2 2026)
+[2J[01;01H[=3h[2J[01;01H[2J[01;01H[=3h[2J[01;01HBdsDxe: loading Boot0001 "UEFI Misc Device" from VenHw(837DCA9E-E874-4D82-B29A-23FE0E23D1E2,003E000A00000000)
+BdsDxe: starting Boot0001 "UEFI Misc Device" from VenHw(837DCA9E-E874-4D82-B29A-23FE0E23D1E2,003E000A00000000)
+
+[OMDRV_QEMU] Pure-OM-2 AArch64 Bare-Metal Driver Gate (OMDRV_QEMU.EFI)
+[OMDRV_QEMU] PCIE_ENUM nvme_dev=1 nvme_bar0=0x0000008000004000 nic_dev=2 nic_bar0=0x00000000100a0000 xhci_dev=3 xhci_bar0=0x0000008000000000
+[OMDRV_QEMU] SMMU_AEGIS_PASS base=0x0000000009050000 streams=3 overlap_refused=SMMU_EOVERLAP aegis_unmap_remap=ok
+[OMDRV_QEMU] NVME_PASS vs=0x0000000000010400 identify_ok=1 io_sqcq_ok=1 omvol01_ro_refused=1 omvol01_wrap_refused=1
+[OMDRV_QEMU] NIC_PASS vid=0x8086 did=0x10d3 status=0x0000000000080283 tx_ring=64 rx_ring=64
+[OMDRV_QEMU] XHCI_PASS hciv=0x0000000000000100 hcsp2=0x000000000000000f max_sp=0 noop_trb_cc=1 missing_sp_refused=1
+QEMU_AARCH64_VERIFIED smmu=pass nvme=pass omvol01=pass nic=pass xhci=pass neg_ctrls=4
