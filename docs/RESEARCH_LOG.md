@@ -1,8 +1,18 @@
 # `omega-drv` Research & Engineering Log
 
-## 2026-12-10 — Wave 1 Architecture & Preregistration (`architect`)
-- **Repo initialized:** `/Users/drakestapleton/workspace/omega-drv` (`8e747cc`), canonical `Apache-2.0 WITH LLVM-exception` `LICENSE` (`c4cdd93a...`) and `NOTICE`.
-- **Spark read-only survey:** Verified `omc` (`28fca13d...`), `omega-inspector`, `/sys/firmware/acpi/tables/IORT` (`3,904 B`), 4 PCIe endpoints (`144d:a810`, `10ec:8127`, `14c3:7925`, `10de:2e12`), 3 ARM SMMUv3 controllers (`0x13000000`, `0x13800000`, `0x14900000`), and Group 20 reserved regions (`msi` + 2 `direct-relaxable` RMR ranges).
-- **Zero-recompile tables:** Authored `tables/chips.tsv` (27 rows, corrected GB10 `l2_kb=24576`, `spark-ring` `l2_kb=49152`, + `amd-mi350x-cdna4`, `nvidia-rubin-r100`, `future-chip-2035`) and `tables/devices.tsv` (18 columns, 18 devices).
-- **Contracts:** Authored all 9 declarative `OMDRV01` contracts in `contracts/*.omdrv` and broadcast grammar + 8 Aegis invariants to `@all`.
-- **Turing preregistration:** Committed `docs/TURING_PROFILE.md` (`OMDRV01-GB10-TURING-P1`, sealed `D` SHA-256 `e4968827...`, `test_query_history = NONE`) before any GB10 candidate auto-tuning.
+## 2026-12-10 01:40–01:55 UTC (2026-12-09 19:40–19:55 CT) — Wave 1 & Wave 2 Architecture (`architect`)
+
+### Commit Ledger (`main`)
+| Commit | Timestamp (UTC / CT) | Summary |
+|---|---|---|
+| `8e747cc` | `2026-12-10 01:39 UTC` / `19:39 CT` | Initialized `omega-drv` skeleton with canonical `Apache-2.0 WITH LLVM-exception` `LICENSE` (`c4cdd93a...`) & `NOTICE`. |
+| `3111882` | `2026-12-10 01:43 UTC` / `19:43 CT` | Added `docs/SILICON_SURVEY.md`, zero-recompile `tables/chips.tsv` (27 rows, corrected GB10 `l2_kb=24576`, `spark-ring` `l2_kb=49152`), `tables/devices.tsv` (18 cols, 18 devices), 9 `contracts/*.omdrv`, and preregistered `docs/TURING_PROFILE.md` (`OMDRV01-GB10-TURING-P1`, sealed `D` SHA-256 `e4968827...`, `test_query_history=NONE`). |
+| `0f0f2ec` | `2026-12-10 01:48 UTC` / `19:48 CT` | Added 4 pure-OM-2 tools (`src/omdrv_discover.om`, `src/omdrv_schema.om`, `src/omdrv_aegis_check.om`, `src/omdrv_cc.om`) + live Spark discovery receipt `receipts/spark_live_discovery.txt` (`IORT len=3904 rev=6 nodes=68`, `remap_permitted=1`, 4 live PCIe EPs, Group 20 reserved regions). |
+| `c902570` | `2026-12-10 01:51 UTC` / `19:51 CT` | Committed audited Wave 1 formal & QEMU artifacts: `proofs/OmegaDrvUniversalSafety.lean` (10 theorems + 7 `neg_ctrl_*`), `proofs/OmegaDrvSm121Silicon.lean` (6 theorems + 7 `neg_ctrl_*`), `qemu/omdrv_qemu_efi.om` + `qemu/run_qemu_drv_gate.sh` (`QEMU_AARCH64_VERIFIED`), `src/omdrv_adv_fault.om` (`ADV_FAULT_GATE PASS 12/12`). |
+
+### Key Verified Findings (Wave 1 Audit `#19`)
+1. **Bit-exact cross-platform parity:** `omdrv_cc emit-all` produces identical SHA-256 `f00fc4457a9ebf7c75b5486ab6930fd28caa7f31cb71fd44052cbde954e962fb` across Apple Silicon macOS (`~/.local/bin/omc`) and DGX Spark AArch64 (`28fca13d...`), certifying 9/9 contracts (`invariants=8/8 verdict=AEGIS_PASS`).
+2. **Register-pressure discipline on Spark `omc`:** Splitting SHA-256 round evaluation (`sha_calc_t1`, `sha_calc_t2`, `sha_round`) and ring-in-DMA containment (`ring_in_rw_dma`) eliminated `error 12` on Spark's tighter register allocator while maintaining `omega-inspector scan --strict --json` `rc=0 CLEAN` on all 10 `.om` files.
+3. **Formal proof closure:** Both Lean 4 suites compile with `-DwarningAsError=true` on MacBook (Lean 4.32.2) and Spark (Lean 4.36.0), `0 sorry`, `0 native_decide`, standard core axioms only.
+4. **Live QEMU AArch64 hardware gate:** `OMDRV_QEMU.EFI` (`155,648 B`) passed live SMMUv3 + NVMe + OMVOL01 + e1000e + xHCI + 4 negative controls under `qemu-system-aarch64 -machine virt,iommu=smmuv3`.
+5. **Wave 2 Zero-Copy Cross-Device Contract:** Authored & verified `contracts/gb20b_nvme_nic_pipeline.omdrv` (`sha256=c01a86d1...`, `invariants=8/8 verdict=AEGIS_PASS`) for NVMe -> SMMUv3 -> GB10 SM121 -> 10GbE single-writer handoff.

@@ -1,0 +1,70 @@
+# `omega-drv` — Universal Proof-Carrying Driver-Kernel Engine (`OMDRV01`)
+
+**What this unlocks for you:** Writing a hardware driver usually means fighting tens of thousands of lines of brittle C kernel modules (`.ko`) where a single misaligned register write, stale DMA address, or unguarded PCIe reset crashes the entire machine. Think of `omega-drv` like a **flight-envelope computer for bare-metal silicon**: you describe any GPU, NVMe drive, 10GbE NIC, USB controller, or future 2035 CXL fabric in a short, plain-text `.omdrv` contract, and a single 100% pure seeded Omega (`OM-2`) engine mathematically proves all 8 hardware safety invariants before a single byte touches MMIO or DMA—with **zero C, zero `gcc`, zero Python, and zero `.ko` kernel modules**.
+
+For example, adding a brand-new 2035 CXL 4.0 NPU takes **one tab-separated row** in [`tables/devices.tsv`](tables/devices.tsv) and one 20-line contract in [`contracts/future_cxl4_npu_2035.omdrv`](contracts/future_cxl4_npu_2035.omdrv)—no compiler rebuild required.
+
+---
+
+## Architecture at a Glance
+
+```text
+tables/chips.tsv (27 chips)  +  tables/devices.tsv (18 devices)
+                         │
+                         ▼
+        contracts/*.omdrv (Declarative OMDRV01 Contracts)
+                         │
+                         ▼
+   src/omdrv_schema.om ──► src/omdrv_aegis_check.om (INV-1..8 + SHA-256)
+                         │
+                         ▼
+           src/omdrv_cc.om (Unified Proof-Carrying CLI)
+      ┌──────────────────┼──────────────────┬──────────────────┐
+      ▼                  ▼                  ▼                  ▼
+ Live Spark IORT    QEMU AArch64       Lean 4 Proofs     48-SM GB10
+ & PCIe Discovery   SMMUv3/NVMe/NIC    (16 thms + 14     Blackwell SM121
+ (Read-Only)        /xHCI Live Gate    neg controls)     Kernels (Wave 3)
+```
+
+---
+
+## Verified Status Matrix
+
+| Subsystem | Scope / Verdict | Evidence & Key Metrics |
+|---|---|---|
+| **Zero-Recompile Hardware Tables** | **`PASS` (MacBook & Spark)** | [`tables/chips.tsv`](tables/chips.tsv) (`27` chips, corrected GB10 `l2_kb=24576`, `spark-ring` `l2_kb=49152`), [`tables/devices.tsv`](tables/devices.tsv) (`18` cols, `18` devices). |
+| **Pure-OM-2 `OMDRV01` Verifier & CLI** | **`PASS` (Bit-Exact Parity)** | [`src/omdrv_discover.om`](src/omdrv_discover.om), [`src/omdrv_schema.om`](src/omdrv_schema.om) (`4/4`), [`src/omdrv_aegis_check.om`](src/omdrv_aegis_check.om) (`10/10` incl. NIST SHA-256 & INV-1..8 neg controls), [`src/omdrv_cc.om`](src/omdrv_cc.om) (`4/4`, `emit-all 9/9` SHA-256 `f00fc445...` identical on MacBook & Spark). All `omega-inspector scan --strict --json` `rc=0 CLEAN`. |
+| **Live Spark Read-Only Discovery** | **`PASS` (DGX Spark)** | [`receipts/spark_live_discovery.txt`](receipts/spark_live_discovery.txt): `IORT len=3904 rev=6 nodes=68`, `RMR idx=50 remap_permitted=1`, 4 live PCIe EPs (`144d:a810`, `10ec:8127`, `14c3:7925`, `10de:2e12`), Group 20 reserved regions. |
+| **Lean 4 Formal Safety Proofs** | **`PASS` (MacBook 4.32.2 & Spark 4.36.0)** | [`proofs/OmegaDrvUniversalSafety.lean`](proofs/OmegaDrvUniversalSafety.lean) (`10` theorems + `7` `neg_ctrl_*`) & [`proofs/OmegaDrvSm121Silicon.lean`](proofs/OmegaDrvSm121Silicon.lean) (`6` theorems + `7` `neg_ctrl_*`): `-DwarningAsError=true`, `0 sorry`, `0 native_decide`, standard core axioms only. |
+| **QEMU AArch64 Live Driver Gate** | **`PASS` (Spark QEMU)** | [`qemu/omdrv_qemu_efi.om`](qemu/omdrv_qemu_efi.om) (`155,648 B` `OMDRV_QEMU.EFI`): `QEMU_AARCH64_VERIFIED smmu=pass nvme=pass omvol01=pass nic=pass xhci=pass neg_ctrls=4` ([`receipts/qemu_aarch64_drv_gate.txt`](receipts/qemu_aarch64_drv_gate.txt)). |
+| **Adversarial Fault Injection Gate** | **`PASS` (MacBook & Spark)** | [`src/omdrv_adv_fault.om`](src/omdrv_adv_fault.om): `ADV_FAULT_GATE PASS 12/12` (distinct refusal exit codes `21..32`). |
+| **Turing Measurement Preregistration** | **`PREREGISTERED` (Sealed)** | [`docs/TURING_PROFILE.md`](docs/TURING_PROFILE.md): `OMDRV01-GB10-TURING-P1`, `B_q=8`, `L(M|G)=3+9k`, sealed `D` (`n=16`) SHA-256 `e4968827...`, `test_query_history=NONE`. |
+| **Zero-Copy Cross-Device Pipeline** | **`CONTRACT_VERIFIED` / Wiring In Progress** | [`contracts/gb20b_nvme_nic_pipeline.omdrv`](contracts/gb20b_nvme_nic_pipeline.omdrv) (`8/8 AEGIS_PASS`, `c01a86d1...`); 7-target emitters & end-to-end wiring pending Wave 2/3. |
+| **Live 48-SM GB10 Custom Kernels & EXP-003** | **`NOT_RUN` (Wave 2/3 In Flight)** | Live Blackwell GB10 VFIO `OMMA.SF.SP.168128` / `HMMA.16816` / Stream / Reflex benchmarks and Turing Active vs Random scoring pending `gb10-silicon` + `verifier` sign-off. |
+
+---
+
+## Quick Start (Pure Seeded OM-2)
+
+```sh
+# 1. Static hazard audit (must exit 0 CLEAN)
+~/.local/bin/omega-inspector scan src/omdrv_cc.om --strict --json
+
+# 2. Build unified CLI on Apple Silicon macOS
+{ printf 'target a64macos\n'; cat src/omdrv_cc.om; } | ~/.local/bin/omc > build/omdrv_cc \
+  && chmod +x build/omdrv_cc && codesign -s - -f build/omdrv_cc
+
+# 3. Build unified CLI on DGX Spark (Linux AArch64)
+~/canon/omega-mv/seed/out/omc < src/omdrv_cc.om > build/omdrv_cc && chmod +x build/omdrv_cc
+
+# 4. Run self-test, verify all 9 core contracts, or compile a single contract
+./build/omdrv_cc selftest
+./build/omdrv_cc emit-all
+./build/omdrv_cc compile contracts/gb20b_nvme_nic_pipeline.omdrv
+```
+
+---
+
+## License & Trade-Name Notice
+
+Licensed under [`Apache-2.0 WITH LLVM-exception`](LICENSE) (see [`NOTICE`](NOTICE) for trade-name reservations).
