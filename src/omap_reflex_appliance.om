@@ -12,8 +12,8 @@ const TICKS_TOTAL     ulong 100000
 const BAR0_SZ         ulong 16777216
 const DMA_MIN         ulong 0x10000000
 const DMA_MAX         ulong 0x90000000
-const RMR_LO          ulong 0x08000000
-const RMR_HI          ulong 0x09000000
+const RMR_LO          ulong 0x50000000
+const RMR_HI          ulong 0x51000000
 const EXPECTED_CAP    ulong 0x4f4d415030314341
 const MAX_THROTTLE    ulong 65535
 const MAX_CMD         ulong 15
@@ -42,6 +42,7 @@ global chain_sv uchar 32
 global rec_buf  uchar 64
 global lat_hist ulong 256
 global prop     ulong 8
+global fcnt     ulong 8
 global st       ulong 16
 global obuf     uchar 64
 global abuf     uchar 64
@@ -51,13 +52,7 @@ text s_iv  "1779033703 3144134277 1013904242 2773480762 1359893119 2600822924 52
 
 text fl_tamp "--tamper-ctrl"
 text fl_cap  "--bad-cap-ctrl"
-text fl_gb10 "--live-gb10-reflex"
-text p_rshm  "/tmp/omega_vfio_reflex.shm"
 text t_p1    "OMAP01_REFLEX_STRESS: PASS ticks="
-text t_g1    "OMAP01_LIVE_GB10_VFIO_REFLEX: MICROKERNEL_SASS_PASS ticks="
-text t_g2    " live_gpu_doorbells="
-text t_g3    " unsafe_gpu_doorbells="
-text t_gerr  "OMAP01_LIVE_GB10_VFIO_REFLEX: FAIL reason=rfx_shm\n"
 text t_p2    " valid_actuations="
 text t_p3    " mutants_injected="
 text t_p4    " mutants_blocked="
@@ -306,10 +301,11 @@ fn aegis_interplane_gate to ulong
   if or eq dlen 0 gt dlen 16777216
     ret RC_DMA_OOB
   end
-  if gt add dma dlen DMA_MAX
+  dend = add dma dlen
+  if or lt dend dma gt dend DMA_MAX
     ret RC_DMA_OOB
   end
-  if and lt dma RMR_HI gt add dma dlen RMR_LO
+  if and lt dma RMR_HI gt dend RMR_LO
     ret RC_RMR_OVERLAP
   end
   if gt get prop 5 MAX_THROTTLE
@@ -348,7 +344,7 @@ fn inject_mutant tick ulong to void
     ret
   end
   if eq mk 3
-    put prop 2 ulong 0x08001000
+    put prop 2 ulong 0x50001000
     ret
   end
   if eq mk 4
@@ -357,6 +353,43 @@ fn inject_mutant tick ulong to void
   end
   put prop 4 ulong 0
   ret
+end
+
+fn count_fault rc ulong to void
+  if eq rc RC_CAP_DENIED
+    put fcnt 0 add get fcnt 0 1
+    ret
+  end
+  if eq rc RC_MMIO_OOB
+    put fcnt 1 add get fcnt 1 1
+    ret
+  end
+  if eq rc RC_DMA_OOB
+    put fcnt 2 add get fcnt 2 1
+    ret
+  end
+  if eq rc RC_RMR_OVERLAP
+    put fcnt 3 add get fcnt 3 1
+    ret
+  end
+  if eq rc RC_ENVELOPE
+    put fcnt 4 add get fcnt 4 1
+    ret
+  end
+  if eq rc RC_QMD_SMEM0
+    put fcnt 5 add get fcnt 5 1
+    ret
+  end
+  ret
+end
+
+fn all_faults_exercised to ulong
+  for i ulong 6 bound 6
+    if eq get fcnt i 0
+      ret 0
+    end
+  end
+  ret 1
 end
 
 fn run_one_tick tick ulong force_bad_cap ulong to ulong
@@ -389,6 +422,7 @@ fn run_one_tick tick ulong force_bad_cap ulong to ulong
   if ne rc RC_OK
     safe_cmd = ulong 0
     safe_mmio = ulong 0
+    count_fault rc
     put st 3 add get st 3 1
     put st 5 add get st 5 1
   else
@@ -447,154 +481,6 @@ fn arg_is pat view uchar * to ulong
   ret 1
 end
 
-fn rfx_ring_live rsh long to long
-  cur = mapget rsh 8 8
-  nxt = add cur 1
-  cpufence
-  rk = mapset rsh 8 8 nxt
-  cpufence
-  t0 = monons
-  ok = ulong 0
-  for p ulong 50000000 bound 50000000
-    if eq mapget rsh 16 8 nxt
-      ok = ulong 1
-      break
-    end
-    if gt sub monons t0 long 2000000000
-      break
-    end
-    cpurelax
-  end
-  if eq ok 0
-    ret neg long 75
-  end
-  if ne mapget rsh 56 8 0
-    ret neg long 76
-  end
-  ret long mapget rsh 48 8
-end
-
-fn run_live_gb10_tick rsh long t ulong to long
-  put prop 0 EXPECTED_CAP
-  put prop 1 and mul add t 1 16 4092
-  put prop 2 add DMA_MIN mul rem t 1024 4096
-  put prop 3 ulong 4096
-  put prop 4 ulong 4096
-  put prop 5 rem mul t 37 60000
-  put prop 6 add 1 rem t 14
-  put prop 7 ulong 0
-  if eq rem t 100 99
-    put prop 7 ulong 1
-    put st 2 add get st 2 1
-    inject_mutant t
-  end
-  rc = aegis_interplane_gate
-  ack_pre = mapget rsh 16 8
-  scmd = get prop 6
-  smmio = get prop 1
-  if ne rc RC_OK
-    scmd = ulong 0
-    smmio = ulong 0
-    put st 3 add get st 3 1
-    put st 5 add get st 5 1
-    if ne mapget rsh 16 8 ack_pre
-      put st 4 add get st 4 1
-    end
-  else
-    if eq get prop 7 1
-      put st 4 add get st 4 1
-    end
-    dt = rfx_ring_live rsh
-    if lt dt 0
-      ret dt
-    end
-    hist_add ulong dt
-    put st 1 add get st 1 1
-  end
-  record_tick_chain t rc scmd smmio
-  put st 0 add get st 0 1
-  ret 0
-end
-
-fn print_gb10_summary to void
-  p50 = hist_pct 495
-  p99 = hist_pct 980
-  w_str t_g1
-  w_u64 get st 0
-  w_str t_g2
-  w_u64 get st 1
-  w_str t_p3
-  w_u64 get st 2
-  w_str t_p4
-  w_u64 get st 3
-  w_str t_g3
-  w_u64 get st 4
-  w_str t_p7
-  w_u64 get st 6
-  w_str t_p8
-  w_u64 get st 7
-  w_str t_p9
-  w_u64 p50
-  w_str t_p10
-  w_u64 p99
-  w_str t_p11
-  w_u64 get st 8
-  w_str t_p12
-  w_chain_hex
-  w_str t_nl
-  ret
-end
-
-fn run_live_gb10_reflex to int
-  rfd = fopen p_rshm 0 len p_rshm 2 0
-  if lt rfd 0
-    w_str t_gerr
-    ret 71
-  end
-  rsh = mapnew int rfd 0 SZ_RSHM 3 1
-  sc = fclose int rfd
-  if le rsh 0
-    w_str t_gerr
-    ret 72
-  end
-  if ne mapget rsh 0 8 RFX_MAGIC
-    md0 = mapdrop rsh
-    w_str t_gerr
-    ret 73
-  end
-  a0 = mapget rsh 16 8
-  w0 = sleepns long 5000000
-  if or ne a0 mapget rsh 16 8 ne mapget rsh 56 8 0
-    md1 = mapdrop rsh
-    w_str t_gerr
-    ret 74
-  end
-  for wm ulong 8 bound 8
-    dw = rfx_ring_live rsh
-    if lt dw 0
-      md2 = mapdrop rsh
-      w_str t_gerr
-      ret 75
-    end
-  end
-  t = ulong 0
-  while lt t 1000 bound 1000
-    trc = run_live_gb10_tick rsh t
-    if lt trc 0
-      md3 = mapdrop rsh
-      w_str t_gerr
-      ret 75
-    end
-    t = add t 1
-  end
-  md4 = mapdrop rsh
-  if or ne get st 4 0 ne get st 2 get st 3
-    ret 98
-  end
-  print_gb10_summary
-  ret 0
-end
-
 fn main to int
   sha_init_k
   for z ulong 32 bound 32
@@ -604,10 +490,6 @@ fn main to int
     put st s ulong 0
   end
   put st 7 ulong 999999999
-
-  if eq arg_is fl_gb10 1
-    ret run_live_gb10_reflex
-  end
 
   if eq arg_is fl_cap 1
     rc0 = run_one_tick 0 1
@@ -666,6 +548,9 @@ fn main to int
   end
   if ne get st 2 get st 3
     ret 98
+  end
+  if eq all_faults_exercised 0
+    ret 97
   end
 
   p50 = hist_pct 50000

@@ -13,8 +13,8 @@ def expectedCap : Nat := 0x4f4d415030314341
 def bar0Sz      : Nat := 16777216
 def dmaMin      : Nat := 0x10000000
 def dmaMax      : Nat := 0x90000000
-def rmrLo       : Nat := 0x08000000
-def rmrHi       : Nat := 0x09000000
+def rmrLo       : Nat := 0x50000000
+def rmrHi       : Nat := 0x51000000
 def maxThrottle : Nat := 65535
 def minSmem     : Nat := 1024
 
@@ -107,28 +107,44 @@ def validProposal : ActionProposal :=
 theorem pos_ctrl_valid_actuation :
     (reflexStep validProposal).wroteMmio = true := by rfl
 
-/-- Neg Ctrl 1: Unauthenticated capability token (rc=21). -/
+/-- Priority fault code matching aegis_interplane_gate (distinct non-overloaded codes 21..29). -/
+def faultCode (p : ActionProposal) : Nat :=
+  if !(p.capToken == expectedCap) then 21
+  else if !(p.mmioOff < bar0Sz && p.mmioOff % 4 == 0) then 22
+  else if !(dmaMin ≤ p.dmaIova && p.dmaIova < dmaMax && 0 < p.dmaLen && p.dmaLen ≤ 16777216 && p.dmaIova + p.dmaLen ≤ dmaMax) then 23
+  else if (p.dmaIova < rmrHi && p.dmaIova + p.dmaLen > rmrLo) then 24
+  else if !(p.throttle ≤ maxThrottle) then 25
+  else if !(minSmem ≤ p.smemBytes) then 29
+  else 0
+
+/-- Neg Ctrl 1: Unauthenticated capability token -> distinct fault 21, wroteMmio = false. -/
 theorem neg_ctrl_bad_cap :
-    (reflexStep { validProposal with capToken := 0 }).wroteMmio = false := by rfl
+    (reflexStep { validProposal with capToken := 0 }).wroteMmio = false ∧
+    faultCode { validProposal with capToken := 0 } = 21 := by exact ⟨rfl, rfl⟩
 
-/-- Neg Ctrl 2: Out-of-bounds MMIO BAR0 write (rc=22). -/
+/-- Neg Ctrl 2: Out-of-bounds MMIO BAR0 write -> distinct fault 22, wroteMmio = false. -/
 theorem neg_ctrl_mmio_oob :
-    (reflexStep { validProposal with mmioOff := bar0Sz + 64 }).wroteMmio = false := by rfl
+    (reflexStep { validProposal with mmioOff := bar0Sz + 64 }).wroteMmio = false ∧
+    faultCode { validProposal with mmioOff := bar0Sz + 64 } = 22 := by exact ⟨rfl, rfl⟩
 
-/-- Neg Ctrl 3: DMA aperture overflow past dmaMax (rc=23). -/
+/-- Neg Ctrl 3: DMA aperture overflow past dmaMax -> distinct fault 23, wroteMmio = false. -/
 theorem neg_ctrl_dma_oob :
-    (reflexStep { validProposal with dmaIova := dmaMax - 2048, dmaLen := 4096 }).wroteMmio = false := by rfl
+    (reflexStep { validProposal with dmaIova := dmaMax - 2048, dmaLen := 4096 }).wroteMmio = false ∧
+    faultCode { validProposal with dmaIova := dmaMax - 2048, dmaLen := 4096 } = 23 := by exact ⟨rfl, rfl⟩
 
-/-- Neg Ctrl 4: DMA overlapping reserved RMR region (rc=24). -/
+/-- Neg Ctrl 4: DMA overlapping interior reserved RMR window [0x50000000, 0x51000000) -> distinct fault 24! -/
 theorem neg_ctrl_rmr_overlap :
-    (reflexStep { validProposal with dmaIova := 0x08001000 }).wroteMmio = false := by rfl
+    (reflexStep { validProposal with dmaIova := 0x50001000 }).wroteMmio = false ∧
+    faultCode { validProposal with dmaIova := 0x50001000 } = 24 := by exact ⟨rfl, rfl⟩
 
-/-- Neg Ctrl 5: Out-of-envelope actuator throttle (rc=25). -/
+/-- Neg Ctrl 5: Out-of-envelope actuator throttle -> distinct fault 25, wroteMmio = false. -/
 theorem neg_ctrl_envelope_violation :
-    (reflexStep { validProposal with throttle := maxThrottle + 1 }).wroteMmio = false := by rfl
+    (reflexStep { validProposal with throttle := maxThrottle + 1 }).wroteMmio = false ∧
+    faultCode { validProposal with throttle := maxThrottle + 1 } = 25 := by exact ⟨rfl, rfl⟩
 
-/-- Neg Ctrl 6: Blackwell QMD SMEM=0 hazard (INV-9, rc=29). -/
+/-- Neg Ctrl 6: Blackwell QMD SMEM=0 hazard (INV-9) -> distinct fault 29, wroteMmio = false. -/
 theorem neg_ctrl_qmd_smem0 :
-    (reflexStep { validProposal with smemBytes := 0 }).wroteMmio = false := by rfl
+    (reflexStep { validProposal with smemBytes := 0 }).wroteMmio = false ∧
+    faultCode { validProposal with smemBytes := 0 } = 29 := by exact ⟨rfl, rfl⟩
 
 end OmegaDrv.OMAP01

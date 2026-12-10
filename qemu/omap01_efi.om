@@ -783,7 +783,7 @@ fn oq_omap_aegis to ulong
   if gt add dm dl 0x90000000
     ret 23
   end
-  if and lt dm 0x09000000 gt add dm dl 0x08000000
+  if and lt dm 0x51000000 gt add dm dl 0x50000000
     ret 24
   end
   if gt get oq_omap_p 5 65535
@@ -810,7 +810,7 @@ fn oq_omap_inject t ulong to void
     ret
   end
   if eq mk 3
-    put oq_omap_p 2 ulong 0x08001000
+    put oq_omap_p 2 ulong 0x50001000
     ret
   end
   if eq mk 4

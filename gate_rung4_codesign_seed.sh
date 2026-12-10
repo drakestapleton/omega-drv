@@ -12,7 +12,7 @@ else
   OMC="${OMC:-$HOME/omega-mv/seed/out/omc}"
 fi
 
-mkdir -p "$ROOT/build" "$ROOT/receipts"
+mkdir -p "$ROOT/build" "$ROOT/build/future2035" "$ROOT/receipts"
 
 echo "=== 1. OMEGA-INSPECTOR SCAN --STRICT (src/omdrv_emit_rtl.om) ==="
 "$INSPECTOR" scan "$ROOT/src/omdrv_emit_rtl.om" --strict
@@ -28,23 +28,48 @@ else
 fi
 
 "$ROOT/build/omdrv_emit_rtl_host" "$ROOT/tables/chips.tsv" "$ROOT/tables/devices.tsv" \
-  "$ROOT/build/omdrv_cmdproc_rv64.v" "$ROOT/build/tb_omdrv_cmdproc_rv64.v"
+  sm121 gb20b-vfio "$ROOT/build/omdrv_cmdproc_rv64.v" "$ROOT/build/tb_omdrv_cmdproc_rv64.v"
+"$ROOT/build/omdrv_emit_rtl_host" "$ROOT/tables/chips.tsv" "$ROOT/tables/devices.tsv" \
+  future-chip-2035 gb20b-vfio "$ROOT/build/future2035/omdrv_cmdproc_rv64.v" "$ROOT/build/future2035/tb_omdrv_cmdproc_rv64.v"
+
+echo "=== 2b. NEGATIVE CONTROL: MISSING CHIP TARGET -> RC=4 ==="
+set +e
+"$ROOT/build/omdrv_emit_rtl_host" "$ROOT/tables/chips.tsv" "$ROOT/tables/devices.tsv" \
+  nonexistent-chip gb20b-vfio "$ROOT/build/bad.v" "$ROOT/build/bad_tb.v"
+NEG_RC=$?
+set -e
+if [ "$NEG_RC" -ne 4 ]; then
+  echo "FAIL: expected rc=4 for missing chip target, got $NEG_RC"
+  exit 1
+fi
+echo "NEG_CTRL_MISSING_CHIP_PASS rc=4"
 
 if command -v verilator >/dev/null 2>&1; then
-  echo "=== 3. VERILATOR --LINT-ONLY -WALL ==="
+  echo "=== 3. VERILATOR --LINT-ONLY -WALL + LIVE COMPILED SIM (sm121 & future-chip-2035) ==="
   verilator --lint-only -Wall "$ROOT/build/omdrv_cmdproc_rv64.v"
+  verilator --lint-only -Wall "$ROOT/build/future2035/omdrv_cmdproc_rv64.v"
+  verilator --binary --timing -Wall --top-module tb_omdrv_cmdproc_rv64 -Mdir "$ROOT/build/obj_sm121" \
+    "$ROOT/build/omdrv_cmdproc_rv64.v" "$ROOT/build/tb_omdrv_cmdproc_rv64.v"
+  "$ROOT/build/obj_sm121/Vtb_omdrv_cmdproc_rv64"
+  verilator --binary --timing -Wall --top-module tb_omdrv_cmdproc_rv64 -Mdir "$ROOT/build/obj_f2035" \
+    "$ROOT/build/future2035/omdrv_cmdproc_rv64.v" "$ROOT/build/future2035/tb_omdrv_cmdproc_rv64.v"
+  "$ROOT/build/obj_f2035/Vtb_omdrv_cmdproc_rv64"
 fi
 
 if command -v yosys >/dev/null 2>&1; then
-  echo "=== 4. YOSYS RTL SYNTHESIS ==="
+  echo "=== 4. YOSYS RTL SYNTHESIS (sm121 & future-chip-2035) ==="
   yosys -q -p "read_verilog $ROOT/build/omdrv_cmdproc_rv64.v; hierarchy -check -top omdrv_cmdproc_rv64; proc; opt; techmap; opt; stat"
+  yosys -q -p "read_verilog $ROOT/build/future2035/omdrv_cmdproc_rv64.v; hierarchy -check -top omdrv_cmdproc_rv64; proc; opt; techmap; opt; stat"
 fi
 
 if command -v iverilog >/dev/null 2>&1 && command -v vvp >/dev/null 2>&1; then
-  echo "=== 5. ICARUS VERILOG CYCLE-EXACT SIMULATION ==="
+  echo "=== 5. ICARUS VERILOG CYCLE-EXACT SIMULATION (sm121 & future-chip-2035) ==="
   iverilog -g2005 -Wall -o "$ROOT/build/tb_omdrv_cmdproc_rv64.vvp" \
     "$ROOT/build/omdrv_cmdproc_rv64.v" "$ROOT/build/tb_omdrv_cmdproc_rv64.v"
   vvp "$ROOT/build/tb_omdrv_cmdproc_rv64.vvp"
+  iverilog -g2005 -Wall -o "$ROOT/build/future2035/tb_omdrv_cmdproc_rv64.vvp" \
+    "$ROOT/build/future2035/omdrv_cmdproc_rv64.v" "$ROOT/build/future2035/tb_omdrv_cmdproc_rv64.v"
+  vvp "$ROOT/build/future2035/tb_omdrv_cmdproc_rv64.vvp"
 fi
 
 if [ "$OS" = "Linux" ] && [ -f "$HOME/canon/omega-mv/seed/omc/omc.om" ]; then
