@@ -72,6 +72,11 @@ if command -v iverilog >/dev/null 2>&1 && command -v vvp >/dev/null 2>&1; then
   vvp "$ROOT/build/future2035/tb_omdrv_cmdproc_rv64.vvp"
 fi
 
+if [ -x "$ROOT/scripts/gate_rung4_fpga_gatesim.sh" ]; then
+  echo "=== 5b. POST-SYNTHESIS GATE-LEVEL EQUIVALENCE, NEGATIVE CONTROL & ECP5 FPGA BITSTREAM ==="
+  sh "$ROOT/scripts/gate_rung4_fpga_gatesim.sh"
+fi
+
 if [ "$OS" = "Linux" ] && [ -f "$HOME/canon/omega-mv/seed/omc/omc.om" ]; then
   echo "=== 6. COLD-BOOT OMC SELF-HOSTING FIXED-POINT (stage1 == stage2) ==="
   "$OMC" < "$HOME/canon/omega-mv/seed/omc/omc.om" > /tmp/r4_omc_s1
