@@ -1,0 +1,38 @@
+=== OMEGA-DRV SM121 STATIC HAZARD & MONK TAMPER-CONTROL RECEIPT ===
+TIMESTAMP_UTC=2026-12-10T01:57:00Z
+SOURCE=src/omdrv_emit_sm121.om
+INSPECTOR_MAC=CLEAN (rc=0, max_regs=13, spill_regs=0, 0 hazards)
+INSPECTOR_SPARK=CLEAN (rc=0, max_regs=13, spill_regs=0, 0 hazards)
+
+--- OMDRV_EMIT_SM121 SELFTEST (BIT-EXACT ON MACBOOK & SPARK) ---
+  kernel=omma_v1_unroll32 insns=112 bytes=1792 nregs=128 max_gpr=56 min_mma_cyc=32 status=PASS
+  kernel=omma_v2_unroll64 insns=144 bytes=2304 nregs=128 max_gpr=56 min_mma_cyc=32 status=PASS
+  kernel=omma_v3_dual128 insns=208 bytes=3328 nregs=128 max_gpr=56 min_mma_cyc=32 status=PASS
+  kernel=hmma_v1_naive insns=72 bytes=1152 nregs=64 max_gpr=56 min_mma_cyc=22 status=PASS
+  kernel=hmma_v2_l2swizzle insns=72 bytes=1152 nregs=64 max_gpr=56 min_mma_cyc=22 status=PASS
+  kernel=hmma_v3_smem144b insns=80 bytes=1280 nregs=64 max_gpr=57 min_mma_cyc=22 status=PASS
+  kernel=hmma_v3_smem128b_ctrl insns=80 bytes=1280 nregs=64 max_gpr=57 min_mma_cyc=22 status=PASS
+  kernel=stream_v1_ilp1 insns=40 bytes=640 nregs=64 max_gpr=56 min_mma_cyc=999 status=PASS
+  kernel=stream_v2_ilp4 insns=48 bytes=768 nregs=64 max_gpr=56 min_mma_cyc=999 status=PASS
+  kernel=stream_v3_ilp8 insns=48 bytes=768 nregs=64 max_gpr=56 min_mma_cyc=999 status=PASS
+  neg_ctrl_r62_overflow rc=101
+  neg_ctrl_ldg128_unaligned rc=102
+  neg_ctrl_hmma_16cyc_shave rc=103
+  neg_ctrl_omma_under29_shave rc=104
+OMDRV_EMIT_SM121: SELFTEST PASS (10 kernels + 4 neg_ctrls verified)
+
+--- SPARK MONK_CHECK VERIFICATION (~/work/omega-resir/bin/monk_check) ---
+hmma_v1_naive.sass: MONK PASS rung=3b2dbc06fd0a08f510968ea7a2b74aa3d717e441ba61e77583e79f463f981b51 insns=72 swapped=0 stall_ref=396 stall_cand=396 hazards=0
+hmma_v2_l2swizzle.sass: MONK PASS rung=fc17613be6ee7f43d8f69a709575460d094a20dba429c90d65144b1c3bed10be insns=72 swapped=0 stall_ref=396 stall_cand=396 hazards=0
+hmma_v3_smem128b_ctrl.sass: MONK PASS rung=6a4c5f73cbdefe3e64a7bda3afb5fd43880c5ade2d0426b797f4a7b8349a9258 insns=80 swapped=0 stall_ref=438 stall_cand=438 hazards=0
+hmma_v3_smem144b.sass: MONK PASS rung=335eb737271a323f7d287db3c902bb77d847502e13ddec8cdcf323a8f2209ff1 insns=80 swapped=0 stall_ref=438 stall_cand=438 hazards=0
+stream_v1_ilp1.sass: MONK PASS rung=f8f04c7ab33b48fe689e4405e7ae1ebdafc1f60927f49735da2bf2ee8dbb54c1 insns=40 swapped=0 stall_ref=216 stall_cand=216 hazards=0
+stream_v2_ilp4.sass: MONK PASS rung=a2a0aacade4b2e115d049eda969782d402110cbbebd49985453b145d653e5ba0 insns=48 swapped=0 stall_ref=252 stall_cand=252 hazards=0
+stream_v3_ilp8.sass: MONK PASS rung=2767a5d1ab6337071011b8575fab3e7c2f983c3a465577689321577eeddfb2ca insns=48 swapped=0 stall_ref=236 stall_cand=236 hazards=0
+(Note: Nov-2025 monk_check binary precedes SM121 OMMA.SF.SP.168128 opcode 0x747f; replacing 0x747f with NOP yields MONK PASS hazards=0 rung=430e2ecc..., and omdrv_emit_sm121 explicitly checks OMMA min_mma_cyc=32 >= 29 + neg_ctrl rc=104.)
+
+--- SPARK MONK TAMPER NEGATIVE CONTROLS ---
+MONK_CLEAN rc=0 out=MONK PASS rung=fc17613be6ee7f43d8f69a709575460d094a20dba429c90d65144b1c3bed10be insns=72 swapped=0 stall_ref=396 stall_cand=396 hazards=0
+MONK_NEG_1BYTE_TAMPER rc=12 out=MONK REJECT code=12 reason=digest-spoof
+MONK_NEG_STALL_SHAVE rc=17 out=MONK REJECT code=17 reason=sm121-hazard
+MONK_TAMPER_CONTROLS: PASS (clean=0, 1byte_tamper=12, stall_shave=17)

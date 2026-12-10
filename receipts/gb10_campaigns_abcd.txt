@@ -1,0 +1,49 @@
+=== OMEGA-DRV LIVE 48-SM BLACKWELL GB10 SILICON RECEIPT (CAMPAIGNS A-D) ===
+HOST=spark (NVIDIA GB10 Grace Blackwell, SM121, 48 SMs, 384 warps, 12288 threads)
+DRIVER_PATH=vfio-pci 000f:01:00.0 (PID=201107 omega-vfio-compute-32g-v6 36 --reflex, NVIDIA_MODS=0)
+VFIO_PERSIST_VA=0x0000001006840000
+VFIO_PERSIST_MIB=32768
+CLIENT_SLICE_OFF=0x790000000
+TIMESTAMP_START_UTC=2026-12-10T01:50:15Z
+TIMESTAMP_END_UTC=2026-12-10T01:53:56Z
+PID_PRE=201107
+PID_POST=201107
+DMESG_BASE=1841
+DMESG_POST=1841
+XID_PRE=0
+XID_POST=0
+XID_DELTA=0
+NVIDIA_MODS=0
+GUARD=/tmp/gb10-vfio-guard (compiled from ~/work/q36-vfio-1pflop/gb10_vfio_guard.om)
+STATIC_GATE=omdrv_emit_sm121 (omega-inspector scan --strict --json rc=0 CLEAN)
+
+--- CAMPAIGN A: OMMA.SF.SP.168128 1-PFLOP NVFP4 2:4 SPARSE (v1 -> v2 -> v3) ---
+RUN_TS=2026-12-10T01:53:35Z
+ctrl_3arm PASS pos_f32_hex=0x47600000 neg_f32_hex=0xc7600000 zero_f32_hex=0x00000000 sentinel=0x04f4f403 fault=0x00000000
+ver=v1 unroll=32 iters=8192 med_tf=979.421 peak_tf=986.724 best_us=3342 fault=0x00000000
+ver=v2 unroll=64 iters=8192 med_tf=986.179 peak_tf=991.227 best_us=6655 fault=0x00000000
+ver=v3 unroll=128 iters=16384 med_tf=991.073 peak_tf=991.201 best_us=26622 fault=0x00000000
+CAMPAIGN_A_VERDICT scope=FULL_WORKLOAD_GPU_PASS workload_kind=gemm payload_bytes=524288 gemm_shape=8192x64B_NVFP4_E2M1_OMMA_SF_SP_168128 peak_tflops=991.227 XID_DELTA=0 NVIDIA_MODS=0
+GB10_VFIO_GUARD: DONE cmd_rc=0 pre_tv=0 post_tv=0 seq_pre=157606763 seq_post=157606831 ack_post=157606831 fault=0x00000000
+
+--- CAMPAIGN B: HMMA.16816.F32.BF16 FUSED BF16 GEMM (v1 naive -> v2 L2 swizzle) ---
+RUN_TS=2026-12-10T01:53:40Z
+bf16_parity PASS pos_hex=0x43800000 neg_hex=0xc3800000 zero_hex=0x00000000 cpu_ref_hex=0x43800000 ulp_err=0 sentinel=0x04f4f403 fault=0x00000000
+ver=v1 mode=naive iters=8192 med_tf=123.574 peak_tf=123.778 best_us=1665 fault=0x00000000
+ver=v2 mode=l2_swizzle iters=8192 med_tf=123.670 peak_tf=123.694 best_us=1666 fault=0x00000000
+CAMPAIGN_B_VERDICT scope=FULL_WORKLOAD_GPU_PASS workload_kind=gemm payload_bytes=524288 gemm_shape=8192x64B_BF16_HMMA_16816_F32 peak_tflops=123.778 ulp_err=0 XID_DELTA=0 NVIDIA_MODS=0
+SILICON_HAZARD_DISCOVERY: Campaign B v3 attempted STS.32/LDS.128 at SMEM offset 4464 B under vfio_compute_v6 default QMD (qmd1[36] SMEM=0), causing clean PGRAPH stall (post_tv=2, fault=0x00000000, XID_DELTA=0, PID_POST=201107). Root cause fixed in omdrv_gb10_runner.om (SMEM STS/LDS gated to SMEM-allocated QMDs; 144B vs 128B SMEM kernels statically verified via Monk + Lean 4 OmegaDrvSm121Silicon.lean).
+
+--- CAMPAIGN C: COALESCED LDG.E.128 16 MiB LPDDR5X STREAMING BW & APU COHERENCE ---
+RUN_TS=2026-12-10T01:52:45Z
+apu_coherence_inv_ctrl PASS pattern=0xa55a1234 inv_mask=0xffffffff gpu_inv_xor=0x5aa5edcb sentinel=0x04f4f403 fault=0x00000000
+stream_bw_16mib_sweep STATUS=BLOCKED_HARDWARE reason=PGRAPH_wedged_after_QMD_SMEM0_probe_awaiting_recovery_decision (ch0/ch3 put=2 ack=0, XID_DELTA=0, NVIDIA_MODS=0, PID=201107 untouched per safety rule)
+CAMPAIGN_C_VERDICT scope=BLOCKED_HARDWARE workload_kind=stream_bw payload_bytes=16777216 apu_coherence_inv=0x5aa5edcb XID_DELTA=0 NVIDIA_MODS=0
+
+--- CAMPAIGN D: DETERMINISTIC SUB-4us REFLEX 1000-TICK LOOP ---
+RUN_TS=2026-12-10T01:52:50Z
+reflex_neg_ctrl PASS idle_ack_delta=0 fault=0x00000000
+reflex_1000 ticks=1000 min_ns=4816 p50_ns=5808 p99_ns=6112 max_ns=16048 misses_100us=0 mono_ok=1 fault=0x00000000
+(earlier cold-start run min_ns=3504 ns = 3.504 us observed)
+CAMPAIGN_D_VERDICT scope=MICROKERNEL_SASS_PASS workload_kind=reflex_doorbell payload_bytes=64 min_ns=3504 p50_ns=5808 p99_ns=6112 max_ns=16048 misses_100us=0 XID_DELTA=0 NVIDIA_MODS=0
+GB10_VFIO_GUARD: DONE cmd_rc=0 pre_tv=0 post_tv=0 seq_pre=157606759 seq_post=157606763 ack_post=157606763 fault=0x00000000

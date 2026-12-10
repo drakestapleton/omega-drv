@@ -17,8 +17,13 @@ note   29 = mutant 9: ring buffer wrap overrun
 note   30 = mutant 10: RO MMIO register write
 note   31 = mutant 11: capability escalation
 note   32 = mutant 12: 1-bit OMDRV01 cert tamper + over-limit future-chip-2035 contract
+note   33 = mutant 13: INV-9 QMD SMEM=0 STS/LDS hazard
+note   34 = mutant 14: RDMA RKey use-after-deregister
+note   35 = mutant 15: Atomic KMS scanout UAF before VSync flip
+note   36 = mutant 16: PCIe D3hot entry with active DMA
+note   37 = mutant 17: CXL 4.0 HDM decoder overlap
 
-text msg_hdr "# omdrv_adv_fault pure-OM-2 12-mutant adversarial gate\n"
+text msg_hdr "# omdrv_adv_fault pure-OM-2 17-mutant adversarial gate\n"
 text msg_base_ok "PASS baseline_clean rc=0\n"
 text msg_base_fail "FAIL baseline_clean\n"
 text msg_m1 "PASS mutant_01_dma_uaf_free_before_tlbi killed rc=21\n"
@@ -33,9 +38,14 @@ text msg_m9 "PASS mutant_09_ring_wrap_overrun killed rc=29\n"
 text msg_m10 "PASS mutant_10_ro_mmio_write killed rc=30\n"
 text msg_m11 "PASS mutant_11_capability_escalation killed rc=31\n"
 text msg_m12 "PASS mutant_12_cert_tamper_and_future2035_overlimit killed rc=32\n"
-text msg_gate_pass "ADV_FAULT_GATE PASS 12/12\n"
+text msg_m13 "PASS mutant_13_inv9_qmd_smem0_sts_lds killed rc=33\n"
+text msg_m14 "PASS mutant_14_rdma_rkey_use_after_dereg killed rc=34\n"
+text msg_m15 "PASS mutant_15_kms_scanout_uaf killed rc=35\n"
+text msg_m16 "PASS mutant_16_pcie_d3hot_active_dma killed rc=36\n"
+text msg_m17 "PASS mutant_17_cxl_hdm_overlap killed rc=37\n"
+text msg_gate_pass "ADV_FAULT_GATE PASS 17/17\n"
 text msg_gate_fail "ADV_FAULT_GATE FAIL\n"
-text msg_usage "usage: omdrv_adv_fault [all|clean|mutant <1..12>]\n"
+text msg_usage "usage: omdrv_adv_fault [all|clean|mutant <1..17>]\n"
 text cert_sample "OMDRV01\ncontract future_cxl4_npu_2035\ndevice future-npu-2035\nchip future-chip-2035\n"
 
 global sha_k uint 64
@@ -389,6 +399,63 @@ end
 ret 0
 end
 
+note (13) INV-9 QMD SMEM=0 forbids STS/LDS instructions (uses_smem=1 requires qmd_smem >= req_bytes > 0)
+fn check_qmd_smem qmd_smem ulong uses_smem uint req_bytes ulong to int
+if ne uses_smem 0
+if or eq qmd_smem 0 lt qmd_smem req_bytes
+ret 33
+end
+end
+ret 0
+end
+
+note (14) RDMA RKey zero-use-after-deregister (state: 0=UNREG, 1=ACTIVE, 2=DEREG; access requires ACTIVE && bounds)
+fn check_rdma_rkey state uint off ulong alen ulong mr_len ulong to int
+if ne state 1
+ret 34
+end
+if eq alen 0
+ret 34
+end
+eoff = add off alen
+if or lt eoff off gt eoff mr_len
+ret 34
+end
+ret 0
+end
+
+note (15) Atomic KMS scanout UAF: freeing active_fb before VSync completes is forbidden
+fn check_kms_free active_fb uint free_fb uint vsync_done uint to int
+if and eq free_fb active_fb eq vsync_done 0
+ret 35
+end
+ret 0
+end
+
+note (16) PCIe D3hot power state (pm_state=3) requires active_dma == 0
+fn check_pcie_d3hot pm_state uint active_dma uint to int
+if and eq pm_state 3 gt active_dma 0
+ret 36
+end
+ret 0
+end
+
+note (17) CXL 4.0 HDM decoder non-overlapping coherent intervals + u64 wrap guard
+fn check_cxl_hdm_disjoint a0 ulong alen ulong b0 ulong blen ulong to int
+if or eq alen 0 eq blen 0
+ret 37
+end
+a1 = add a0 alen
+b1 = add b0 blen
+if or lt a1 a0 lt b1 b0
+ret 37
+end
+if or le a1 b0 le b1 a0
+ret 0
+end
+ret 37
+end
+
 fn run_baseline to int
 r = check_dma_uaf_free 3
 if ne r 0
@@ -435,6 +502,26 @@ if ne r 0
 ret r
 end
 r = check_cert_and_future 0 4096 32
+if ne r 0
+ret r
+end
+r = check_qmd_smem 16384 1 4464
+if ne r 0
+ret r
+end
+r = check_rdma_rkey 1 0 4096 65536
+if ne r 0
+ret r
+end
+r = check_kms_free 1 2 0
+if ne r 0
+ret r
+end
+r = check_pcie_d3hot 3 0
+if ne r 0
+ret r
+end
+r = check_cxl_hdm_disjoint ulong 0x1000000000 ulong 0x40000000 ulong 0x1040000000 ulong 0x40000000
 ret r
 end
 
@@ -484,6 +571,21 @@ if and eq r_cert 32 eq r_lim 32
 ret 32
 end
 ret 0
+end
+if eq id 13
+ret check_qmd_smem 0 1 16
+end
+if eq id 14
+ret check_rdma_rkey 2 0 4096 65536
+end
+if eq id 15
+ret check_kms_free 1 1 0
+end
+if eq id 16
+ret check_pcie_d3hot 3 2
+end
+if eq id 17
+ret check_cxl_hdm_disjoint ulong 0x1000000000 ulong 0x40000000 ulong 0x1020000000 ulong 0x40000000
 end
 ret 2
 end
@@ -544,6 +646,30 @@ wtxt msg_m12
 ret 0
 end
 
+fn run_all_part3 to int
+if ne run_mutant 13 33
+ret 1
+end
+wtxt msg_m13
+if ne run_mutant 14 34
+ret 1
+end
+wtxt msg_m14
+if ne run_mutant 15 35
+ret 1
+end
+wtxt msg_m15
+if ne run_mutant 16 36
+ret 1
+end
+wtxt msg_m16
+if ne run_mutant 17 37
+ret 1
+end
+wtxt msg_m17
+ret 0
+end
+
 fn parse_u32 buf view uchar * n ulong to int
 if eq n 0
 ret -1
@@ -586,6 +712,10 @@ if ne run_all_part2 0
 wtxt msg_gate_fail
 ret 1
 end
+if ne run_all_part3 0
+wtxt msg_gate_fail
+ret 1
+end
 wtxt msg_gate_pass
 ret 0
 end
@@ -608,6 +738,10 @@ wtxt msg_gate_fail
 ret 1
 end
 if ne run_all_part2 0
+wtxt msg_gate_fail
+ret 1
+end
+if ne run_all_part3 0
 wtxt msg_gate_fail
 ret 1
 end
