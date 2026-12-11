@@ -43,6 +43,14 @@ compile_om() {
   fi
 }
 
+compile_om_with_arbiter() {
+  src="$1"
+  out="$2"
+  merged="$BUILD/$(basename "$src" .om)_linked.om"
+  awk '/^fn / && !ins { while ((getline l < "src/omdrv_arbiter_core.om") > 0) print l; close("src/omdrv_arbiter_core.om"); ins=1 } { print }' "$src" > "$merged"
+  compile_om "$merged" "$out"
+}
+
 echo "=== [1/7] STATIC .om HAZARD AUDIT (omega-inspector --strict --json) ==="
 om_cnt=0
 for f in src/*.om qemu/*.om; do
@@ -73,7 +81,7 @@ echo "PASS adv_fault_gate=17/17 (distinct rc 21..37)"
 
 echo "=== [3/7] OMDRV01 SCHEMA, AEGIS INV-1..9, CC 14/14 & PORTABLE EMITTERS ==="
 compile_om src/omdrv_schema.om "$BUILD/omdrv_schema"
-compile_om src/omdrv_aegis_check.om "$BUILD/omdrv_aegis_check"
+compile_om_with_arbiter src/omdrv_aegis_check.om "$BUILD/omdrv_aegis_check"
 compile_om src/omdrv_cc.om "$BUILD/omdrv_cc"
 compile_om src/omdrv_emit_ctrl.om "$BUILD/omdrv_emit_ctrl"
 compile_om src/omdrv_emit_portable.om "$BUILD/omdrv_emit_portable"
@@ -120,18 +128,29 @@ else
   echo "WARN turing_score.om not found at $TURING_OM (skipped live re-score)"
 fi
 
-echo "=== [5/7] LEAN 4 FORMAL VERIFICATION (-DwarningAsError=true, 0 sorry, 0 native_decide) ==="
-"$LEAN" -DwarningAsError=true proofs/OmegaDrvUniversalSafety.lean > "$BUILD/lean_u.out"
-"$LEAN" -DwarningAsError=true proofs/OmegaDrvSm121Silicon.lean > "$BUILD/lean_s.out"
-grep -Eq 'sorryAx|Lean\.ofReduceBool|Lean\.trustCompiler' "$BUILD/lean_u.out" "$BUILD/lean_s.out" && { echo "FAIL forbidden Lean axiom"; exit 1; }
-echo "PASS lean4=23_theorems+21_neg_ctrls (0 sorry, 0 native_decide, standard axioms)"
+echo "=== [5/7] LEAN 4 FORMAL VERIFICATION (-DwarningAsError=true, 0 sorry, 0 native_decide, 7 suites) ==="
+for lf in \
+  proofs/OmegaDrvUniversalSafety.lean \
+  proofs/OmegaDrvSm121Silicon.lean \
+  proofs/OmdrvArbiterCoreVerified.lean \
+  proofs/OmegaApplianceEnvelope.lean \
+  proofs/OmegaSiliconCoDesign.lean \
+  proofs/OmegaLeaseBroker.lean \
+  proofs/Osc1IrHardwareEquiv.lean; do
+  bn="$(basename "$lf" .lean)"
+  "$LEAN" -DwarningAsError=true "$lf" > "$BUILD/lean_${bn}.out"
+  grep -Eq 'sorryAx|Lean\.ofReduceBool|Lean\.trustCompiler' "$BUILD/lean_${bn}.out" && { echo "FAIL forbidden Lean axiom in $lf"; exit 1; }
+done
+echo "PASS lean4=7_suites (63_theorems+56_neg_ctrls, 0 sorry, 0 native_decide, standard axioms)"
 
-echo "=== [6/7] AUDIT RECEIPT & URL LINTER (2026-11-28 STANDARDS) ==="
+echo "=== [6/7] AUDIT RECEIPT & DOC LINTER (2026-11-28 STANDARDS) ==="
 LINTER="$HOME/workspace/omega-harness/cli/dist/receipt-lint-cli.js"
 if [ -f "$LINTER" ] && command -v node >/dev/null 2>&1; then
   node "$LINTER" check \
-    receipts/gb10_campaigns_abcd.txt \
-    receipts/gb10_campaigns_cefgh.txt \
+    README.md \
+    receipts/*.txt \
+    receipts/*.md \
+    docs/*.md \
     docs/evidence/gb10_silicon_summary.txt \
     docs/evidence/RECEIPT.md
   echo "PASS omega-receipt-lint=0_errors"

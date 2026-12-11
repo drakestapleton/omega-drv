@@ -3,7 +3,8 @@
 **Profile ID:** `OMDRV01-GB10-TURING-P1`  
 **Preregistration Timestamp:** `2026-12-10T01:43:00Z` (committed BEFORE any candidate auto-tuning or sealed evaluation)  
 **Author:** M. Drake Stapleton (`architect` lane, `omega-drv`)  
-**Protocol Reference:** `omega-turing-swarm` (`turing_score.om`, integer micro-bits `1 bit = 1,000,000 ub`, Q16 Krichevsky–Trofimov add-1/2 smoothing; Stapleton, *"Computing Machinery and Understanding: From the Imitation Game to the Turing"*, DOI `10.5281/zenodo.23437498`).
+**Protocol Reference:** `omega-turing-swarm` (`turing_score.om`, integer micro-bits `1 bit = 1,000,000 ub`, Q16 Krichevsky–Trofimov add-1/2 smoothing; Stapleton, *"Computing Machinery and Understanding: From the Imitation Game to the Turing"*, DOI `10.5281/zenodo.23437498`).  
+**Live GPU Execution Scope:** `verdict=NOT_RUN` (preregistration specification document only; live GB10 runs recorded in `receipts/gb10_campaigns_*.txt`).
 
 ---
 

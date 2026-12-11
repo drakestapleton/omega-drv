@@ -3,7 +3,7 @@
 **Author:** M. Drake Stapleton (`architect` lane, `omega-drv`)  
 **Date:** 2026-12-10  
 **Scope:** Read-only hardware & firmware discovery on DGX Spark (`spark-b87b`, Linux `7.0.0-1019-nvidia`, AArch64), `omega-resir/chips.tsv`, and `omega-gpu-vfio/src/`.  
-**Safety boundary:** Strictly read-only sysfs/PCIe/ACPI inspection. Zero GPU bursts, zero NVMe/10GbE unbinds, zero UEFI/NVRAM/SPI access.
+**Safety boundary:** Strictly read-only sysfs/PCIe/ACPI inspection. Zero GPU bursts, zero NVMe/10GbE unbinds, zero UEFI/NVRAM/SPI access. Live GPU execution `verdict=NOT_RUN` for this hardware survey document.
 
 ---
 
@@ -56,7 +56,7 @@ Platform ACPI devices in dedicated IOMMU groups:
   - `vfio_probe.om`, `vfio_dma_guard.om`, `vfio_dma_uaf_gate.om`, `vfio_compute_v6.om`: Pure-OM-2 `vfioctl`, `vfiomapw`, `mapnew`, `mapget`/`mapset`, `cpufence`, and zero-UAF DMA guard invariants.
   - Hardware safety guardrails: `reset_method=""` (Trap 18 FLR/SBR mitigation), `disable_idle_d3=1`, `XID_DELTA=0`, and zero-tolerance quarantine of `/dev/aien-gpu`.
 - **`omega-resir/chips.tsv`** establishes the 15-column zero-recompile chip dictionary. `omega-drv` extends this model with:
-  1. Corrected `tables/chips.tsv` (`27` chips, including corrected GB10 `l2_kb=24576`, `spark-ring` `l2_kb=49152`, plus `amd-mi350x-cdna4`, `nvidia-rubin-r100`, `future-chip-2035`).
+  1. Corrected `tables/chips.tsv` (`28` chips, including corrected GB10 `l2_kb=24576`, `spark-ring` `l2_kb=49152`, plus `b200-sxm`, `amd-mi350x-cdna4`, `nvidia-rubin-r100`, `future-chip-2035`).
   2. New 18-column `tables/devices.tsv` (`18` device-bus targets spanning PCIe VFIO, bare-metal MMIO, NVMe, 10GbE, xHCI, ARM SMMUv3, HDA, Wi-Fi 7, AMD CDNA, Intel Xe GuC, Apple AGX, CXL 4.0, Photonic Fabric, and 2035 NPU).
   3. Declarative `OMDRV01` `.omdrv` contracts unifying register windows, DMA IOVA Aegis bounds, ring-buffer invariants, MSI-X bounds, and SM121 warp/register/scoreboard contracts.
 

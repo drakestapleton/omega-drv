@@ -474,7 +474,7 @@ fn emit_stream_kernel ilp ulong iters_in ulong to ulong
   ret e_pad_finish
 end
 
-note --- Campaign E: Zero-I2F LOP3.LUT W4 Magic-Bias Unpack + HMMA.16816 (SMEM=0) ---
+note --- Campaign E: Hoisted Zero-I2F LOP3.LUT W4 Magic-Bias Unpack + In-Register HMMA.16816 Probe (SMEM=0) ---
 fn emit_w4_lop3_hmma_kernel iters_in ulong to ulong
   iters = iters_in
   if lt iters 1
@@ -539,7 +539,7 @@ fn emit_w4_lop3_hmma_kernel iters_in ulong to ulong
   ret e_pad_finish
 end
 
-note --- Campaign F: Fused Warp-Only Flash-Attention-2 (Q@K^T + SHFL.BFLY + P@V, SMEM=0, 0 BAR) ---
+note --- Campaign F: Static-Register 4x HMMA + 5x SHFL.BFLY/FADD Micro-Loop (SMEM=0, 0 BAR; no Q@K^T/exp2/P@V) ---
 fn emit_fa2_warp_kernel iters_in ulong to ulong
   iters = iters_in
   if lt iters 1
@@ -602,7 +602,7 @@ fn emit_fa2_warp_kernel iters_in ulong to ulong
   ret e_pad_finish
 end
 
-note --- Campaign G: Persistent CTA Monotonic Work-Stealing Queue (SMEM=0) ---
+note --- Campaign G: Fixed-Count Strided LDG.E.128 + LOP3 XOR Bandwidth Probe (SMEM=0; no atomic queue) ---
 fn emit_persist_cta_kernel tiles_per_cta ulong to ulong
   iters = tiles_per_cta
   if lt iters 1
@@ -643,7 +643,7 @@ fn emit_persist_cta_kernel tiles_per_cta ulong to ulong
   ret e_pad_finish
 end
 
-note --- Campaign H: Unified APU Grace CPU + GB10 Coherent Producer-Consumer Ring (SMEM=0) ---
+note --- Campaign H: Unified APU Coherent Ring Probe (delegates to Campaign G strided LDG.E.128 + LOP3 XOR probe) ---
 fn emit_apu_ring_kernel iters_in ulong to ulong
   ret emit_persist_cta_kernel iters_in
 end

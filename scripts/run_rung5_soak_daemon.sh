@@ -21,7 +21,7 @@ LOG_BIN="$WORK_DIR/telemetry_merkle.omtm"
 LOG_JSONL="$WORK_DIR/telemetry.jsonl"
 STATUS_FILE="$WORK_DIR/status.txt"
 
-EXITS=(35.212.142.79 35.215.53.151 34.3.91.159 35.213.94.100 35.213.219.79 35.215.243.63)
+IFS=' ' read -r -a EXITS <<< "${OMAP_EXIT_IPS:?set OMAP_EXIT_IPS (space-separated exit hosts/IPs)}"
 
 [ -f "$STATE_FILE" ] || "$BRK" init "$STATE_FILE" >/dev/null
 START_TS="$(date -u +%s)"

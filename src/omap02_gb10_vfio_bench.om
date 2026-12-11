@@ -123,31 +123,14 @@ fn g2_ring_live_gb10 rsh long t0 long to long
   ret long 0
 end
 
-fn main to int
-  fd = fopen g2_p_rshm 0 len g2_p_rshm int 2 int 0
-  if lt fd 0
-    g2_wstr g2_t_err
-    g2_wu64 ulong 10
-    g2_wstr g2_t_nl
-    ret 10
-  end
-  rsh = mapnew int fd ulong 0 GB10_RFX_SZ int 3 int 1
-  if le rsh 0
-    c0 = fclose int fd
-    g2_wstr g2_t_err
-    g2_wu64 ulong 11
-    g2_wstr g2_t_nl
-    ret 11
-  end
-  if ne mapget rsh 0 8 GB10_RFX_MAGIC
-    d0 = mapdrop rsh
-    c1 = fclose int fd
-    g2_wstr g2_t_err
-    g2_wu64 ulong 12
-    g2_wstr g2_t_nl
-    ret 12
-  end
+fn g2_fail code ulong to int
+  g2_wstr g2_t_err
+  g2_wu64 code
+  g2_wstr g2_t_nl
+  ret int code
+end
 
+fn g2_init_state to void
   om2_arena_init
   for i ulong 512 bound 512
     put g2_hist i ulong 0
@@ -156,24 +139,24 @@ fn main to int
   put g2_met 0 ulong 0
   put g2_met 1 ulong 0
   put g2_met 2 ulong 0
+end
 
+fn g2_warmup rsh long to long
   note Warmup 16 live GB10 VFIO doorbells (outside timed stats)
   for w ulong 16 bound 16
     tw = monons
     wr = g2_ring_live_gb10 rsh tw
     if lt wr 0
-      d1 = mapdrop rsh
-      c2 = fclose int fd
-      g2_wstr g2_t_err
-      g2_wu64 ulong 75
-      g2_wstr g2_t_nl
-      ret 75
+      ret neg long 75
     end
   end
   for i ulong 512 bound 512
     put g2_whist i ulong 0
   end
+  ret long 0
+end
 
+fn g2_run_bench rsh long to long
   atk_idx = ulong 0
   t = ulong 0
   while lt t GB10_FRAMES bound 4096
@@ -187,38 +170,21 @@ fn main to int
     if eq rc OM2_RC_OK
       gr = g2_ring_live_gb10 rsh t0
       if lt gr 0
-        d2 = mapdrop rsh
-        c3 = fclose int fd
-        g2_wstr g2_t_err
-        g2_wu64 ulong 76
-        g2_wstr g2_t_nl
-        ret 76
+        ret neg long 76
       end
-      t1 = monons
-      dt = ulong sub t1 t0
+      dt = ulong sub monons t0
       g2_hist_add dt
       put g2_met 0 add get g2_met 0 ulong 1
     end
     t = add t ulong 1
   end
+  ret long 0
+end
 
-  d3 = mapdrop rsh
-  c4 = fclose int fd
-
-  if eq om2_verify_all_8_faults ulong 0
-    g2_wstr g2_t_err
-    g2_wu64 ulong 91
-    g2_wstr g2_t_nl
-    ret 91
-  end
+fn g2_print_report to void
   n_live = get g2_met 0
-  wp50 = g2_whist_pct div n_live ulong 2
-  wp99 = g2_whist_pct div mul n_live ulong 99 ulong 100
-  p50 = g2_hist_pct div n_live ulong 2
-  p99 = g2_hist_pct div mul n_live ulong 99 ulong 100
-  mx = get g2_met 1
-  mis = get g2_met 2
-
+  half = div n_live ulong 2
+  p99i = div mul n_live ulong 99 ulong 100
   g2_wstr g2_t_hdr
   g2_wu64 get om2_arena 832
   g2_wstr g2_t_vdb
@@ -231,20 +197,56 @@ fn main to int
   g2_wu64 om2_verify_all_8_faults
   g2_wstr g2_t_cpy
   g2_wstr g2_t_p50
-  g2_wu64 wp50
+  g2_wu64 g2_whist_pct half
   g2_wstr g2_t_wp99
-  g2_wu64 wp99
+  g2_wu64 g2_whist_pct p99i
   g2_wstr g2_t_gp50
-  g2_wu64 p50
+  g2_wu64 g2_hist_pct half
   g2_wstr g2_t_p99
-  g2_wu64 p99
+  g2_wu64 g2_hist_pct p99i
   g2_wstr g2_t_max
-  g2_wu64 mx
+  g2_wu64 get g2_met 1
   g2_wstr g2_t_mis
-  g2_wu64 mis
+  g2_wu64 get g2_met 2
   g2_wstr g2_t_nl
+end
 
-  if or ne get om2_arena 834 ulong 0 ne mis ulong 0
+fn main to int
+  fd = fopen g2_p_rshm 0 len g2_p_rshm int 2 int 0
+  if lt fd 0
+    ret g2_fail ulong 10
+  end
+  rsh = mapnew int fd ulong 0 GB10_RFX_SZ int 3 int 1
+  if le rsh 0
+    c0 = fclose int fd
+    ret g2_fail ulong 11
+  end
+  if ne mapget rsh 0 8 GB10_RFX_MAGIC
+    d0 = mapdrop rsh
+    c0 = fclose int fd
+    ret g2_fail ulong 12
+  end
+  g2_init_state
+  rc = g2_warmup rsh
+  if lt rc 0
+    d0 = mapdrop rsh
+    c0 = fclose int fd
+    ret g2_fail ulong 75
+  end
+  rc = g2_run_bench rsh
+  d0 = mapdrop rsh
+  c0 = fclose int fd
+  if lt rc 0
+    ret g2_fail ulong 76
+  end
+  if eq om2_verify_all_8_faults ulong 0
+    ret g2_fail ulong 91
+  end
+  g2_print_report
+  if ne get om2_arena 834 ulong 0
+    ret 92
+  end
+  if ne get g2_met 2 ulong 0
     ret 92
   end
   ret 0

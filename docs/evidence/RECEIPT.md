@@ -3,7 +3,7 @@
 **Timestamp (UTC):** `2026-12-10T02:20:00Z`  
 **Repository:** `omega-drv` (100% Pure Seeded `OM-2`, zero C, zero `gcc`, zero Python runtime, zero `.ko` kernel modules)  
 **Compilers:** MacBook Apple Silicon `~/.local/bin/omc` (`target a64macos`); DGX Spark AArch64 `~/canon/omega-mv/seed/out/omc` (`28fca13d44054e26f78c33d1753fd5c005d08e9144d95985c90bd75b60885072`)  
-**Static Hazard Audit (`omega-inspector scan --strict --json`):** `11/11` `.om` files (`src/*.om` + `qemu/omdrv_qemu_efi.om`) **`rc=0 CLEAN`** on both MacBook and Spark.
+**Static Hazard Audit (`omega-inspector scan --strict --json`):** `25/25` `.om` files (`src/*.om` + `qemu/*.om`) **`rc=0 CLEAN`** (`max_regs <= 14`, zero `ZEON_RETRY_TRAP` / `eager_bounds`) on both MacBook and Spark.
 
 ---
 
@@ -29,14 +29,14 @@
 
 | Campaign | Kernel / Workload | Scope Verdict | Workload Metadata | Measured Result | Telemetry |
 |---|---|---|---|---|---|
-| **A** | `OMMA.SF.SP.168128` NVFP4 2:4 Sparse | `FULL_WORKLOAD_GPU_PASS` | `workload_kind=gemm`, `payload_bytes=524288`, `gemm_shape=8192x64B_NVFP4_E2M1_OMMA_SF_SP_168128` | 3-arm ctrl PASS (`0x47600000`/`0xc7600000`/`0x0`, sentinel `0x04f4f403`); v1 `986.724` -> v2 **`991.227 TFLOP/s`** -> v3 `991.201 TFLOP/s` | `XID_DELTA=0`, `NVIDIA_MODS=0` |
-| **B** | `HMMA.16816.F32.BF16` Fused BF16 GEMM | `FULL_WORKLOAD_GPU_PASS` | `workload_kind=gemm`, `payload_bytes=524288`, `gemm_shape=8192x64B_BF16_HMMA_16816_F32` | 3-arm `0-ULP` CPU parity PASS; v1 **`123.778 TFLOP/s`** -> v2 L2-swizzle `123.694 TFLOP/s` (+ QMD `SMEM=0` root-cause discovery -> `INV-9`) | `XID_DELTA=0`, `NVIDIA_MODS=0` |
-| **C** | Coalesced `LDG.E.128` 16 MiB LPDDR5X Stream | `FULL_WORKLOAD_GPU_PASS` | `workload_kind=prefill`, `payload_bytes=16777216`, `gemm_shape=16MiB_LDG_E_128_STREAM` | 2-arm CPU<->GPU coherence (`0xa55a1234`/`0x5aa5edcb`); v1 `ILP=1` `219.232` -> v2 `ILP=4` **`236.240 GB/s`** (`99.72%` of `236.9 GB/s` DRAM ceiling) -> v3 `ILP=8` `228.232 GB/s` | `XID_DELTA=0`, `NVIDIA_MODS=0` |
+| **A** | `OMMA.SF.SP.168128` In-Register NVFP4 2:4 Tensor Probe | `MICROKERNEL_SASS_PASS` | `workload_kind=tensor_throughput_probe`, `payload_bytes=524288`, `shape=8192x64B_NVFP4_E2M1_OMMA_SF_SP_168128` (synthetic in-register 8,192-iter probe, not memory-backed GEMM) | 3-arm ctrl PASS (`0x47600000`/`0xc7600000`/`0x0`, sentinel `0x04f4f403`); v1 `986.724` -> v2 **`991.227 TFLOP/s`** -> v3 `991.201 TFLOP/s` | `XID_DELTA=0`, `NVIDIA_MODS=0` |
+| **B** | `HMMA.16816.F32.BF16` In-Register BF16 Tensor Probe | `MICROKERNEL_SASS_PASS` | `workload_kind=tensor_throughput_probe`, `payload_bytes=524288`, `shape=8192x64B_BF16_HMMA_16816_F32` (synthetic in-register 8,192-iter probe, not memory-backed GEMM) | 3-arm `0-ULP` CPU parity PASS; v1 **`123.778 TFLOP/s`** -> v2 L2-swizzle `123.694 TFLOP/s` (+ QMD `SMEM=0` root-cause discovery -> `INV-9`) | `XID_DELTA=0`, `NVIDIA_MODS=0` |
+| **C** | Coalesced `LDG.E.128` 16 MiB LPDDR5X Memory-Bandwidth Benchmark | `MICROKERNEL_SASS_PASS` | `workload_kind=stream_bw`, `payload_bytes=16777216`, `shape=16MiB_LDG_E_128_STREAM` (memory-bandwidth benchmark, not LLM prefill) | 2-arm CPU<->GPU coherence (`0xa55a1234`/`0x5aa5edcb`); v1 `ILP=1` `219.232` -> v2 `ILP=4` **`236.240 GB/s`** (`99.72%` of `236.9 GB/s` DRAM ceiling) -> v3 `ILP=8` `228.232 GB/s` | `XID_DELTA=0`, `NVIDIA_MODS=0` |
 | **D** | Deterministic Reflex 1,000-Tick Loop | `MICROKERNEL_SASS_PASS` | `workload_kind=reflex_doorbell`, `payload_bytes=64` | Idle neg ctrl `idle_ack_delta=0`; `min=3504 ns` (4816 ns hot), `p50=5808 ns`, `p99=6112 ns`, `max=16048 ns`, `misses_100us=0` | `XID_DELTA=0`, `NVIDIA_MODS=0` |
-| **E** | Zero-`I2F` `LOP3.LUT` W4 + `HMMA.16816` (`SMEM=0`) | `FULL_WORKLOAD_GPU_PASS` | `workload_kind=gemm`, `payload_bytes=524288`, `gemm_shape=8192x64B_W4_LOP3_HMMA_16816` | **`122.157 TFLOP/s`** | `XID_DELTA=0`, `NVIDIA_MODS=0` |
-| **F** | Fused Warp-Only Flash-Attention-2 (`SHFL.BFLY`, `0 BAR`) | `FULL_WORKLOAD_GPU_PASS` | `workload_kind=attention`, `payload_bytes=524288`, `gemm_shape=48SM_384W_FA2_SHFL_BFLY` | **`51.738 TFLOP/s`** | `XID_DELTA=0`, `NVIDIA_MODS=0` |
-| **G** | Persistent CTA Monotonic Work-Stealing (`SMEM=0`) | `FULL_WORKLOAD_GPU_PASS` | `workload_kind=prefill`, `payload_bytes=16777216`, `gemm_shape=16MiB_PERSIST_CTA_WS` | **`211.713 GB/s`** | `XID_DELTA=0`, `NVIDIA_MODS=0` |
-| **H** | Unified APU Grace CPU + GB10 Coherent Ring (`SMEM=0`) | `FULL_WORKLOAD_GPU_PASS` | `workload_kind=decode`, `payload_bytes=524288`, `gemm_shape=8R_APU_COHERENT_RING` | **`8/8` coherent rounds**, `mismatches=0`, `best_us=10 us` | `XID_DELTA=0`, `NVIDIA_MODS=0` |
+| **E** | Hoisted Zero-`I2F` `LOP3.LUT` W4 Unpack + In-Register `HMMA.16816` (`SMEM=0`) | `MICROKERNEL_SASS_PASS` | `workload_kind=w4_unpack_hoisted_probe`, `payload_bytes=524288`, `shape=8192x64B_W4_LOP3_HOISTED_HMMA_16816` (W4 unpack hoisted outside 8,192-iter loop, not fused per-iteration W4 GEMM) | **`122.157 TFLOP/s`** | `XID_DELTA=0`, `NVIDIA_MODS=0` |
+| **F** | Static-Register `4x HMMA` + `5x SHFL.BFLY`/`FADD` Micro-Loop (`SMEM=0`, `0 BAR`) | `MICROKERNEL_SASS_PASS` | `workload_kind=hmma_shfl_micro_loop`, `payload_bytes=524288`, `shape=48SM_384W_HMMA_SHFL_BFLY_MICRO` (no `Q@K^T`, no softmax/`exp2`, no `P@V`, no loop loads — not Flash-Attention-2) | **`51.738 TFLOP/s`** | `XID_DELTA=0`, `NVIDIA_MODS=0` |
+| **G** | Fixed-Count Strided `LDG.E.128` + `LOP3` XOR Bandwidth Probe (`SMEM=0`) | `MICROKERNEL_SASS_PASS` | `workload_kind=strided_stream_bw`, `payload_bytes=16777216`, `shape=16MiB_STRIDED_LDG_XOR` (no atomic work-stealing queue, not LLM prefill) | **`211.713 GB/s`** | `XID_DELTA=0`, `NVIDIA_MODS=0` |
+| **H** | Unified APU Grace CPU + GB10 Coherent Ring Probe (`SMEM=0`) | `MICROKERNEL_SASS_PASS` | `workload_kind=apu_coherent_ring_probe`, `payload_bytes=524288`, `shape=8R_APU_COHERENT_RING_PROBE` (delegates to Campaign G strided `LDG.E.128` + `LOP3` XOR probe, not LLM decode) | **`8/8` coherent rounds**, `mismatches=0`, `best_us=10 us` | `XID_DELTA=0`, `NVIDIA_MODS=0` |
 
 ---
 

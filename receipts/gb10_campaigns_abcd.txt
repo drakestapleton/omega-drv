@@ -17,21 +17,21 @@ NVIDIA_MODS=0
 GUARD=/tmp/gb10-vfio-guard (compiled from ~/work/q36-vfio-1pflop/gb10_vfio_guard.om)
 STATIC_GATE=omdrv_emit_sm121 (omega-inspector scan --strict --json rc=0 CLEAN)
 
---- CAMPAIGN A: OMMA.SF.SP.168128 1-PFLOP NVFP4 2:4 SPARSE (v1 -> v2 -> v3) ---
+--- CAMPAIGN A: OMMA.SF.SP.168128 IN-REGISTER NVFP4 2:4 TENSOR-CORE THROUGHPUT PROBE (v1 -> v2 -> v3) ---
 RUN_TS=2026-12-10T01:53:35Z
 ctrl_3arm PASS pos_f32_hex=0x47600000 neg_f32_hex=0xc7600000 zero_f32_hex=0x00000000 sentinel=0x04f4f403 fault=0x00000000
 ver=v1 unroll=32 iters=8192 med_tf=979.421 peak_tf=986.724 best_us=3342 fault=0x00000000
 ver=v2 unroll=64 iters=8192 med_tf=986.179 peak_tf=991.227 best_us=6655 fault=0x00000000
 ver=v3 unroll=128 iters=16384 med_tf=991.073 peak_tf=991.201 best_us=26622 fault=0x00000000
-CAMPAIGN_A_VERDICT scope=FULL_WORKLOAD_GPU_PASS workload_kind=gemm payload_bytes=524288 gemm_shape=8192x64B_NVFP4_E2M1_OMMA_SF_SP_168128 peak_tflops=991.227 XID_DELTA=0 NVIDIA_MODS=0
+CAMPAIGN_A_VERDICT scope=MICROKERNEL_SASS_PASS workload_kind=tensor_throughput_probe payload_bytes=524288 shape=8192x64B_NVFP4_E2M1_OMMA_SF_SP_168128 peak_tflops=991.227 note=synthetic_in_register_8192_iter_probe_not_memory_backed_gemm XID_DELTA=0 NVIDIA_MODS=0
 GB10_VFIO_GUARD: DONE cmd_rc=0 pre_tv=0 post_tv=0 seq_pre=157606763 seq_post=157606831 ack_post=157606831 fault=0x00000000
 
---- CAMPAIGN B: HMMA.16816.F32.BF16 FUSED BF16 GEMM (v1 naive -> v2 L2 swizzle) ---
+--- CAMPAIGN B: HMMA.16816.F32.BF16 IN-REGISTER TENSOR-CORE THROUGHPUT PROBE (v1 naive -> v2 L2 swizzle) ---
 RUN_TS=2026-12-10T01:53:40Z
 bf16_parity PASS pos_hex=0x43800000 neg_hex=0xc3800000 zero_hex=0x00000000 cpu_ref_hex=0x43800000 ulp_err=0 sentinel=0x04f4f403 fault=0x00000000
 ver=v1 mode=naive iters=8192 med_tf=123.574 peak_tf=123.778 best_us=1665 fault=0x00000000
 ver=v2 mode=l2_swizzle iters=8192 med_tf=123.670 peak_tf=123.694 best_us=1666 fault=0x00000000
-CAMPAIGN_B_VERDICT scope=FULL_WORKLOAD_GPU_PASS workload_kind=gemm payload_bytes=524288 gemm_shape=8192x64B_BF16_HMMA_16816_F32 peak_tflops=123.778 ulp_err=0 XID_DELTA=0 NVIDIA_MODS=0
+CAMPAIGN_B_VERDICT scope=MICROKERNEL_SASS_PASS workload_kind=tensor_throughput_probe payload_bytes=524288 shape=8192x64B_BF16_HMMA_16816_F32 peak_tflops=123.778 ulp_err=0 note=synthetic_in_register_8192_iter_probe_not_memory_backed_gemm XID_DELTA=0 NVIDIA_MODS=0
 SILICON_HAZARD_DISCOVERY: Campaign B v3 attempted STS.32/LDS.128 at SMEM offset 4464 B under vfio_compute_v6 default QMD (qmd1[36] SMEM=0), causing clean PGRAPH stall (post_tv=2, fault=0x00000000, XID_DELTA=0, PID_POST=201107). Root cause fixed in omdrv_gb10_runner.om (SMEM STS/LDS gated to SMEM-allocated QMDs; 144B vs 128B SMEM kernels statically verified via Monk + formal proof OmegaDrvSm121Silicon).
 
 --- CAMPAIGN C: COALESCED LDG.E.128 16 MiB LPDDR5X STREAMING BW & APU COHERENCE ---

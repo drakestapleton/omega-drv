@@ -1,23 +1,25 @@
 OSC1IR_HARDWARE_EQUIV_LEAN4_RECEIPT
 status=PASS
 exit_code=0
-lean_version=Lean (version 4.36.0, aarch64-unknown-linux-gnu, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9, Release)
+lean_version_mac=Lean (version 4.32.2, arm64-apple-darwin24.6.0, commit f3b06c705e6c85f5314019d5d3baab0fec5b580c, Release)
+lean_version_spark=Lean (version 4.36.0, aarch64-unknown-linux-gnu, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9, Release)
 flags=-DwarningAsError=true
 cpu_policy=taskset -c 0,1 nice -n 10 (CPU-only, zero GPU touch)
-elapsed_wall=17.22s
 omir_oir_sha256=a4bfaebaeb3259bb04dde9dcb994fbd6570a1fe20c56e67e019985d67e7190e2
 lifted_lean_sha256=f98ce51e9428ecd5b7c34b6515901f44ce502ab1f2e8453c7911eae3c3fd7b33
-theorems_lean_sha256=cdf574a75e9a411971c9f9fa66e04178d40a111115318a658cafc5cb5c40b9bf
-combined_lean_sha256=550f977005506a956e6b808a0c8f9b99b7f5278a3addcecefb5063ef782e2dce
-public_theorems=12
-negative_controls=4
-total_audited_declarations=16
-sorry_code_count=0
-native_decide_code_count=0
+theorems_lean_sha256=1d78f23bc7c45a342438e9d17f72f19be69db8d25ec3f32ae2d31942eba21e2b
+combined_lean_sha256=94e34f0405e6913c25beec1cde087ffdd9aaa03a7cdcb19322eddc36b541eac4
+public_theorems=13
+negative_controls=7
+total_audited_declarations=20
+sorry_count: 0
+native_decide_count: 0
 disallowed_axiom_count=0
-source_audit_note=src/goldilocks_alu_core.om:84 compares (3-10) mod p = 0xfffffffefffffffa (18446744069414584314) against off-by-one literal 0xfffffffefffffffb (18446744069414584315); proved exact fn_3 outputs in osc1ir_main_vectors_exact and exact fn_4 return code 2 in osc1ir_main_catches_sub_const_off_by_one.
+axioms: [propext, Classical.choice, Quot.sound]
+broken_model_controls: 7/7 refuted (neg_ctrl_wrong_solinas_eps, neg_ctrl_missing_canon_ge_p, neg_ctrl_wrong_pipeline_latency_20, neg_ctrl_sub_expected_const_off_by_one, neg_ctrl_block_a_latency_3_not_ready, neg_ctrl_block_a_inv9_smem0_fault29, neg_ctrl_block_b_loss_exceeds_max)
+source_audit_note=src/goldilocks_alu_core.om:84 compares (3-10) mod p = 0xfffffffefffffffa (18446744069414584314) against off-by-one literal 0xfffffffefffffffb (18446744069414584315); proved exact fn_3 outputs in osc1ir_main_vectors_exact and exact fn_4 return code 2 in osc1ir_main_catches_sub_const_off_by_one. Replaced vacuous 1-cycle Theorem 10 with concrete 4-stage RTL pipeline equivalence theorems block_a_fixed_latency_4_equiv (6-invariant INV-1,2,3,4,8,9 < 4 GiB Aegis check template) and block_b_fixed_latency_4_equiv (exit_pool_core pc_cost + pc_admit) plus 3 broken-model negative controls.
 
---- #print axioms (verbatim lean -DwarningAsError=true output) ---
+--- #print axioms (verbatim lean -DwarningAsError=true output, identical on Lean 4.32.2 and 4.36.0) ---
 'OmirLifted.omir_identity_bound' does not depend on any axioms
 'OmirLifted.goldilocks_solinas_identities' depends on axioms: [propext]
 'OmirLifted.osc1ir_glk_add_exact' depends on axioms: [propext, Classical.choice, Quot.sound]
@@ -27,10 +29,14 @@ source_audit_note=src/goldilocks_alu_core.om:84 compares (3-10) mod p = 0xffffff
 'OmirLifted.osc1ir_glk_mul_exact' depends on axioms: [propext, Classical.choice, Quot.sound]
 'OmirLifted.osc1ir_glk_alu_matches_rtl_exact' depends on axioms: [propext, Classical.choice, Quot.sound]
 'OmirLifted.block_c_fixed_latency_21_stream_equiv' depends on axioms: [propext, Classical.choice, Quot.sound]
-'OmirLifted.blocks_a_b_fixed_latency_1_equiv' depends on axioms: [propext]
+'OmirLifted.block_a_fixed_latency_4_equiv' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OmirLifted.block_b_fixed_latency_4_equiv' depends on axioms: [propext]
 'OmirLifted.osc1ir_main_vectors_exact' depends on axioms: [propext, Classical.choice, Quot.sound]
 'OmirLifted.osc1ir_main_catches_sub_const_off_by_one' depends on axioms: [propext, Classical.choice, Quot.sound]
 'OmirLifted.neg_ctrl_wrong_solinas_eps' does not depend on any axioms
 'OmirLifted.neg_ctrl_missing_canon_ge_p' does not depend on any axioms
 'OmirLifted.neg_ctrl_wrong_pipeline_latency_20' does not depend on any axioms
 'OmirLifted.neg_ctrl_sub_expected_const_off_by_one' does not depend on any axioms
+'OmirLifted.neg_ctrl_block_a_latency_3_not_ready' does not depend on any axioms
+'OmirLifted.neg_ctrl_block_a_inv9_smem0_fault29' does not depend on any axioms
+'OmirLifted.neg_ctrl_block_b_loss_exceeds_max' depends on axioms: [propext]

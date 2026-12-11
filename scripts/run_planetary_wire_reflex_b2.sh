@@ -2,14 +2,15 @@
 # SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 # scripts/run_planetary_wire_reflex_b2.sh -- Phase B Step B2:
 #   Live 10,000-frame authenticated OMTN01/OMBG01 physical wire reflex loop
-#   from 6 continental GCP exits (:8080) + Raspberry Pi 5 hub (192.168.1.192:19510 LAN)
+#   from 6 continental GCP exits (:8080) + Raspberry Pi 5 hub (${HUB_LAN_IP}:9490 LAN)
 #   into Spark's live 48-SM Blackwell GB10 VFIO reflex ring (/tmp/omega_vfio_reflex.shm)
 #   with mounted OLLMSP02 policy + inline Aegis INV-1..9 + global FIPS SHA-256 flight-chain verification.
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
-ACCT="dhgmonkey94@gmail.com"
-PROJ="gen-lang-client-0956833976"
+ACCT="${GCP_ACCOUNT:?set GCP_ACCOUNT}"
+PROJ="${GCP_PROJECT:?set GCP_PROJECT}"
+HUB_LAN_IP="${HUB_LAN_IP:?set HUB_LAN_IP}"
 BR_A64="$ROOT/build/omap_wire_bridge-a64linux"
 BR_X86="$ROOT/build/omap_wire_bridge-x86linux"
 WORK="$ROOT/build/wire_b2"
@@ -17,7 +18,7 @@ mkdir -p "$WORK"
 
 VMS=(headscale-exit-or omega-exit-ca omega-exit-eu omega-exit-jp omega-exit-au omega-exit-br)
 ZONES=(us-west1-b northamerica-northeast1-a europe-west4-a asia-northeast1-a australia-southeast1-a southamerica-east1-a)
-PUB_IPS=(35.212.142.79 35.215.53.151 34.3.91.159 35.213.94.100 35.213.219.79 35.215.243.63)
+IFS=' ' read -r -a PUB_IPS <<< "${OMAP_EXIT_IPS:?set OMAP_EXIT_IPS (6 space-separated exit hosts/IPs)}"
 ALL7_VMS=(privacyvpn headscale-exit-or omega-exit-ca omega-exit-eu omega-exit-jp omega-exit-au omega-exit-br)
 ALL7_ZONES=(us-central1-c us-west1-b northamerica-northeast1-a europe-west4-a asia-northeast1-a australia-southeast1-a southamerica-east1-a)
 
@@ -47,11 +48,11 @@ for i in 0 1 2 3 4 5; do
 done
 for p in "${pids[@]}"; do wait "$p"; done
 
-echo "=== 2. START LIVE PURE-OM-2 TCP STREAM SERVER ON PI 5 HUB (192.168.1.192:9490) ==="
-ssh -o ConnectTimeout=8 hub 'pkill -x omap_wire_bridg 2>/dev/null || true; setsid -f /tmp/omap_wire_bridge serve-lan 192.168.1.192 9490 /tmp/lan_pi5.ombg >/tmp/pi5_wire.log 2>&1 </dev/null; sleep 0.3; pgrep -a omap_wire_bridg'
+echo "=== 2. START LIVE PURE-OM-2 TCP STREAM SERVER ON PI 5 HUB (${HUB_LAN_IP}:9490) ==="
+ssh -o ConnectTimeout=8 hub "pkill -x omap_wire_bridg 2>/dev/null || true; setsid -f /tmp/omap_wire_bridge serve-lan ${HUB_LAN_IP} 9490 /tmp/lan_pi5.ombg >/tmp/pi5_wire.log 2>&1 </dev/null; sleep 0.3; pgrep -a omap_wire_bridg"
 
 echo "=== 3. CLAIM BOARD.md & EXECUTE LIVE 10,000-FRAME 5-CONTINENT + LAN -> GB10 VFIO REFLEX RING ON SPARK ==="
-ARGS="tcp:192.168.1.192:9490"
+ARGS="tcp:${HUB_LAN_IP}:9490"
 for i in 0 1 2 3 4 5; do
   pub="${PUB_IPS[$i]}"
   rid_a=$((i * 2 + 1))

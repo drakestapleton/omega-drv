@@ -1,5 +1,6 @@
 === OMEGA-DRV TURING-GAIN ACTIVE VS RANDOM DISCOVERY RECEIPT (EXP-003) ===
 TIMESTAMP_UTC=2026-12-10T01:57:00Z
+LIVE_GPU_EXECUTION: verdict=NOT_RUN (offline/CPU MDL Turing scoring over preregistered schedule tuples; live GB10 runs recorded in receipts/gb10_campaigns_*.txt)
 PROFILE_ID=OMDRV01-GB10-TURING-P1
 PREREG_FILE=docs/TURING_PROFILE.md
 SEALED_D_SHA256=e4968827a13c1d78197515d7b7e066f7775710c1de077864d2889d7f5c896c79
@@ -18,7 +19,7 @@ ARM_A (OMEGA ACTIVE EXPERIMENT SELECTOR, argmax H_2(k/m)/cost):
   turing_score score 0 39 1 7 1 0 0 7 8 0 0 8:
     L_D_given_B_ub=22783688 L_D_given_M_ub=4065600 (data_savings=+18.718088 bits)
     T_ideal_ub=-20281912 T_ideal=-20.281912 T_ideal T_specific=-1.267619 T_ideal/obs T_vs_uniform=-27.065600 T_ideal
-    verdict=NEGATIVE_GAIN (MDL rent honesty: L_M=39 bits exceeds n=16 binary observation ceiling!)
+    turing_verdict=NEGATIVE_GAIN (MDL rent honesty: L_M=39 bits exceeds n=16 binary observation ceiling!)
 
 ARM_B (RANDOM EXPERIMENT CHOOSER, seed=0x20261210):
   queries: t=1..8 consistent_H narrowed 63 -> 31 -> 24 -> 16 -> 12 -> 8 -> 4 -> 4 -> 4
@@ -28,16 +29,16 @@ ARM_B (RANDOM EXPERIMENT CHOOSER, seed=0x20261210):
   turing_score score 0 30 2 6 2 0 0 6 8 2 0 6:
     L_D_given_B_ub=18539640 L_D_given_M_ub=7915796 (data_savings=+10.623844 bits)
     T_ideal_ub=-19376156 T_ideal=-19.376156 T_ideal T_specific=-1.211009 T_ideal/obs T_vs_uniform=-21.915796 T_ideal
-    verdict=NEGATIVE_GAIN
+    turing_verdict=NEGATIVE_GAIN
 
 --- NEGATIVE CONTROLS (MANDATORY <= 0 TURINGS) ---
 NC1_LEMMA2_MEMORIZER (L_M=48 bits, defaults to B on D):
   turing_score score 0 48 4 4 0 0 4 4 0 0 8 8:
-    T_ideal_ub=-48000000 T_ideal=-48.000000 T_ideal T_specific=-3.000000 T_ideal/obs verdict=NEGATIVE_GAIN (PASS <= 0)
+    T_ideal_ub=-48000000 T_ideal=-48.000000 T_ideal T_specific=-3.000000 T_ideal/obs turing_verdict=NEGATIVE_GAIN (PASS <= 0)
 
 NC2_SHUFFLED_NULL_WORLD (inverted sealed D labels):
   turing_score score 0 39 4 4 4 0 0 4 0 8 8 0:
-    T_ideal_ub=-76149440 T_ideal=-76.149440 T_ideal T_specific=-4.759340 T_ideal/obs verdict=NEGATIVE_GAIN (PASS <= 0)
+    T_ideal_ub=-76149440 T_ideal=-76.149440 T_ideal T_specific=-4.759340 T_ideal/obs turing_verdict=NEGATIVE_GAIN (PASS <= 0)
 
 --- SCIENTIFIC INTERPRETATION ---
 1. On sealed D (n=16), Active Selector discovered a 100% accurate rule (0 FP, 0 FN, +18.718 bits predictive data compression vs Random's 87.5%, 2 FP, +10.624 bits — a +8.094 bit predictive advantage).

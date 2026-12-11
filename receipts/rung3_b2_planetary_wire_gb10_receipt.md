@@ -2,12 +2,12 @@
 
 - **Date (UTC):** `2026-12-10`
 - **Repository:** `omega-drv` (`src/omap_wire_bridge.om`, `omega-inspector scan --strict`: `rc=0 CLEAN`, `0` C/gcc, `0` libc, `0` Python)
-- **Hardware Scope:** **`MICROKERNEL_SASS_PASS`** (`payload_bytes=64`, `workload_kind=vfio_reflex_doorbell`, live 48-SM Blackwell GB10 VFIO v6 ring `/tmp/omega_vfio_reflex.shm`, `PID_PRE=118126`, `PID_POST=118126`, `NVIDIA_MODS=0`, `XID_DELTA=0`, `DMESG_BASE=2029`) + physical Ethernet LAN (`hub` `192.168.1.192:9490`) + 5-continent physical WAN (`6` persistent GCP exits `:8080`).
+- **Hardware Scope:** **`MICROKERNEL_SASS_PASS`** (`payload_bytes=64`, `workload_kind=vfio_reflex_doorbell`, live 48-SM Blackwell GB10 VFIO v6 ring `/tmp/omega_vfio_reflex.shm`, `PID_PRE=118126`, `PID_POST=118126`, `NVIDIA_MODS=0`, `XID_DELTA=0`, `DMESG_BASE=2029`) + physical Ethernet LAN (`hub` LAN `:9490`) + 5-continent physical WAN (`6` persistent GCP exits `:8080`).
 - **Mounted `OLLMSP02` Policy:** `om2_systems_v2.sp2` (`18,432 B`, `sp2_policy_fnv=0x137a5e05b7924426`, verified `OLLMSP02` header, 1-bit tamper -> `rc=61`).
 
 ## 1. Live 10,000-Frame Physical Wire Reflex Telemetry
 
-- **Physical Wire Ingest:** `1,000` live TCP frames from **Raspberry Pi 5 `hub`** (`192.168.1.192:9490` LAN Ethernet) + `9,000` live TCP/HTTP frames (`2 × 750` per region) from all **`6` persistent GCP exits** (`headscale-exit-or` NA-W, `omega-exit-ca` NA-E, `omega-exit-eu` EU, `omega-exit-jp` AS, `omega-exit-au` OC, `omega-exit-br` SA) into a 640 KiB RX DMA wire ring inside `omap_wire_bridge.om` decoupling WAN RTT from the real-time GB10 reflex loop.
+- **Physical Wire Ingest:** `1,000` live TCP frames from **Raspberry Pi 5 `hub`** (LAN `:9490` Ethernet) + `9,000` live TCP/HTTP frames (`2 × 750` per region) from all **`6` persistent GCP exits** (`headscale-exit-or` NA-W, `omega-exit-ca` NA-E, `omega-exit-eu` EU, `omega-exit-jp` AS, `omega-exit-au` OC, `omega-exit-br` SA) into a 640 KiB RX DMA wire ring inside `omap_wire_bridge.om` decoupling WAN RTT from the real-time GB10 reflex loop.
 - **Measured Spark GB10 VFIO Ring Output (`BRIDGE_EXACT_RC=0`):**
   ```text
   OMAP01_PLANETARY_WIRE_GB10: MICROKERNEL_SASS_PASS frames=10000 valid_doorbells=9506 blocked_401=67 blocked_409=67 blocked_inv=360 unsafe_gpu_doorbells=0 misses_100us=0 min_ns=2816 p50_ns=5500 p99_ns=6000 max_ns=22624 sp2_policy_fnv=0x137a5e05b7924426 flight_chain_root=dbe48ad6af561e8bf2250fbfe50a85db00404da417d63a3b4e5bcc875904f91c

@@ -91,7 +91,7 @@ theorem neg_ctrl_p2_cannot_preempt_p0 (st : State) :
 -- Broken-model negative control 2: Unaligned DMA base 4097 NEVER passes INV-2.
 theorem neg_ctrl_unaligned_dma_refused (st : State) :
     (fn_4 24 st 4097 4096 4096 65536).2 = 0 := by
-  simp [fn_4, fn_4_exec, envSet, b2u, u2b]
+  rfl
 
 -- Broken-model negative control 3: QMD SMEM=0 with uses=1 NEVER passes INV-9.
 theorem neg_ctrl_qmd_smem_zero_refused (st : State) (chip_smem : UInt64) :

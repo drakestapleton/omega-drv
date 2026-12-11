@@ -1,5 +1,6 @@
 # OMEGA-DRV 7-Target Multi-Vendor + Zero-Recompile Future-Chip + Zero-Copy Pipeline Receipt
 STATUS=PORTABLE_7TARGET_VERIFIED
+LIVE_GPU_EXECUTION: verdict=NOT_RUN (CPU host/emulated/WASM/SPIR-V/ISA static & compile-time gate; live GB10 runs recorded in receipts/gb10_campaigns_*.txt)
 SOURCE=src/omdrv_emit_portable.om
 INSPECTOR_MAC=CLEAN (rc=0, max_regs=14, reg_over=0, spill_regs=0, param_over6=0)
 INSPECTOR_SPARK=CLEAN (rc=0, max_regs=14, reg_over=0, spill_regs=0, param_over6=0)

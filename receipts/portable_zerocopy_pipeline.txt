@@ -1,5 +1,6 @@
 # OMEGA-DRV Wave 3 Zero-Copy Cross-Device Pipeline Receipt
 STATUS=ZEROCOPY_PIPELINE_VERIFIED
+LIVE_GPU_EXECUTION: verdict=NOT_RUN (host CPU compilation/execution + compile-time SM121 resource-ceiling checks; live GB10 runs recorded in receipts/gb10_campaigns_*.txt)
 CONTRACT=contracts/gb20b_nvme_nic_pipeline.omdrv
 CONTRACT_CERT_SHA256=c01a86d17f5e8ff0f2be0ada64cae662ad7c8ef743421e0cd2ef0cd229fe5461
 DEVICE=gb20b-vfio

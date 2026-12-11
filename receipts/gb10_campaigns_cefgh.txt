@@ -17,28 +17,28 @@ NVIDIA_MODS=0
 GUARD=/home/drakestapleton/.local/bin/gb10-vfio-guard
 OVERALL_RC=0
 
---- CAMPAIGN C: COALESCED LDG.E.128 16 MiB LPDDR5X STREAMING BW (ILP 1 -> 4 -> 8) ---
+--- CAMPAIGN C: COALESCED LDG.E.128 16 MiB LPDDR5X MEMORY-BANDWIDTH BENCHMARK (ILP 1 -> 4 -> 8) ---
   apu_coherence PASS gpu_xor=0xa55a1234 cpu_xor=0xa55a1234 inv_xor=0x5aa5edcb sentinel=0x04f4f403 fault=0x00000000
   ver=v1 ilp=1 bytes_m=15 med_gbps=202.959 peak_gbps=219.232 best_us=76 fault=0x00000000
   ver=v2 ilp=4 bytes_m=15 med_gbps=235.056 peak_gbps=236.240 best_us=69 fault=0x00000000
   ver=v3 ilp=8 bytes_m=15 med_gbps=216.851 peak_gbps=228.232 best_us=68 fault=0x00000000
-  CAMPAIGN_C_VERDICT scope=FULL_WORKLOAD_GPU_PASS workload_kind=prefill sub_kind=stream_bw payload_bytes=16777216 peak_gbps=236.240 ceiling_pct=99.72 XID_DELTA=0 NVIDIA_MODS=0
+  CAMPAIGN_C_VERDICT scope=MICROKERNEL_SASS_PASS workload_kind=stream_bw payload_bytes=16777216 peak_gbps=236.240 ceiling_pct=99.72 note=16MiB_LPDDR5X_memory_bandwidth_benchmark_not_llm_prefill XID_DELTA=0 NVIDIA_MODS=0
   GB10_VFIO_GUARD: DONE cmd_rc=0 pre_tv=0 post_tv=0 seq_pre=2 seq_post=67 ack_post=67 fault=0x00000000
 
---- CAMPAIGN E: ZERO-I2F LOP3.LUT W4 UNPACK + HMMA.16816 (SMEM=0) ---
-  CAMPAIGN_E_VERDICT scope=FULL_WORKLOAD_GPU_PASS workload_kind=gemm payload_bytes=524288 gemm_shape=8192x64B_W4_LOP3_HMMA_16816 peak_tflops=122.157 XID_DELTA=0 NVIDIA_MODS=0
+--- CAMPAIGN E: HOISTED ZERO-I2F LOP3.LUT W4 UNPACK + IN-REGISTER HMMA.16816 PROBE (SMEM=0) ---
+  CAMPAIGN_E_VERDICT scope=MICROKERNEL_SASS_PASS workload_kind=w4_unpack_hoisted_probe payload_bytes=524288 shape=8192x64B_W4_LOP3_HOISTED_HMMA_16816 peak_tflops=122.157 note=w4_lop3_unpack_hoisted_outside_8192_iter_loop_not_fused_per_iter_w4_gemm XID_DELTA=0 NVIDIA_MODS=0
   GB10_VFIO_GUARD: DONE cmd_rc=0 pre_tv=0 post_tv=0 seq_pre=67 seq_post=88 ack_post=88 fault=0x00000000
 
---- CAMPAIGN F: FUSED WARP-ONLY FLASH-ATTENTION-2 (HMMA + SHFL.BFLY, SMEM=0, 0 BAR) ---
-  CAMPAIGN_F_VERDICT scope=FULL_WORKLOAD_GPU_PASS workload_kind=attention payload_bytes=524288 gemm_shape=48SM_384W_FA2_SHFL_BFLY peak_tflops=51.738 XID_DELTA=0 NVIDIA_MODS=0
+--- CAMPAIGN F: STATIC-REGISTER 4x HMMA + 5x SHFL.BFLY/FADD MICRO-LOOP (SMEM=0, 0 BAR) ---
+  CAMPAIGN_F_VERDICT scope=MICROKERNEL_SASS_PASS workload_kind=hmma_shfl_micro_loop payload_bytes=524288 shape=48SM_384W_HMMA_SHFL_BFLY_MICRO peak_tflops=51.738 note=static_register_hmma_shfl_micro_loop_no_QKt_no_exp2_no_PV_no_loop_loads_not_flash_attention XID_DELTA=0 NVIDIA_MODS=0
   GB10_VFIO_GUARD: DONE cmd_rc=0 pre_tv=0 post_tv=0 seq_pre=88 seq_post=111 ack_post=111 fault=0x00000000
 
---- CAMPAIGN G: PERSISTENT CTA MONOTONIC WORK-STEALING QUEUE (SMEM=0) ---
+--- CAMPAIGN G: FIXED-COUNT STRIDED LDG.E.128 + LOP3 XOR BANDWIDTH PROBE (SMEM=0) ---
   ver=v3 ilp=8 bytes_m=15 med_gbps=209.815 peak_gbps=211.713 best_us=74 fault=0x00000000
-  CAMPAIGN_G_VERDICT scope=FULL_WORKLOAD_GPU_PASS workload_kind=prefill sub_kind=stream_bw payload_bytes=16777216 peak_gbps=211.713 XID_DELTA=0 NVIDIA_MODS=0
+  CAMPAIGN_G_VERDICT scope=MICROKERNEL_SASS_PASS workload_kind=strided_stream_bw payload_bytes=16777216 peak_gbps=211.713 note=fixed_count_strided_ldg128_lop3_xor_probe_no_atomic_queue_not_llm_prefill XID_DELTA=0 NVIDIA_MODS=0
   GB10_VFIO_GUARD: DONE cmd_rc=0 pre_tv=0 post_tv=0 seq_pre=111 seq_post=133 ack_post=133 fault=0x00000000
 
---- CAMPAIGN H: UNIFIED APU GRACE CPU + GB10 COHERENT PRODUCER-CONSUMER RING (SMEM=0) ---
+--- CAMPAIGN H: UNIFIED APU GRACE CPU + GB10 COHERENT RING PROBE (DELEGATES TO G, SMEM=0) ---
   apu_ring_rounds=8 mismatches=0 best_us=10
-  CAMPAIGN_H_VERDICT scope=FULL_WORKLOAD_GPU_PASS workload_kind=decode sub_kind=apu_ring payload_bytes=524288 rounds=8 mismatches=0 best_us=10 XID_DELTA=0 NVIDIA_MODS=0
+  CAMPAIGN_H_VERDICT scope=MICROKERNEL_SASS_PASS workload_kind=apu_coherent_ring_probe payload_bytes=524288 rounds=8 mismatches=0 best_us=10 note=delegates_to_campaign_g_strided_ldg128_xor_probe_not_llm_decode XID_DELTA=0 NVIDIA_MODS=0
   GB10_VFIO_GUARD: DONE cmd_rc=0 pre_tv=0 post_tv=0 seq_pre=133 seq_post=162 ack_post=162 fault=0x00000000

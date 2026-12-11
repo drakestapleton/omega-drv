@@ -3,7 +3,7 @@
 # gate_rung5_sustained_ops.sh -- Rung 5 Sustained Operations Hardening & Chaos Promotion Gate
 # Executes live chaos verification across:
 #   - DGX Spark (48-SM Blackwell GB10 VFIO via BOARD.md, Grace CPU, Lean 4.36.0)
-#   - Raspberry Pi 5 hub (192.168.1.192:9490 LAN wire + aarch64 settlement/funnel)
+#   - Raspberry Pi 5 hub (${HUB_LAN_IP}:9490 LAN wire + aarch64 settlement/funnel)
 #   - All 7 GCP x86_64 DroidNet regions (5 continents: privacyvpn, or, ca, eu, jp, au, br)
 set -euo pipefail
 
@@ -12,12 +12,13 @@ WS_ROOT="$(cd "$DRV_ROOT/.." && pwd)"
 DN_ROOT="$WS_ROOT/omega-droid-net"
 PA_ROOT="$WS_ROOT/omega-proof-ai"
 INSPECTOR="${OMEGA_INSPECTOR:-$HOME/.local/bin/omega-inspector}"
-ACCT="dhgmonkey94@gmail.com"
-PROJ="gen-lang-client-0956833976"
+ACCT="${GCP_ACCOUNT:?set GCP_ACCOUNT}"
+PROJ="${GCP_PROJECT:?set GCP_PROJECT}"
+HUB_LAN_IP="${HUB_LAN_IP:?set HUB_LAN_IP}"
 
 PERSIST_VMS=(headscale-exit-or omega-exit-ca omega-exit-eu omega-exit-jp omega-exit-au omega-exit-br)
 PERSIST_ZONES=(us-west1-b northamerica-northeast1-a europe-west4-a asia-northeast1-a australia-southeast1-a southamerica-east1-a)
-PERSIST_PUB=(35.212.142.79 35.215.53.151 34.3.91.159 35.213.94.100 35.213.219.79 35.215.243.63)
+IFS=' ' read -r -a PERSIST_PUB <<< "${OMAP_EXIT_IPS:?set OMAP_EXIT_IPS (6 space-separated exit hosts/IPs)}"
 ALL7_VMS=(privacyvpn headscale-exit-or omega-exit-ca omega-exit-eu omega-exit-jp omega-exit-au omega-exit-br)
 ALL7_ZONES=(us-central1-c us-west1-b northamerica-northeast1-a europe-west4-a asia-northeast1-a australia-southeast1-a southamerica-east1-a)
 
@@ -272,17 +273,17 @@ echo "CHAOS3_PASS nan_breaker_rc=71 stale_lease_preempted=1 p0_uninterrupted=1"
 
 echo ""
 echo "=== CHAOS 4: LIVE 48-SM GB10 VFIO OMAP01 REFLEX UNDER PHYSICAL hub <-> Spark LINK DROP & RESTORE ==="
-# Prepare 1,000-frame LAN stream on Pi 5 hub (192.168.1.192:9490) + use live continental :8080 streams
-ssh -o ConnectTimeout=8 hub 'bash -euo pipefail -c "
+# Prepare 1,000-frame LAN stream on Pi 5 hub (${HUB_LAN_IP}:9490) + use live continental :8080 streams
+ssh -o ConnectTimeout=8 hub "bash -euo pipefail -c '
   pkill -x omap_wire_bridg 2>/dev/null || true
   /tmp/rung5_chaos/omap_wire_bridge-a64linux emit-stream 0 1000 /tmp/rung5_chaos/lan_pi5.ombg
-  setsid -f /tmp/rung5_chaos/omap_wire_bridge-a64linux serve-lan 192.168.1.192 9490 /tmp/rung5_chaos/lan_pi5.ombg >/tmp/rung5_chaos/pi5_wire.log 2>&1 </dev/null
+  setsid -f /tmp/rung5_chaos/omap_wire_bridge-a64linux serve-lan ${HUB_LAN_IP} 9490 /tmp/rung5_chaos/lan_pi5.ombg >/tmp/rung5_chaos/pi5_wire.log 2>&1 </dev/null
   sleep 0.4
   pgrep -a omap_wire_bridg
-"'
+'"
 
 # Ensure continental :8080 /omap/s1..s12.ombg exist (from Wave 2 B2)
-curl -sS --max-time 4 -o /dev/null -w "CONTINENTAL_S1_HTTP=%{http_code}\n" "http://35.212.142.79:8080/omap/s1.ombg"
+curl -sS --max-time 4 -o /dev/null -w "CONTINENTAL_S1_HTTP=%{http_code}\n" "http://${PERSIST_PUB[0]}:8080/omap/s1.ombg"
 
 # Acquire BOARD.md cleanly on Spark for Chaos 4a (pre-drop), 4b (physical hub link drop), 4c (hub link restore)
 ssh -o ConnectTimeout=8 spark 'bash -euo pipefail -c "
@@ -322,16 +323,16 @@ ssh -o ConnectTimeout=8 spark 'bash -euo pipefail -c "
 
   echo \"--- 4a. Pre-drop nominal live GB10 P0 reflex (Pi 5 LAN + 4 continental exits = 4,000 frames) ---\"
   taskset -c 19 \$BR bridge-gb10 \"\$SP2\" /tmp/rung5_chaos/chain_4a.bin \
-    tcp:192.168.1.192:9490 \
-    http:35.212.142.79:8080:/omap/s1.ombg \
-    http:35.215.53.151:8080:/omap/s3.ombg \
-    http:34.3.91.159:8080:/omap/s5.ombg \
-    http:35.213.219.79:8080:/omap/s9.ombg
+    tcp:${HUB_LAN_IP}:9490 \
+    http:${PERSIST_PUB[0]}:8080:/omap/s1.ombg \
+    http:${PERSIST_PUB[1]}:8080:/omap/s3.ombg \
+    http:${PERSIST_PUB[2]}:8080:/omap/s5.ombg \
+    http:${PERSIST_PUB[4]}:8080:/omap/s9.ombg
   RC=0
 "'
 
 # Phase 4b: Physically drop hub <-> Spark link (kill LAN TCP server on Pi 5 hub!)
-echo "--- 4b. Physically dropping hub <-> Spark link (192.168.1.192:9490 DOWN) under active P0 GB10 reflex ---"
+echo "--- 4b. Physically dropping hub <-> Spark link (${HUB_LAN_IP}:9490 DOWN) under active P0 GB10 reflex ---"
 ssh -o ConnectTimeout=8 hub 'pkill -x omap_wire_bridg 2>/dev/null || true; sleep 0.2; pgrep -a omap_wire_bridg || echo "HUB_LINK_PHYSICALLY_DOWN=1"'
 
 ssh -o ConnectTimeout=8 spark 'bash -euo pipefail -c "
@@ -356,24 +357,24 @@ ssh -o ConnectTimeout=8 spark 'bash -euo pipefail -c "
   trap cleanup_4b EXIT
   # Confirm hub:9490 is genuinely refused while P0 keeps running uninterrupted on surviving 6 continental exits (4,500 frames)
   set +e
-  \$BR bridge-gb10 \"\$SP2\" /tmp/rung5_chaos/chain_fail.bin tcp:192.168.1.192:9490 >/tmp/rung5_chaos/drop_probe.out 2>&1
+  \$BR bridge-gb10 \"\$SP2\" /tmp/rung5_chaos/chain_fail.bin tcp:${HUB_LAN_IP}:9490 >/tmp/rung5_chaos/drop_probe.out 2>&1
   drop_rc=\$?
   set -e
   echo \"HUB_DROP_FAILCLOSED_RC=\$drop_rc (expected non-zero, 0 unsafe doorbells)\"
   test \"\$drop_rc\" -ne 0
   taskset -c 19 \$BR bridge-gb10 \"\$SP2\" /tmp/rung5_chaos/chain_4b.bin \
-    http:35.212.142.79:8080:/omap/s1.ombg \
-    http:35.215.53.151:8080:/omap/s3.ombg \
-    http:34.3.91.159:8080:/omap/s5.ombg \
-    http:35.213.94.100:8080:/omap/s7.ombg \
-    http:35.213.219.79:8080:/omap/s9.ombg \
-    http:35.215.243.63:8080:/omap/s11.ombg
+    http:${PERSIST_PUB[0]}:8080:/omap/s1.ombg \
+    http:${PERSIST_PUB[1]}:8080:/omap/s3.ombg \
+    http:${PERSIST_PUB[2]}:8080:/omap/s5.ombg \
+    http:${PERSIST_PUB[3]}:8080:/omap/s7.ombg \
+    http:${PERSIST_PUB[4]}:8080:/omap/s9.ombg \
+    http:${PERSIST_PUB[5]}:8080:/omap/s11.ombg
   RC=0
 "'
 
 # Phase 4c: Restore hub <-> Spark link and verify clean reconnect + recovery burst + Merkle telemetry log
-echo "--- 4c. Restoring hub <-> Spark link (192.168.1.192:9490 UP) + recovery GB10 P0 reflex + Merkle log ---"
-ssh -o ConnectTimeout=8 hub 'setsid -f /tmp/rung5_chaos/omap_wire_bridge-a64linux serve-lan 192.168.1.192 9490 /tmp/rung5_chaos/lan_pi5.ombg >/tmp/rung5_chaos/pi5_wire.log 2>&1 </dev/null; sleep 0.4; pgrep -a omap_wire_bridg'
+echo "--- 4c. Restoring hub <-> Spark link (${HUB_LAN_IP}:9490 UP) + recovery GB10 P0 reflex + Merkle log ---"
+ssh -o ConnectTimeout=8 hub "setsid -f /tmp/rung5_chaos/omap_wire_bridge-a64linux serve-lan ${HUB_LAN_IP} 9490 /tmp/rung5_chaos/lan_pi5.ombg >/tmp/rung5_chaos/pi5_wire.log 2>&1 </dev/null; sleep 0.4; pgrep -a omap_wire_bridg"
 
 ssh -o ConnectTimeout=8 spark 'bash -euo pipefail -c "
   BOARD=\$HOME/handoffs/BOARD.md
@@ -399,9 +400,9 @@ ssh -o ConnectTimeout=8 spark 'bash -euo pipefail -c "
   }
   trap cleanup_4c EXIT
   taskset -c 19 \$BR bridge-gb10 \"\$SP2\" /tmp/rung5_chaos/chain_4c.bin \
-    tcp:192.168.1.192:9490 \
-    http:35.212.142.79:8080:/omap/s2.ombg \
-    http:35.215.53.151:8080:/omap/s4.ombg
+    tcp:${HUB_LAN_IP}:9490 \
+    http:${PERSIST_PUB[0]}:8080:/omap/s2.ombg \
+    http:${PERSIST_PUB[1]}:8080:/omap/s4.ombg
   \$BR verify-chain /tmp/rung5_chaos/chain_4a.bin
   \$BR verify-chain /tmp/rung5_chaos/chain_4b.bin
   \$BR verify-chain /tmp/rung5_chaos/chain_4c.bin

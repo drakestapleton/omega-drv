@@ -1,8 +1,9 @@
 -- SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
--- Machine-checked Lean 4.36.0 proofs over mechanically lifted OSC1IR bytecode
--- of omega-drv/src/goldilocks_alu_core.om (Block C Goldilocks F_p ALU) plus
--- fixed-latency cycle-exact hardware RTL equivalence for Blocks A, B, and C
--- on Lattice ECP5-85F (>= 200 MHz).
+-- Machine-checked Lean 4 proofs (verified on Lean 4.32.2 and Lean 4.36.0) over mechanically
+-- lifted OSC1IR bytecode of omega-drv/src/goldilocks_alu_core.om (Block C Goldilocks F_p ALU)
+-- plus fixed-latency cycle-exact 4-stage RTL pipeline equivalence for Block A (6-invariant
+-- INV-1,2,3,4,8,9 < 4 GiB Aegis check template) and Block B (exit_pool_core pc_cost + pc_admit)
+-- and 21-cycle stream equivalence for Block C.
 -- Zero unproved placeholders, zero compiler-trusted evaluation, standard Lean 4 core axioms only.
 
 def GLK_P : Nat := 18446744069414584321
@@ -1382,16 +1383,326 @@ theorem block_c_fixed_latency_21_stream_equiv (st : State) (hst : st.trapped = 0
   refine ⟨trivial, ?_⟩
   exact ((osc1ir_glk_alu_matches_rtl_exact st hst (inp t).op (inp t).a (inp t).b (hcanon t).1 (hcanon t).2).2).symm
 
--- Theorem 10: Fixed-latency 1-cycle stream equivalence for Block A (Aegis) & Block B (Exit pool).
-def evalLat1Stream {α β : Type} (f : α -> β) (inp : Nat -> Bool × α) (cycle : Nat) : Bool × Option β :=
-  if cycle < 1 then (false, none)
-  else
-    let x := inp (cycle - 1)
-    (x.1, some (f x.2))
+-- Theorem 10a: Concrete 4-stage clocked RTL pipeline equivalence for Block A (rtl/om_block_a_aegis.v).
+-- Models the exact 4 registered stages (S1..S4) of the 6-invariant (INV-1,2,3,4,8,9) < 4 GiB Aegis template
+-- and proves cycle-exact equivalence at t + 4 against the flat 64-bit specification.
+def BA_EXPECTED_CAP : Nat := 0x4f4d415030314341
+def BA_BAR0_SZ      : Nat := 16777216
+def BA_DMA_MIN      : Nat := 0x10000000
+def BA_DMA_MAX      : Nat := 0x90000000
+def BA_RMR_LO       : Nat := 0x50000000
+def BA_RMR_HI       : Nat := 0x51000000
+def BA_MAX_REGS     : Nat := 64
+def BA_MAX_SMEM     : Nat := 233472
+def BA_MIN_SMEM     : Nat := 1024
 
-theorem blocks_a_b_fixed_latency_1_equiv {α β : Type} (f : α -> β) (inp : Nat -> Bool × α) (t : Nat) :
-    evalLat1Stream f inp (t + 1) = ((inp t).1, some (f (inp t).2)) := by
-  simp [evalLat1Stream]
+structure BlockAInput where
+  valid     : Bool
+  capToken  : UInt64
+  mmioOff   : UInt32
+  dmaIova   : UInt64
+  dmaLen    : UInt32
+  nRegs     : UInt32
+  smemBytes : UInt32
+  usesSmem  : Bool
+  cmd       : UInt8
+
+structure BlockAS1 where
+  v      : Bool := false
+  capLo  : Bool := false
+  capHi  : Bool := false
+  mmio   : Bool := false
+  ceil   : Bool := false
+  smem0  : Bool := false
+  lenOk  : Bool := false
+  dmaLo  : Nat := 0
+  dmaHi  : Nat := 0
+  endLo  : Nat := 0
+  endC   : Nat := 0
+  cmd    : UInt8 := 0
+
+structure BlockAS2 where
+  v         : Bool := false
+  inv1      : Bool := false
+  inv2      : Bool := false
+  inv8      : Bool := false
+  inv9      : Bool := false
+  lenOk     : Bool := false
+  dmaLoOk   : Bool := false
+  rmrLoOvlp : Bool := false
+  dmaHiZ    : Bool := false
+  endHi     : Nat := 0
+  cmd       : UInt8 := 0
+
+structure BlockAS3 where
+  v    : Bool := false
+  inv1 : Bool := false
+  inv2 : Bool := false
+  inv3 : Bool := false
+  inv4 : Bool := false
+  inv8 : Bool := false
+  inv9 : Bool := false
+  cmd  : UInt8 := 0
+
+structure BlockAOut where
+  validOut  : Bool := false
+  mmioGrant : Bool := false
+  safeCmd   : UInt8 := 0
+  faultCode : Nat := 0
+deriving DecidableEq
+
+structure BlockAPipeState where
+  s1  : BlockAS1 := {}
+  s2  : BlockAS2 := {}
+  s3  : BlockAS3 := {}
+  out : BlockAOut := {}
+
+def blockAS1Eval (x : BlockAInput) : BlockAS1 :=
+  let dmaLo := x.dmaIova.toNat % TWO32
+  let dmaHi := x.dmaIova.toNat / TWO32
+  let endLoSum := dmaLo + x.dmaLen.toNat
+  { v := x.valid
+    capLo := (x.capToken.toNat % TWO32 == BA_EXPECTED_CAP % TWO32)
+    capHi := (x.capToken.toNat / TWO32 == BA_EXPECTED_CAP / TWO32)
+    mmio := (x.mmioOff.toNat < BA_BAR0_SZ) && (x.mmioOff.toNat % 4 == 0)
+    ceil := (x.nRegs.toNat ≤ BA_MAX_REGS) && (x.smemBytes.toNat ≤ BA_MAX_SMEM)
+    smem0 := (!x.usesSmem) || (BA_MIN_SMEM ≤ x.smemBytes.toNat)
+    lenOk := (0 < x.dmaLen.toNat) && (x.dmaLen.toNat ≤ 16777216)
+    dmaLo := dmaLo
+    dmaHi := dmaHi
+    endLo := endLoSum % TWO32
+    endC := endLoSum / TWO32
+    cmd := x.cmd }
+
+def blockAS2Eval (s1 : BlockAS1) : BlockAS2 :=
+  { v := s1.v
+    inv1 := s1.capLo && s1.capHi
+    inv2 := s1.mmio
+    inv8 := s1.ceil
+    inv9 := s1.smem0
+    lenOk := s1.lenOk
+    dmaHiZ := (s1.dmaHi == 0)
+    endHi := s1.dmaHi + s1.endC
+    dmaLoOk := (BA_DMA_MIN ≤ s1.dmaLo) && (s1.dmaLo < BA_DMA_MAX) && (s1.endLo ≤ BA_DMA_MAX)
+    rmrLoOvlp := (s1.dmaLo < BA_RMR_HI) && (BA_RMR_LO < s1.endLo)
+    cmd := s1.cmd }
+
+def blockAS3Eval (s2 : BlockAS2) : BlockAS3 :=
+  let hiZ := s2.dmaHiZ && (s2.endHi == 0)
+  { v := s2.v
+    inv1 := s2.inv1
+    inv2 := s2.inv2
+    inv3 := s2.lenOk && hiZ && s2.dmaLoOk
+    inv4 := !(hiZ && s2.rmrLoOvlp)
+    inv8 := s2.inv8
+    inv9 := s2.inv9
+    cmd := s2.cmd }
+
+def blockAS4Eval (s3 : BlockAS3) : BlockAOut :=
+  if s3.v && s3.inv1 && s3.inv2 && s3.inv3 && s3.inv4 && s3.inv8 && s3.inv9 then
+    { validOut := true, mmioGrant := true, safeCmd := s3.cmd, faultCode := 0 }
+  else
+    let fc :=
+      if !s3.v then 0
+      else if !s3.inv1 then 21
+      else if !s3.inv2 then 22
+      else if !s3.inv3 then 23
+      else if !s3.inv4 then 24
+      else if !s3.inv8 then 28
+      else 29
+    { validOut := s3.v, mmioGrant := false, safeCmd := 0, faultCode := fc }
+
+def blockAPipeStep (ps : BlockAPipeState) (x : BlockAInput) : BlockAPipeState :=
+  { s1 := blockAS1Eval x
+    s2 := blockAS2Eval ps.s1
+    s3 := blockAS3Eval ps.s2
+    out := blockAS4Eval ps.s3 }
+
+def runBlockAPipe (inp : Nat → BlockAInput) : Nat → BlockAPipeState
+  | 0 => {}
+  | n + 1 => blockAPipeStep (runBlockAPipe inp n) (inp n)
+
+-- Flat 64-bit behavioral specification of Block A (6-invariant < 4 GiB Aegis check template).
+def blockASpec (x : BlockAInput) : BlockAOut :=
+  let inv1 := (x.capToken.toNat == BA_EXPECTED_CAP)
+  let inv2 := (x.mmioOff.toNat < BA_BAR0_SZ) && (x.mmioOff.toNat % 4 == 0)
+  let hiZ := (x.dmaIova.toNat < TWO32) && (x.dmaIova.toNat + x.dmaLen.toNat < TWO32)
+  let inv3 := (0 < x.dmaLen.toNat) && (x.dmaLen.toNat ≤ 16777216) && hiZ &&
+              (BA_DMA_MIN ≤ x.dmaIova.toNat) && (x.dmaIova.toNat < BA_DMA_MAX) &&
+              (x.dmaIova.toNat + x.dmaLen.toNat ≤ BA_DMA_MAX)
+  let inv4 := !(hiZ && (x.dmaIova.toNat < BA_RMR_HI) && (BA_RMR_LO < x.dmaIova.toNat + x.dmaLen.toNat))
+  let inv8 := (x.nRegs.toNat ≤ BA_MAX_REGS) && (x.smemBytes.toNat ≤ BA_MAX_SMEM)
+  let inv9 := (!x.usesSmem) || (BA_MIN_SMEM ≤ x.smemBytes.toNat)
+  if x.valid && inv1 && inv2 && inv3 && inv4 && inv8 && inv9 then
+    { validOut := true, mmioGrant := true, safeCmd := x.cmd, faultCode := 0 }
+  else
+    let fc :=
+      if !x.valid then 0
+      else if !inv1 then 21
+      else if !inv2 then 22
+      else if !inv3 then 23
+      else if !inv4 then 24
+      else if !inv8 then 28
+      else 29
+    { validOut := x.valid, mmioGrant := false, safeCmd := 0, faultCode := fc }
+
+private theorem cap_split32_eq (c : UInt64) :
+    ((c.toNat % TWO32 == BA_EXPECTED_CAP % TWO32) &&
+     (c.toNat / TWO32 == BA_EXPECTED_CAP / TWO32)) =
+    (c.toNat == BA_EXPECTED_CAP) := by
+  have hdiv : c.toNat = TWO32 * (c.toNat / TWO32) + c.toNat % TWO32 := (Nat.div_add_mod _ _).symm
+  have hdivE : BA_EXPECTED_CAP = TWO32 * (BA_EXPECTED_CAP / TWO32) + BA_EXPECTED_CAP % TWO32 := (Nat.div_add_mod _ _).symm
+  by_cases h : c.toNat = BA_EXPECTED_CAP
+  · rw [h]; simp
+  · have hne : (c.toNat == BA_EXPECTED_CAP) = false := beq_false_of_ne h
+    rw [hne]
+    by_cases h1 : c.toNat % TWO32 = BA_EXPECTED_CAP % TWO32
+    · by_cases h2 : c.toNat / TWO32 = BA_EXPECTED_CAP / TWO32
+      · exfalso; apply h; rw [hdiv, hdivE, h1, h2]
+      · simp [beq_false_of_ne h2]
+    · simp [beq_false_of_ne h1]
+
+private theorem hiZ_split32_eq (iova : UInt64) (dlen : UInt32) :
+    (((iova.toNat / TWO32 == 0) && ((iova.toNat / TWO32 + (iova.toNat % TWO32 + dlen.toNat) / TWO32) == 0))) =
+    ((decide (iova.toNat < TWO32)) && (decide (iova.toNat + dlen.toNat < TWO32))) := by
+  have h1 : (iova.toNat / TWO32 == 0) = decide (iova.toNat < TWO32) := by
+    by_cases hlt : iova.toNat < TWO32
+    · have h0 : iova.toNat / TWO32 = 0 := Nat.div_eq_of_lt hlt
+      simp [hlt, h0]
+    · have hne : iova.toNat / TWO32 ≠ 0 := by
+        dsimp [TWO32] at hlt ⊢; omega
+      simp [hlt, beq_false_of_ne hne]
+  rw [h1]
+  by_cases hlt : iova.toNat < TWO32
+  · have h0 : iova.toNat / TWO32 = 0 := Nat.div_eq_of_lt hlt
+    have hmod : iova.toNat % TWO32 = iova.toNat := Nat.mod_eq_of_lt hlt
+    rw [h0, hmod, Nat.zero_add]
+    simp only [hlt, decide_true, Bool.true_and]
+    by_cases hsum : iova.toNat + dlen.toNat < TWO32
+    · have hs0 : (iova.toNat + dlen.toNat) / TWO32 = 0 := Nat.div_eq_of_lt hsum
+      simp [hsum, hs0]
+    · have hsne : (iova.toNat + dlen.toNat) / TWO32 ≠ 0 := by
+        dsimp [TWO32] at hsum ⊢; omega
+      simp [hsum, beq_false_of_ne hsne]
+  · simp [hlt]
+
+theorem block_a_fixed_latency_4_equiv (inp : Nat → BlockAInput) (t : Nat) :
+    (runBlockAPipe inp (t + 4)).out = blockASpec (inp t) := by
+  simp only [runBlockAPipe, blockAPipeStep, blockAS4Eval, blockAS3Eval, blockAS2Eval, blockAS1Eval, blockASpec]
+  have hcap := cap_split32_eq (inp t).capToken
+  have hhiZ := hiZ_split32_eq (inp t).dmaIova (inp t).dmaLen
+  rw [hcap, hhiZ]
+  by_cases hlt : (inp t).dmaIova.toNat < TWO32
+  · by_cases hsum : (inp t).dmaIova.toNat + (inp t).dmaLen.toNat < TWO32
+    · have hmod1 : (inp t).dmaIova.toNat % TWO32 = (inp t).dmaIova.toNat := Nat.mod_eq_of_lt hlt
+      have hmod2 : ((inp t).dmaIova.toNat + (inp t).dmaLen.toNat) % TWO32 =
+                   (inp t).dmaIova.toNat + (inp t).dmaLen.toNat := Nat.mod_eq_of_lt hsum
+      simp only [hlt, hsum, decide_true, Bool.true_and, Bool.and_true, Bool.and_assoc, hmod1, hmod2]
+    · simp only [hlt, hsum, decide_true, decide_false, Bool.and_false, Bool.false_and]
+  · simp only [hlt, decide_false, Bool.and_false, Bool.false_and]
+
+-- Theorem 10b: Concrete 4-stage clocked RTL pipeline equivalence for Block B (rtl/om_block_b_exit_pool.v).
+structure BlockBInput where
+  valid   : Bool
+  rttUs   : UInt32
+  utilBps : UInt32
+  lossBps : UInt32
+  capTier : Nat
+  maxCost : UInt32
+  maxLoss : UInt32
+
+structure BlockBS1 where
+  v       : Bool := false
+  lossOk  : Bool := false
+  rtt     : UInt32 := 0
+  util4   : UInt32 := 0
+  loss16  : UInt32 := 0
+  pen     : UInt32 := 0
+  maxCost : UInt32 := 0
+
+structure BlockBS2 where
+  v       : Bool := false
+  lossOk  : Bool := false
+  sumA    : UInt32 := 0
+  sumB    : UInt32 := 0
+  maxCost : UInt32 := 0
+
+structure BlockBS3 where
+  v       : Bool := false
+  lossOk  : Bool := false
+  cost    : UInt32 := 0
+  maxCost : UInt32 := 0
+
+structure BlockBOut where
+  validOut : Bool := false
+  cost     : UInt32 := 0
+  admit    : Bool := false
+deriving DecidableEq
+
+structure BlockBPipeState where
+  s1  : BlockBS1 := {}
+  s2  : BlockBS2 := {}
+  s3  : BlockBS3 := {}
+  out : BlockBOut := {}
+
+def blockBTierPen (tier : Nat) : UInt32 :=
+  if tier % 4 == 0 then 10000 else if tier % 4 == 1 then 500 else 0
+
+def blockBS1Eval (x : BlockBInput) : BlockBS1 :=
+  { v := x.valid
+    lossOk := decide (x.lossBps ≤ x.maxLoss)
+    rtt := x.rttUs
+    util4 := x.utilBps <<< 2
+    loss16 := x.lossBps <<< 4
+    pen := blockBTierPen x.capTier
+    maxCost := x.maxCost }
+
+def blockBS2Eval (s1 : BlockBS1) : BlockBS2 :=
+  { v := s1.v
+    lossOk := s1.lossOk
+    sumA := s1.rtt + s1.util4
+    sumB := s1.loss16 + s1.pen
+    maxCost := s1.maxCost }
+
+def blockBS3Eval (s2 : BlockBS2) : BlockBS3 :=
+  { v := s2.v
+    lossOk := s2.lossOk
+    cost := s2.sumA + s2.sumB
+    maxCost := s2.maxCost }
+
+def blockBS4Eval (s3 : BlockBS3) : BlockBOut :=
+  { validOut := s3.v
+    cost := s3.cost
+    admit := s3.v && s3.lossOk && decide (s3.cost ≤ s3.maxCost) }
+
+def blockBPipeStep (ps : BlockBPipeState) (x : BlockBInput) : BlockBPipeState :=
+  { s1 := blockBS1Eval x
+    s2 := blockBS2Eval ps.s1
+    s3 := blockBS3Eval ps.s2
+    out := blockBS4Eval ps.s3 }
+
+def runBlockBPipe (inp : Nat → BlockBInput) : Nat → BlockBPipeState
+  | 0 => {}
+  | n + 1 => blockBPipeStep (runBlockBPipe inp n) (inp n)
+
+def blockBSpec (x : BlockBInput) : BlockBOut :=
+  let cost := x.rttUs + (x.utilBps <<< 2) + (x.lossBps <<< 4) + blockBTierPen x.capTier
+  { validOut := x.valid
+    cost := cost
+    admit := x.valid && decide (x.lossBps ≤ x.maxLoss) && decide (cost ≤ x.maxCost) }
+
+private theorem u32_add_assoc (a b c : UInt32) : (a + b) + c = a + (b + c) := by
+  apply UInt32.toBitVec_inj.mp; apply BitVec.eq_of_toNat_eq
+  change ((a + b) + c).toNat = (a + (b + c)).toNat
+  simp only [UInt32.toNat_add, Nat.add_mod_mod, Nat.mod_add_mod, Nat.add_assoc]
+
+theorem block_b_fixed_latency_4_equiv (inp : Nat → BlockBInput) (t : Nat) :
+    (runBlockBPipe inp (t + 4)).out = blockBSpec (inp t) := by
+  have hassoc :
+      ((inp t).rttUs + ((inp t).utilBps <<< 2)) + (((inp t).lossBps <<< 4) + blockBTierPen (inp t).capTier) =
+      (((inp t).rttUs + ((inp t).utilBps <<< 2)) + ((inp t).lossBps <<< 4)) + blockBTierPen (inp t).capTier :=
+    (u32_add_assoc _ _ _).symm
+  simp only [runBlockBPipe, blockBPipeStep, blockBS4Eval, blockBS3Eval, blockBS2Eval, blockBS1Eval, blockBSpec, hassoc]
 
 -- Theorem 11: All three Goldilocks ALU self-test vectors in main evaluate to exact F_p results.
 theorem osc1ir_main_vectors_exact (st : State) (hst : st.trapped = 0) :
@@ -1527,6 +1838,31 @@ theorem neg_ctrl_sub_expected_const_off_by_one :
     (3 + GLK_P - 10) % GLK_P ≠ 18446744069414584315 := by
   decide
 
+-- Broken-model negative control 5: Sampling 4-stage Block A at cycle 3 (off-by-one latency) has validOut = false.
+def validBlockAInp : BlockAInput :=
+  { valid := true, capToken := UInt64.ofNat BA_EXPECTED_CAP, mmioOff := 64,
+    dmaIova := UInt64.ofNat 0x10004000, dmaLen := 4096, nRegs := 64,
+    smemBytes := 4096, usesSmem := true, cmd := 7 }
+
+theorem neg_ctrl_block_a_latency_3_not_ready :
+    (runBlockAPipe (fun _ => validBlockAInp) 3).out.validOut = false := by
+  decide
+
+-- Broken-model negative control 6: Block A 4-stage pipeline rejects INV-9 (usesSmem=true, smemBytes=0) with fault 29 at cycle 4.
+theorem neg_ctrl_block_a_inv9_smem0_fault29 :
+    let bad := { validBlockAInp with smemBytes := 0, usesSmem := true }
+    (runBlockAPipe (fun _ => bad) 4).out.mmioGrant = false ∧
+    (runBlockAPipe (fun _ => bad) 4).out.faultCode = 29 := by
+  decide
+
+-- Broken-model negative control 7: Block B 4-stage pipeline rejects lossBps > maxLoss at cycle 4.
+theorem neg_ctrl_block_b_loss_exceeds_max :
+    let bad : BlockBInput :=
+      { valid := true, rttUs := 100, utilBps := 50, lossBps := 200, capTier := 2, maxCost := 50000, maxLoss := 100 }
+    (runBlockBPipe (fun _ => bad) 4).out.validOut = true ∧
+    (runBlockBPipe (fun _ => bad) 4).out.admit = false := by
+  decide
+
 #print axioms omir_identity_bound
 #print axioms goldilocks_solinas_identities
 #print axioms osc1ir_glk_add_exact
@@ -1536,12 +1872,16 @@ theorem neg_ctrl_sub_expected_const_off_by_one :
 #print axioms osc1ir_glk_mul_exact
 #print axioms osc1ir_glk_alu_matches_rtl_exact
 #print axioms block_c_fixed_latency_21_stream_equiv
-#print axioms blocks_a_b_fixed_latency_1_equiv
+#print axioms block_a_fixed_latency_4_equiv
+#print axioms block_b_fixed_latency_4_equiv
 #print axioms osc1ir_main_vectors_exact
 #print axioms osc1ir_main_catches_sub_const_off_by_one
 #print axioms neg_ctrl_wrong_solinas_eps
 #print axioms neg_ctrl_missing_canon_ge_p
 #print axioms neg_ctrl_wrong_pipeline_latency_20
 #print axioms neg_ctrl_sub_expected_const_off_by_one
+#print axioms neg_ctrl_block_a_latency_3_not_ready
+#print axioms neg_ctrl_block_a_inv9_smem0_fault29
+#print axioms neg_ctrl_block_b_loss_exceeds_max
 
 end OmirLifted

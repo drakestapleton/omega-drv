@@ -149,4 +149,16 @@ theorem neg_ctrl_rtl_inv8_smem :
 theorem neg_ctrl_rtl_inv9_smem0 :
     rtlStep { validBus with smemBytes := 0, usesSmem := true } = { mmioGrant := false, safeCmd := 0, faultCode := 29 } := by rfl
 
+#print axioms rtl_no_illegal_grant
+#print axioms rtl_qmd_smem0_unreachable
+#print axioms rtl_zero_illegal_grants_trace
+#print axioms pos_ctrl_rtl_grant
+#print axioms neg_ctrl_rtl_inv1_cap
+#print axioms neg_ctrl_rtl_inv2_mmio
+#print axioms neg_ctrl_rtl_inv3_dma
+#print axioms neg_ctrl_rtl_inv4_rmr
+#print axioms neg_ctrl_rtl_inv8_regs
+#print axioms neg_ctrl_rtl_inv8_smem
+#print axioms neg_ctrl_rtl_inv9_smem0
+
 end OmegaDrv.SiliconCoDesign

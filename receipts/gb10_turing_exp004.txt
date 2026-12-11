@@ -1,5 +1,6 @@
 === OMEGA-DRV TURING-GAIN ACTIVE VS RANDOM DISCOVERY RECEIPT (EXP-004, n=128) ===
 TIMESTAMP_UTC=2026-12-10T02:05:00Z
+LIVE_GPU_EXECUTION: verdict=NOT_RUN (offline/CPU MDL Turing scoring over preregistered schedule tuples; live GB10 runs recorded in receipts/gb10_campaigns_*.txt)
 PROFILE_ID=OMDRV01-GB10-TURING-EXP004-P2
 PREREG_FILE=docs/TURING_PROFILE_EXP004.md
 SEALED_D2_SHA256=90127b7e002285ecc0d37bcf9832d1debeb876a547612957374dd74ccdba558b
@@ -21,7 +22,7 @@ ARM_A (OMEGA ACTIVE EXPERIMENT SELECTOR, argmax H_2(k/m)/cost):
     T_ideal_ub=+78502112 T_ideal=+78.502112 T_ideal
     T_specific_ub=+613297 T_specific=+0.613297 T_ideal/obs
     T_vs_uniform_ub=+59227161 T_vs_uniform=+59.227161 T_ideal
-    verdict=POSITIVE_GAIN
+    turing_verdict=POSITIVE_GAIN
 
 ARM_B (RANDOM EXPERIMENT CHOOSER, seed=0x20261214):
   queries: t=1..12 consistent_H narrowed 63 -> 32 -> 16 -> 8
@@ -33,15 +34,15 @@ ARM_B (RANDOM EXPERIMENT CHOOSER, seed=0x20261214):
     T_ideal_ub=-91218 T_ideal=-0.091218 T_ideal
     T_specific_ub=-712 T_specific=-0.000712 T_ideal/obs
     T_vs_uniform_ub=-91218 T_vs_uniform=-0.091218 T_ideal
-    verdict=NEGATIVE_GAIN
+    turing_verdict=NEGATIVE_GAIN
 
 ACTIVE_VS_RANDOM_DELTA=+78.593330 T_ideal (+0.614009 T_ideal/obs)
 
 --- NEGATIVE CONTROLS (MANDATORY <= 0 TURINGS) ---
 NC1_LEMMA2_MEMORIZER (L_M=48 bits, defaults to B on D2):
   turing_score score 0 48 4 4 0 0 4 4 0 0 64 64:
-    T_ideal_ub=-48000000 T_ideal=-48.000000 T_ideal T_specific=-0.375000 T_ideal/obs verdict=NEGATIVE_GAIN (PASS <= 0)
+    T_ideal_ub=-48000000 T_ideal=-48.000000 T_ideal T_specific=-0.375000 T_ideal/obs turing_verdict=NEGATIVE_GAIN (PASS <= 0)
 
 NC2_SHUFFLED_NULL_WORLD (inverted sealed D2 labels):
   turing_score score 0 53 4 4 4 0 0 4 0 75 53 0:
-    T_ideal_ub=-350195520 T_ideal=-350.195520 T_ideal T_specific=-2.735902 T_ideal/obs verdict=NEGATIVE_GAIN (PASS <= 0)
+    T_ideal_ub=-350195520 T_ideal=-350.195520 T_ideal T_specific=-2.735902 T_ideal/obs turing_verdict=NEGATIVE_GAIN (PASS <= 0)

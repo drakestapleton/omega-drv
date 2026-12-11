@@ -147,4 +147,15 @@ theorem neg_ctrl_qmd_smem0 :
     (reflexStep { validProposal with smemBytes := 0 }).wroteMmio = false ∧
     faultCode { validProposal with smemBytes := 0 } = 29 := by exact ⟨rfl, rfl⟩
 
+#print axioms temporal_zero_unsafe_mmio
+#print axioms unsafe_forces_safe_fallback
+#print axioms inv9_smem0_blocked
+#print axioms pos_ctrl_valid_actuation
+#print axioms neg_ctrl_bad_cap
+#print axioms neg_ctrl_mmio_oob
+#print axioms neg_ctrl_dma_oob
+#print axioms neg_ctrl_rmr_overlap
+#print axioms neg_ctrl_envelope_violation
+#print axioms neg_ctrl_qmd_smem0
+
 end OmegaDrv.OMAP01
