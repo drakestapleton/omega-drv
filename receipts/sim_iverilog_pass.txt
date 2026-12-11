@@ -1,0 +1,2 @@
+WAVE4_LOOP5_SIM_PASS block_a=7 block_b=4 block_c=384 total=395 fails=0
+rtl/tb_wave4_loop5.v:200: $finish called at 2343500 (1ps)

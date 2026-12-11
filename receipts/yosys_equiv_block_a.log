@@ -1,0 +1,1326 @@
+
+ /----------------------------------------------------------------------------\
+ |                                                                            |
+ |  yosys -- Yosys Open SYnthesis Suite                                       |
+ |                                                                            |
+ |  Copyright (C) 2012 - 2020  Claire Xenia Wolf <claire@yosyshq.com>         |
+ |                                                                            |
+ |  Permission to use, copy, modify, and/or distribute this software for any  |
+ |  purpose with or without fee is hereby granted, provided that the above    |
+ |  copyright notice and this permission notice appear in all copies.         |
+ |                                                                            |
+ |  THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES  |
+ |  WITH REGARD TO THIS SOFTWARE INCLUDING ALL IMPLIED WARRANTIES OF          |
+ |  MERCHANTABILITY AND FITNESS. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR   |
+ |  ANY SPECIAL, DIRECT, INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES    |
+ |  WHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS, WHETHER IN AN     |
+ |  ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF   |
+ |  OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.            |
+ |                                                                            |
+ \----------------------------------------------------------------------------/
+
+ Yosys 0.33 (git sha1 2584903a060)
+
+
+-- Running command `
+    read_verilog rtl/om_block_a_aegis.v;
+    hierarchy -check -top om_block_a_aegis;
+    proc; async2sync; flatten; opt; memory; opt;
+    design -stash gold;
+    read_verilog rtl/om_block_a_aegis.v;
+    hierarchy -check -top om_block_a_aegis;
+    proc; async2sync; flatten; opt; techmap; opt; abc -g AND,OR,XOR,NAND,NOR,MUX; opt;
+    design -stash gate;
+    design -copy-from gold -as gold om_block_a_aegis;
+    design -copy-from gate -as gate om_block_a_aegis;
+    equiv_make gold gate equiv;
+    prep -top equiv;
+    equiv_simple -undef;
+    equiv_induct -undef;
+    equiv_status -assert;
+  ' --
+
+1. Executing Verilog-2005 frontend: rtl/om_block_a_aegis.v
+Parsing Verilog input from `rtl/om_block_a_aegis.v' to AST representation.
+Generating RTLIL representation for module `\om_block_a_aegis'.
+Successfully finished Verilog frontend.
+
+2. Executing HIERARCHY pass (managing design hierarchy).
+
+2.1. Analyzing design hierarchy..
+Top module:  \om_block_a_aegis
+
+2.2. Analyzing design hierarchy..
+Top module:  \om_block_a_aegis
+Removed 0 unused modules.
+
+3. Executing PROC pass (convert processes to netlists).
+
+3.1. Executing PROC_CLEAN pass (remove empty switches from decision trees).
+Cleaned up 0 empty switches.
+
+3.2. Executing PROC_RMDEAD pass (remove dead branches from decision trees).
+Marked 8 switch rules as full_case in process $proc$rtl/om_block_a_aegis.v:99$39 in module om_block_a_aegis.
+Marked 1 switch rules as full_case in process $proc$rtl/om_block_a_aegis.v:84$33 in module om_block_a_aegis.
+Marked 1 switch rules as full_case in process $proc$rtl/om_block_a_aegis.v:62$18 in module om_block_a_aegis.
+Marked 1 switch rules as full_case in process $proc$rtl/om_block_a_aegis.v:39$2 in module om_block_a_aegis.
+Removed a total of 0 dead cases.
+
+3.3. Executing PROC_PRUNE pass (remove redundant assignments in processes).
+Removed 35 redundant assignments.
+Promoted 0 assignments to connections.
+
+3.4. Executing PROC_INIT pass (extract init attributes).
+
+3.5. Executing PROC_ARST pass (detect async resets in processes).
+Found async reset \rst_n in `\om_block_a_aegis.$proc$rtl/om_block_a_aegis.v:99$39'.
+Found async reset \rst_n in `\om_block_a_aegis.$proc$rtl/om_block_a_aegis.v:84$33'.
+Found async reset \rst_n in `\om_block_a_aegis.$proc$rtl/om_block_a_aegis.v:62$18'.
+Found async reset \rst_n in `\om_block_a_aegis.$proc$rtl/om_block_a_aegis.v:39$2'.
+
+3.6. Executing PROC_ROM pass (convert switches to ROMs).
+Converted 0 switches.
+<suppressed ~7 debug messages>
+
+3.7. Executing PROC_MUX pass (convert decision trees to multiplexers).
+Creating decoders for process `\om_block_a_aegis.$proc$rtl/om_block_a_aegis.v:99$39'.
+     1/4: $0\fault_code_o[7:0]
+     2/4: $0\safe_cmd_o[7:0]
+     3/4: $0\mmio_grant_o[0:0]
+     4/4: $0\valid_out[0:0]
+Creating decoders for process `\om_block_a_aegis.$proc$rtl/om_block_a_aegis.v:84$33'.
+     1/8: $0\s3_cmd[7:0]
+     2/8: $0\s3_inv9[0:0]
+     3/8: $0\s3_inv8[0:0]
+     4/8: $0\s3_inv4[0:0]
+     5/8: $0\s3_inv3[0:0]
+     6/8: $0\s3_inv2[0:0]
+     7/8: $0\s3_inv1[0:0]
+     8/8: $0\s3_v[0:0]
+Creating decoders for process `\om_block_a_aegis.$proc$rtl/om_block_a_aegis.v:62$18'.
+     1/11: $0\s2_cmd[7:0]
+     2/11: $0\s2_rmr_lo_ovlp[0:0]
+     3/11: $0\s2_dma_lo_ok[0:0]
+     4/11: $0\s2_end_hi[32:0]
+     5/11: $0\s2_dma_hi_z[0:0]
+     6/11: $0\s2_len_ok[0:0]
+     7/11: $0\s2_inv9[0:0]
+     8/11: $0\s2_inv8[0:0]
+     9/11: $0\s2_inv2[0:0]
+    10/11: $0\s2_inv1[0:0]
+    11/11: $0\s2_v[0:0]
+Creating decoders for process `\om_block_a_aegis.$proc$rtl/om_block_a_aegis.v:39$2'.
+     1/12: $0\s1_cmd[7:0]
+     2/12: $0\s1_end_c[0:0]
+     3/12: $0\s1_end_lo[31:0]
+     4/12: $0\s1_dma_hi[31:0]
+     5/12: $0\s1_dma_lo[31:0]
+     6/12: $0\s1_len_ok[0:0]
+     7/12: $0\s1_smem0[0:0]
+     8/12: $0\s1_ceil[0:0]
+     9/12: $0\s1_mmio[0:0]
+    10/12: $0\s1_cap_hi[0:0]
+    11/12: $0\s1_cap_lo[0:0]
+    12/12: $0\s1_v[0:0]
+
+3.8. Executing PROC_DLATCH pass (convert process syncs to latches).
+
+3.9. Executing PROC_DFF pass (convert process syncs to FFs).
+Creating register for signal `\om_block_a_aegis.\valid_out' using process `\om_block_a_aegis.$proc$rtl/om_block_a_aegis.v:99$39'.
+  created $adff cell `$procdff$80' with positive edge clock and negative level reset.
+Creating register for signal `\om_block_a_aegis.\mmio_grant_o' using process `\om_block_a_aegis.$proc$rtl/om_block_a_aegis.v:99$39'.
+  created $adff cell `$procdff$81' with positive edge clock and negative level reset.
+Creating register for signal `\om_block_a_aegis.\safe_cmd_o' using process `\om_block_a_aegis.$proc$rtl/om_block_a_aegis.v:99$39'.
+  created $adff cell `$procdff$82' with positive edge clock and negative level reset.
+Creating register for signal `\om_block_a_aegis.\fault_code_o' using process `\om_block_a_aegis.$proc$rtl/om_block_a_aegis.v:99$39'.
+  created $adff cell `$procdff$83' with positive edge clock and negative level reset.
+Creating register for signal `\om_block_a_aegis.\s3_v' using process `\om_block_a_aegis.$proc$rtl/om_block_a_aegis.v:84$33'.
+  created $adff cell `$procdff$84' with positive edge clock and negative level reset.
+Creating register for signal `\om_block_a_aegis.\s3_inv1' using process `\om_block_a_aegis.$proc$rtl/om_block_a_aegis.v:84$33'.
+  created $adff cell `$procdff$85' with positive edge clock and negative level reset.
+Creating register for signal `\om_block_a_aegis.\s3_inv2' using process `\om_block_a_aegis.$proc$rtl/om_block_a_aegis.v:84$33'.
+  created $adff cell `$procdff$86' with positive edge clock and negative level reset.
+Creating register for signal `\om_block_a_aegis.\s3_inv3' using process `\om_block_a_aegis.$proc$rtl/om_block_a_aegis.v:84$33'.
+  created $adff cell `$procdff$87' with positive edge clock and negative level reset.
+Creating register for signal `\om_block_a_aegis.\s3_inv4' using process `\om_block_a_aegis.$proc$rtl/om_block_a_aegis.v:84$33'.
+  created $adff cell `$procdff$88' with positive edge clock and negative level reset.
+Creating register for signal `\om_block_a_aegis.\s3_inv8' using process `\om_block_a_aegis.$proc$rtl/om_block_a_aegis.v:84$33'.
+  created $adff cell `$procdff$89' with positive edge clock and negative level reset.
+Creating register for signal `\om_block_a_aegis.\s3_inv9' using process `\om_block_a_aegis.$proc$rtl/om_block_a_aegis.v:84$33'.
+  created $adff cell `$procdff$90' with positive edge clock and negative level reset.
+Creating register for signal `\om_block_a_aegis.\s3_cmd' using process `\om_block_a_aegis.$proc$rtl/om_block_a_aegis.v:84$33'.
+  created $adff cell `$procdff$91' with positive edge clock and negative level reset.
+Creating register for signal `\om_block_a_aegis.\s2_v' using process `\om_block_a_aegis.$proc$rtl/om_block_a_aegis.v:62$18'.
+  created $adff cell `$procdff$92' with positive edge clock and negative level reset.
+Creating register for signal `\om_block_a_aegis.\s2_inv1' using process `\om_block_a_aegis.$proc$rtl/om_block_a_aegis.v:62$18'.
+  created $adff cell `$procdff$93' with positive edge clock and negative level reset.
+Creating register for signal `\om_block_a_aegis.\s2_inv2' using process `\om_block_a_aegis.$proc$rtl/om_block_a_aegis.v:62$18'.
+  created $adff cell `$procdff$94' with positive edge clock and negative level reset.
+Creating register for signal `\om_block_a_aegis.\s2_inv8' using process `\om_block_a_aegis.$proc$rtl/om_block_a_aegis.v:62$18'.
+  created $adff cell `$procdff$95' with positive edge clock and negative level reset.
+Creating register for signal `\om_block_a_aegis.\s2_inv9' using process `\om_block_a_aegis.$proc$rtl/om_block_a_aegis.v:62$18'.
+  created $adff cell `$procdff$96' with positive edge clock and negative level reset.
+Creating register for signal `\om_block_a_aegis.\s2_len_ok' using process `\om_block_a_aegis.$proc$rtl/om_block_a_aegis.v:62$18'.
+  created $adff cell `$procdff$97' with positive edge clock and negative level reset.
+Creating register for signal `\om_block_a_aegis.\s2_dma_lo_ok' using process `\om_block_a_aegis.$proc$rtl/om_block_a_aegis.v:62$18'.
+  created $adff cell `$procdff$98' with positive edge clock and negative level reset.
+Creating register for signal `\om_block_a_aegis.\s2_rmr_lo_ovlp' using process `\om_block_a_aegis.$proc$rtl/om_block_a_aegis.v:62$18'.
+  created $adff cell `$procdff$99' with positive edge clock and negative level reset.
+Creating register for signal `\om_block_a_aegis.\s2_dma_hi_z' using process `\om_block_a_aegis.$proc$rtl/om_block_a_aegis.v:62$18'.
+  created $adff cell `$procdff$100' with positive edge clock and negative level reset.
+Creating register for signal `\om_block_a_aegis.\s2_end_hi' using process `\om_block_a_aegis.$proc$rtl/om_block_a_aegis.v:62$18'.
+  created $adff cell `$procdff$101' with positive edge clock and negative level reset.
+Creating register for signal `\om_block_a_aegis.\s2_cmd' using process `\om_block_a_aegis.$proc$rtl/om_block_a_aegis.v:62$18'.
+  created $adff cell `$procdff$102' with positive edge clock and negative level reset.
+Creating register for signal `\om_block_a_aegis.\s1_v' using process `\om_block_a_aegis.$proc$rtl/om_block_a_aegis.v:39$2'.
+  created $adff cell `$procdff$103' with positive edge clock and negative level reset.
+Creating register for signal `\om_block_a_aegis.\s1_cap_lo' using process `\om_block_a_aegis.$proc$rtl/om_block_a_aegis.v:39$2'.
+  created $adff cell `$procdff$104' with positive edge clock and negative level reset.
+Creating register for signal `\om_block_a_aegis.\s1_cap_hi' using process `\om_block_a_aegis.$proc$rtl/om_block_a_aegis.v:39$2'.
+  created $adff cell `$procdff$105' with positive edge clock and negative level reset.
+Creating register for signal `\om_block_a_aegis.\s1_mmio' using process `\om_block_a_aegis.$proc$rtl/om_block_a_aegis.v:39$2'.
+  created $adff cell `$procdff$106' with positive edge clock and negative level reset.
+Creating register for signal `\om_block_a_aegis.\s1_ceil' using process `\om_block_a_aegis.$proc$rtl/om_block_a_aegis.v:39$2'.
+  created $adff cell `$procdff$107' with positive edge clock and negative level reset.
+Creating register for signal `\om_block_a_aegis.\s1_smem0' using process `\om_block_a_aegis.$proc$rtl/om_block_a_aegis.v:39$2'.
+  created $adff cell `$procdff$108' with positive edge clock and negative level reset.
+Creating register for signal `\om_block_a_aegis.\s1_len_ok' using process `\om_block_a_aegis.$proc$rtl/om_block_a_aegis.v:39$2'.
+  created $adff cell `$procdff$109' with positive edge clock and negative level reset.
+Creating register for signal `\om_block_a_aegis.\s1_dma_lo' using process `\om_block_a_aegis.$proc$rtl/om_block_a_aegis.v:39$2'.
+  created $adff cell `$procdff$110' with positive edge clock and negative level reset.
+Creating register for signal `\om_block_a_aegis.\s1_dma_hi' using process `\om_block_a_aegis.$proc$rtl/om_block_a_aegis.v:39$2'.
+  created $adff cell `$procdff$111' with positive edge clock and negative level reset.
+Creating register for signal `\om_block_a_aegis.\s1_end_lo' using process `\om_block_a_aegis.$proc$rtl/om_block_a_aegis.v:39$2'.
+  created $adff cell `$procdff$112' with positive edge clock and negative level reset.
+Creating register for signal `\om_block_a_aegis.\s1_end_c' using process `\om_block_a_aegis.$proc$rtl/om_block_a_aegis.v:39$2'.
+  created $adff cell `$procdff$113' with positive edge clock and negative level reset.
+Creating register for signal `\om_block_a_aegis.\s1_cmd' using process `\om_block_a_aegis.$proc$rtl/om_block_a_aegis.v:39$2'.
+  created $adff cell `$procdff$114' with positive edge clock and negative level reset.
+
+3.10. Executing PROC_MEMWR pass (convert process memory writes to cells).
+
+3.11. Executing PROC_CLEAN pass (remove empty switches from decision trees).
+Found and cleaned up 7 empty switches in `\om_block_a_aegis.$proc$rtl/om_block_a_aegis.v:99$39'.
+Removing empty process `om_block_a_aegis.$proc$rtl/om_block_a_aegis.v:99$39'.
+Removing empty process `om_block_a_aegis.$proc$rtl/om_block_a_aegis.v:84$33'.
+Removing empty process `om_block_a_aegis.$proc$rtl/om_block_a_aegis.v:62$18'.
+Removing empty process `om_block_a_aegis.$proc$rtl/om_block_a_aegis.v:39$2'.
+Cleaned up 7 empty switches.
+
+3.12. Executing OPT_EXPR pass (perform const folding).
+Optimizing module om_block_a_aegis.
+<suppressed ~9 debug messages>
+
+4. Executing ASYNC2SYNC pass.
+Replacing om_block_a_aegis.$procdff$114 ($adff): ARST=\rst_n, D=\cmd_i, Q=\s1_cmd
+Replacing om_block_a_aegis.$procdff$113 ($adff): ARST=\rst_n, D=$add$rtl/om_block_a_aegis.v:38$1_Y [32], Q=\s1_end_c
+Replacing om_block_a_aegis.$procdff$112 ($adff): ARST=\rst_n, D=$add$rtl/om_block_a_aegis.v:38$1_Y [31:0], Q=\s1_end_lo
+Replacing om_block_a_aegis.$procdff$111 ($adff): ARST=\rst_n, D=\dma_iova_i [63:32], Q=\s1_dma_hi
+Replacing om_block_a_aegis.$procdff$110 ($adff): ARST=\rst_n, D=\dma_iova_i [31:0], Q=\s1_dma_lo
+Replacing om_block_a_aegis.$procdff$109 ($adff): ARST=\rst_n, D=$logic_and$rtl/om_block_a_aegis.v:50$17_Y, Q=\s1_len_ok
+Replacing om_block_a_aegis.$procdff$108 ($adff): ARST=\rst_n, D=$logic_or$rtl/om_block_a_aegis.v:49$14_Y, Q=\s1_smem0
+Replacing om_block_a_aegis.$procdff$107 ($adff): ARST=\rst_n, D=$logic_and$rtl/om_block_a_aegis.v:48$11_Y, Q=\s1_ceil
+Replacing om_block_a_aegis.$procdff$106 ($adff): ARST=\rst_n, D=$logic_and$rtl/om_block_a_aegis.v:47$8_Y, Q=\s1_mmio
+Replacing om_block_a_aegis.$procdff$105 ($adff): ARST=\rst_n, D=$eq$rtl/om_block_a_aegis.v:46$5_Y, Q=\s1_cap_hi
+Replacing om_block_a_aegis.$procdff$104 ($adff): ARST=\rst_n, D=$eq$rtl/om_block_a_aegis.v:45$4_Y, Q=\s1_cap_lo
+Replacing om_block_a_aegis.$procdff$103 ($adff): ARST=\rst_n, D=\valid_in, Q=\s1_v
+Replacing om_block_a_aegis.$procdff$102 ($adff): ARST=\rst_n, D=\s1_cmd, Q=\s2_cmd
+Replacing om_block_a_aegis.$procdff$101 ($adff): ARST=\rst_n, D=$add$rtl/om_block_a_aegis.v:74$22_Y, Q=\s2_end_hi
+Replacing om_block_a_aegis.$procdff$100 ($adff): ARST=\rst_n, D=$eq$rtl/om_block_a_aegis.v:73$21_Y, Q=\s2_dma_hi_z
+Replacing om_block_a_aegis.$procdff$99 ($adff): ARST=\rst_n, D=$logic_and$rtl/om_block_a_aegis.v:76$30_Y, Q=\s2_rmr_lo_ovlp
+Replacing om_block_a_aegis.$procdff$98 ($adff): ARST=\rst_n, D=$logic_and$rtl/om_block_a_aegis.v:75$27_Y, Q=\s2_dma_lo_ok
+Replacing om_block_a_aegis.$procdff$97 ($adff): ARST=\rst_n, D=\s1_len_ok, Q=\s2_len_ok
+Replacing om_block_a_aegis.$procdff$96 ($adff): ARST=\rst_n, D=\s1_smem0, Q=\s2_inv9
+Replacing om_block_a_aegis.$procdff$95 ($adff): ARST=\rst_n, D=\s1_ceil, Q=\s2_inv8
+Replacing om_block_a_aegis.$procdff$94 ($adff): ARST=\rst_n, D=\s1_mmio, Q=\s2_inv2
+Replacing om_block_a_aegis.$procdff$93 ($adff): ARST=\rst_n, D=$logic_and$rtl/om_block_a_aegis.v:68$20_Y, Q=\s2_inv1
+Replacing om_block_a_aegis.$procdff$92 ($adff): ARST=\rst_n, D=\s1_v, Q=\s2_v
+Replacing om_block_a_aegis.$procdff$91 ($adff): ARST=\rst_n, D=\s2_cmd, Q=\s3_cmd
+Replacing om_block_a_aegis.$procdff$90 ($adff): ARST=\rst_n, D=\s2_inv9, Q=\s3_inv9
+Replacing om_block_a_aegis.$procdff$89 ($adff): ARST=\rst_n, D=\s2_inv8, Q=\s3_inv8
+Replacing om_block_a_aegis.$procdff$88 ($adff): ARST=\rst_n, D=$logic_not$rtl/om_block_a_aegis.v:92$38_Y, Q=\s3_inv4
+Replacing om_block_a_aegis.$procdff$87 ($adff): ARST=\rst_n, D=$logic_and$rtl/om_block_a_aegis.v:91$36_Y, Q=\s3_inv3
+Replacing om_block_a_aegis.$procdff$86 ($adff): ARST=\rst_n, D=\s2_inv2, Q=\s3_inv2
+Replacing om_block_a_aegis.$procdff$85 ($adff): ARST=\rst_n, D=\s2_inv1, Q=\s3_inv1
+Replacing om_block_a_aegis.$procdff$84 ($adff): ARST=\rst_n, D=\s2_v, Q=\s3_v
+Replacing om_block_a_aegis.$procdff$83 ($adff): ARST=\rst_n, D=$procmux$72_Y, Q=\fault_code_o
+Replacing om_block_a_aegis.$procdff$82 ($adff): ARST=\rst_n, D=$procmux$75_Y, Q=\safe_cmd_o
+Replacing om_block_a_aegis.$procdff$81 ($adff): ARST=\rst_n, D=$procmux$78_Y, Q=\mmio_grant_o
+Replacing om_block_a_aegis.$procdff$80 ($adff): ARST=\rst_n, D=\s3_v, Q=\valid_out
+
+5. Executing FLATTEN pass (flatten design).
+
+6. Executing OPT pass (performing simple optimizations).
+
+6.1. Executing OPT_EXPR pass (perform const folding).
+Optimizing module om_block_a_aegis.
+
+6.2. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\om_block_a_aegis'.
+<suppressed ~9 debug messages>
+Removed a total of 3 cells.
+
+6.3. Executing OPT_MUXTREE pass (detect dead branches in mux trees).
+Running muxtree optimizer on module \om_block_a_aegis..
+  Creating internal representation of mux trees.
+  Evaluating internal representation of mux trees.
+  Analyzing evaluation results.
+Removed 0 multiplexer ports.
+<suppressed ~37 debug messages>
+
+6.4. Executing OPT_REDUCE pass (consolidate $*mux and $reduce_* inputs).
+  Optimizing cells in module \om_block_a_aegis.
+Performed a total of 0 changes.
+
+6.5. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\om_block_a_aegis'.
+Removed a total of 0 cells.
+
+6.6. Executing OPT_DFF pass (perform DFF optimizations).
+Adding SRST signal on $procdff$82 ($sdff) from module om_block_a_aegis (D = $auto$async2sync.cc:171:execute$161, Q = $auto$async2sync.cc:171:execute$179, rval = 8'00000000).
+Adding SRST signal on $procdff$102 ($sdff) from module om_block_a_aegis (D = $auto$async2sync.cc:171:execute$115, Q = $auto$async2sync.cc:171:execute$139, rval = 8'00000000).
+Adding SRST signal on $procdff$97 ($sdff) from module om_block_a_aegis (D = $auto$async2sync.cc:171:execute$125, Q = $auto$async2sync.cc:171:execute$149, rval = 1'0).
+Adding SRST signal on $procdff$96 ($sdff) from module om_block_a_aegis (D = $auto$async2sync.cc:171:execute$127, Q = $auto$async2sync.cc:171:execute$151, rval = 1'0).
+Adding SRST signal on $procdff$95 ($sdff) from module om_block_a_aegis (D = $auto$async2sync.cc:171:execute$129, Q = $auto$async2sync.cc:171:execute$153, rval = 1'0).
+Adding SRST signal on $procdff$94 ($sdff) from module om_block_a_aegis (D = $auto$async2sync.cc:171:execute$131, Q = $auto$async2sync.cc:171:execute$155, rval = 1'0).
+Adding SRST signal on $procdff$92 ($sdff) from module om_block_a_aegis (D = $auto$async2sync.cc:171:execute$137, Q = $auto$async2sync.cc:171:execute$159, rval = 1'0).
+Adding SRST signal on $procdff$91 ($sdff) from module om_block_a_aegis (D = $auto$async2sync.cc:171:execute$139, Q = $auto$async2sync.cc:171:execute$161, rval = 8'00000000).
+Adding SRST signal on $procdff$90 ($sdff) from module om_block_a_aegis (D = $auto$async2sync.cc:171:execute$151, Q = $auto$async2sync.cc:171:execute$163, rval = 1'0).
+Adding SRST signal on $procdff$89 ($sdff) from module om_block_a_aegis (D = $auto$async2sync.cc:171:execute$153, Q = $auto$async2sync.cc:171:execute$165, rval = 1'0).
+Adding SRST signal on $procdff$86 ($sdff) from module om_block_a_aegis (D = $auto$async2sync.cc:171:execute$155, Q = $auto$async2sync.cc:171:execute$171, rval = 1'0).
+Adding SRST signal on $procdff$85 ($sdff) from module om_block_a_aegis (D = $auto$async2sync.cc:171:execute$157, Q = $auto$async2sync.cc:171:execute$173, rval = 1'0).
+Adding SRST signal on $procdff$84 ($sdff) from module om_block_a_aegis (D = $auto$async2sync.cc:171:execute$159, Q = $auto$async2sync.cc:171:execute$175, rval = 1'0).
+Adding SRST signal on $procdff$83 ($sdff) from module om_block_a_aegis (D = $procmux$54_Y [7:5], Q = $auto$async2sync.cc:171:execute$177 [7:5], rval = 3'000).
+Adding SRST signal on $procdff$83 ($sdff) from module om_block_a_aegis (D = $procmux$57_Y [3], Q = $auto$async2sync.cc:171:execute$177 [3], rval = 1'0).
+Adding SRST signal on $procdff$83 ($sdff) from module om_block_a_aegis (D = $procmux$63_Y [1], Q = $auto$async2sync.cc:171:execute$177 [1], rval = 1'0).
+Adding SRST signal on $procdff$83 ($sdff) from module om_block_a_aegis (D = { $procmux$66_Y [4] $procmux$66_Y [2] $procmux$66_Y [0] }, Q = { $auto$async2sync.cc:171:execute$177 [4] $auto$async2sync.cc:171:execute$177 [2] $auto$async2sync.cc:171:execute$177 [0] }, rval = 3'000).
+
+6.7. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \om_block_a_aegis..
+Removed 23 unused cells and 72 unused wires.
+<suppressed ~37 debug messages>
+
+6.8. Executing OPT_EXPR pass (perform const folding).
+Optimizing module om_block_a_aegis.
+
+6.9. Rerunning OPT passes. (Maybe there is more to do..)
+
+6.10. Executing OPT_MUXTREE pass (detect dead branches in mux trees).
+Running muxtree optimizer on module \om_block_a_aegis..
+  Creating internal representation of mux trees.
+  Evaluating internal representation of mux trees.
+  Analyzing evaluation results.
+Removed 0 multiplexer ports.
+<suppressed ~27 debug messages>
+
+6.11. Executing OPT_REDUCE pass (consolidate $*mux and $reduce_* inputs).
+  Optimizing cells in module \om_block_a_aegis.
+Performed a total of 0 changes.
+
+6.12. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\om_block_a_aegis'.
+<suppressed ~30 debug messages>
+Removed a total of 10 cells.
+
+6.13. Executing OPT_DFF pass (perform DFF optimizations).
+
+6.14. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \om_block_a_aegis..
+Removed 0 unused cells and 10 unused wires.
+<suppressed ~1 debug messages>
+
+6.15. Executing OPT_EXPR pass (perform const folding).
+Optimizing module om_block_a_aegis.
+
+6.16. Rerunning OPT passes. (Maybe there is more to do..)
+
+6.17. Executing OPT_MUXTREE pass (detect dead branches in mux trees).
+Running muxtree optimizer on module \om_block_a_aegis..
+  Creating internal representation of mux trees.
+  Evaluating internal representation of mux trees.
+  Analyzing evaluation results.
+Removed 0 multiplexer ports.
+<suppressed ~27 debug messages>
+
+6.18. Executing OPT_REDUCE pass (consolidate $*mux and $reduce_* inputs).
+  Optimizing cells in module \om_block_a_aegis.
+Performed a total of 0 changes.
+
+6.19. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\om_block_a_aegis'.
+Removed a total of 0 cells.
+
+6.20. Executing OPT_DFF pass (perform DFF optimizations).
+
+6.21. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \om_block_a_aegis..
+
+6.22. Executing OPT_EXPR pass (perform const folding).
+Optimizing module om_block_a_aegis.
+
+6.23. Finished OPT passes. (There is nothing left to do.)
+
+7. Executing MEMORY pass.
+
+7.1. Executing OPT_MEM pass (optimize memories).
+Performed a total of 0 transformations.
+
+7.2. Executing OPT_MEM_PRIORITY pass (removing unnecessary memory write priority relations).
+Performed a total of 0 transformations.
+
+7.3. Executing OPT_MEM_FEEDBACK pass (finding memory read-to-write feedback paths).
+
+7.4. Executing MEMORY_BMUX2ROM pass (converting muxes to ROMs).
+
+7.5. Executing MEMORY_DFF pass (merging $dff cells to $memrd).
+
+7.6. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \om_block_a_aegis..
+
+7.7. Executing MEMORY_SHARE pass (consolidating $memrd/$memwr cells).
+
+7.8. Executing OPT_MEM_WIDEN pass (optimize memories where all ports are wide).
+Performed a total of 0 transformations.
+
+7.9. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \om_block_a_aegis..
+
+7.10. Executing MEMORY_COLLECT pass (generating $mem cells).
+
+7.11. Executing MEMORY_MAP pass (converting memories to logic and flip-flops).
+
+8. Executing OPT pass (performing simple optimizations).
+
+8.1. Executing OPT_EXPR pass (perform const folding).
+Optimizing module om_block_a_aegis.
+
+8.2. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\om_block_a_aegis'.
+Removed a total of 0 cells.
+
+8.3. Executing OPT_MUXTREE pass (detect dead branches in mux trees).
+Running muxtree optimizer on module \om_block_a_aegis..
+  Creating internal representation of mux trees.
+  Evaluating internal representation of mux trees.
+  Analyzing evaluation results.
+Removed 0 multiplexer ports.
+<suppressed ~27 debug messages>
+
+8.4. Executing OPT_REDUCE pass (consolidate $*mux and $reduce_* inputs).
+  Optimizing cells in module \om_block_a_aegis.
+Performed a total of 0 changes.
+
+8.5. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\om_block_a_aegis'.
+Removed a total of 0 cells.
+
+8.6. Executing OPT_DFF pass (perform DFF optimizations).
+
+8.7. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \om_block_a_aegis..
+
+8.8. Executing OPT_EXPR pass (perform const folding).
+Optimizing module om_block_a_aegis.
+
+8.9. Finished OPT passes. (There is nothing left to do.)
+
+9. Executing Verilog-2005 frontend: rtl/om_block_a_aegis.v
+Parsing Verilog input from `rtl/om_block_a_aegis.v' to AST representation.
+Generating RTLIL representation for module `\om_block_a_aegis'.
+Successfully finished Verilog frontend.
+
+10. Executing HIERARCHY pass (managing design hierarchy).
+
+10.1. Analyzing design hierarchy..
+Top module:  \om_block_a_aegis
+
+10.2. Analyzing design hierarchy..
+Top module:  \om_block_a_aegis
+Removed 0 unused modules.
+
+11. Executing PROC pass (convert processes to netlists).
+
+11.1. Executing PROC_CLEAN pass (remove empty switches from decision trees).
+Cleaned up 0 empty switches.
+
+11.2. Executing PROC_RMDEAD pass (remove dead branches from decision trees).
+Marked 8 switch rules as full_case in process $proc$rtl/om_block_a_aegis.v:99$282 in module om_block_a_aegis.
+Marked 1 switch rules as full_case in process $proc$rtl/om_block_a_aegis.v:84$276 in module om_block_a_aegis.
+Marked 1 switch rules as full_case in process $proc$rtl/om_block_a_aegis.v:62$261 in module om_block_a_aegis.
+Marked 1 switch rules as full_case in process $proc$rtl/om_block_a_aegis.v:39$245 in module om_block_a_aegis.
+Removed a total of 0 dead cases.
+
+11.3. Executing PROC_PRUNE pass (remove redundant assignments in processes).
+Removed 35 redundant assignments.
+Promoted 0 assignments to connections.
+
+11.4. Executing PROC_INIT pass (extract init attributes).
+
+11.5. Executing PROC_ARST pass (detect async resets in processes).
+Found async reset \rst_n in `\om_block_a_aegis.$proc$rtl/om_block_a_aegis.v:99$282'.
+Found async reset \rst_n in `\om_block_a_aegis.$proc$rtl/om_block_a_aegis.v:84$276'.
+Found async reset \rst_n in `\om_block_a_aegis.$proc$rtl/om_block_a_aegis.v:62$261'.
+Found async reset \rst_n in `\om_block_a_aegis.$proc$rtl/om_block_a_aegis.v:39$245'.
+
+11.6. Executing PROC_ROM pass (convert switches to ROMs).
+Converted 0 switches.
+<suppressed ~7 debug messages>
+
+11.7. Executing PROC_MUX pass (convert decision trees to multiplexers).
+Creating decoders for process `\om_block_a_aegis.$proc$rtl/om_block_a_aegis.v:99$282'.
+     1/4: $0\fault_code_o[7:0]
+     2/4: $0\safe_cmd_o[7:0]
+     3/4: $0\mmio_grant_o[0:0]
+     4/4: $0\valid_out[0:0]
+Creating decoders for process `\om_block_a_aegis.$proc$rtl/om_block_a_aegis.v:84$276'.
+     1/8: $0\s3_cmd[7:0]
+     2/8: $0\s3_inv9[0:0]
+     3/8: $0\s3_inv8[0:0]
+     4/8: $0\s3_inv4[0:0]
+     5/8: $0\s3_inv3[0:0]
+     6/8: $0\s3_inv2[0:0]
+     7/8: $0\s3_inv1[0:0]
+     8/8: $0\s3_v[0:0]
+Creating decoders for process `\om_block_a_aegis.$proc$rtl/om_block_a_aegis.v:62$261'.
+     1/11: $0\s2_cmd[7:0]
+     2/11: $0\s2_rmr_lo_ovlp[0:0]
+     3/11: $0\s2_dma_lo_ok[0:0]
+     4/11: $0\s2_end_hi[32:0]
+     5/11: $0\s2_dma_hi_z[0:0]
+     6/11: $0\s2_len_ok[0:0]
+     7/11: $0\s2_inv9[0:0]
+     8/11: $0\s2_inv8[0:0]
+     9/11: $0\s2_inv2[0:0]
+    10/11: $0\s2_inv1[0:0]
+    11/11: $0\s2_v[0:0]
+Creating decoders for process `\om_block_a_aegis.$proc$rtl/om_block_a_aegis.v:39$245'.
+     1/12: $0\s1_cmd[7:0]
+     2/12: $0\s1_end_c[0:0]
+     3/12: $0\s1_end_lo[31:0]
+     4/12: $0\s1_dma_hi[31:0]
+     5/12: $0\s1_dma_lo[31:0]
+     6/12: $0\s1_len_ok[0:0]
+     7/12: $0\s1_smem0[0:0]
+     8/12: $0\s1_ceil[0:0]
+     9/12: $0\s1_mmio[0:0]
+    10/12: $0\s1_cap_hi[0:0]
+    11/12: $0\s1_cap_lo[0:0]
+    12/12: $0\s1_v[0:0]
+
+11.8. Executing PROC_DLATCH pass (convert process syncs to latches).
+
+11.9. Executing PROC_DFF pass (convert process syncs to FFs).
+Creating register for signal `\om_block_a_aegis.\valid_out' using process `\om_block_a_aegis.$proc$rtl/om_block_a_aegis.v:99$282'.
+  created $adff cell `$procdff$323' with positive edge clock and negative level reset.
+Creating register for signal `\om_block_a_aegis.\mmio_grant_o' using process `\om_block_a_aegis.$proc$rtl/om_block_a_aegis.v:99$282'.
+  created $adff cell `$procdff$324' with positive edge clock and negative level reset.
+Creating register for signal `\om_block_a_aegis.\safe_cmd_o' using process `\om_block_a_aegis.$proc$rtl/om_block_a_aegis.v:99$282'.
+  created $adff cell `$procdff$325' with positive edge clock and negative level reset.
+Creating register for signal `\om_block_a_aegis.\fault_code_o' using process `\om_block_a_aegis.$proc$rtl/om_block_a_aegis.v:99$282'.
+  created $adff cell `$procdff$326' with positive edge clock and negative level reset.
+Creating register for signal `\om_block_a_aegis.\s3_v' using process `\om_block_a_aegis.$proc$rtl/om_block_a_aegis.v:84$276'.
+  created $adff cell `$procdff$327' with positive edge clock and negative level reset.
+Creating register for signal `\om_block_a_aegis.\s3_inv1' using process `\om_block_a_aegis.$proc$rtl/om_block_a_aegis.v:84$276'.
+  created $adff cell `$procdff$328' with positive edge clock and negative level reset.
+Creating register for signal `\om_block_a_aegis.\s3_inv2' using process `\om_block_a_aegis.$proc$rtl/om_block_a_aegis.v:84$276'.
+  created $adff cell `$procdff$329' with positive edge clock and negative level reset.
+Creating register for signal `\om_block_a_aegis.\s3_inv3' using process `\om_block_a_aegis.$proc$rtl/om_block_a_aegis.v:84$276'.
+  created $adff cell `$procdff$330' with positive edge clock and negative level reset.
+Creating register for signal `\om_block_a_aegis.\s3_inv4' using process `\om_block_a_aegis.$proc$rtl/om_block_a_aegis.v:84$276'.
+  created $adff cell `$procdff$331' with positive edge clock and negative level reset.
+Creating register for signal `\om_block_a_aegis.\s3_inv8' using process `\om_block_a_aegis.$proc$rtl/om_block_a_aegis.v:84$276'.
+  created $adff cell `$procdff$332' with positive edge clock and negative level reset.
+Creating register for signal `\om_block_a_aegis.\s3_inv9' using process `\om_block_a_aegis.$proc$rtl/om_block_a_aegis.v:84$276'.
+  created $adff cell `$procdff$333' with positive edge clock and negative level reset.
+Creating register for signal `\om_block_a_aegis.\s3_cmd' using process `\om_block_a_aegis.$proc$rtl/om_block_a_aegis.v:84$276'.
+  created $adff cell `$procdff$334' with positive edge clock and negative level reset.
+Creating register for signal `\om_block_a_aegis.\s2_len_ok' using process `\om_block_a_aegis.$proc$rtl/om_block_a_aegis.v:62$261'.
+  created $adff cell `$procdff$335' with positive edge clock and negative level reset.
+Creating register for signal `\om_block_a_aegis.\s2_dma_lo_ok' using process `\om_block_a_aegis.$proc$rtl/om_block_a_aegis.v:62$261'.
+  created $adff cell `$procdff$336' with positive edge clock and negative level reset.
+Creating register for signal `\om_block_a_aegis.\s2_rmr_lo_ovlp' using process `\om_block_a_aegis.$proc$rtl/om_block_a_aegis.v:62$261'.
+  created $adff cell `$procdff$337' with positive edge clock and negative level reset.
+Creating register for signal `\om_block_a_aegis.\s2_dma_hi_z' using process `\om_block_a_aegis.$proc$rtl/om_block_a_aegis.v:62$261'.
+  created $adff cell `$procdff$338' with positive edge clock and negative level reset.
+Creating register for signal `\om_block_a_aegis.\s2_end_hi' using process `\om_block_a_aegis.$proc$rtl/om_block_a_aegis.v:62$261'.
+  created $adff cell `$procdff$339' with positive edge clock and negative level reset.
+Creating register for signal `\om_block_a_aegis.\s2_v' using process `\om_block_a_aegis.$proc$rtl/om_block_a_aegis.v:62$261'.
+  created $adff cell `$procdff$340' with positive edge clock and negative level reset.
+Creating register for signal `\om_block_a_aegis.\s2_inv1' using process `\om_block_a_aegis.$proc$rtl/om_block_a_aegis.v:62$261'.
+  created $adff cell `$procdff$341' with positive edge clock and negative level reset.
+Creating register for signal `\om_block_a_aegis.\s2_cmd' using process `\om_block_a_aegis.$proc$rtl/om_block_a_aegis.v:62$261'.
+  created $adff cell `$procdff$342' with positive edge clock and negative level reset.
+Creating register for signal `\om_block_a_aegis.\s2_inv2' using process `\om_block_a_aegis.$proc$rtl/om_block_a_aegis.v:62$261'.
+  created $adff cell `$procdff$343' with positive edge clock and negative level reset.
+Creating register for signal `\om_block_a_aegis.\s2_inv9' using process `\om_block_a_aegis.$proc$rtl/om_block_a_aegis.v:62$261'.
+  created $adff cell `$procdff$344' with positive edge clock and negative level reset.
+Creating register for signal `\om_block_a_aegis.\s2_inv8' using process `\om_block_a_aegis.$proc$rtl/om_block_a_aegis.v:62$261'.
+  created $adff cell `$procdff$345' with positive edge clock and negative level reset.
+Creating register for signal `\om_block_a_aegis.\s1_cap_lo' using process `\om_block_a_aegis.$proc$rtl/om_block_a_aegis.v:39$245'.
+  created $adff cell `$procdff$346' with positive edge clock and negative level reset.
+Creating register for signal `\om_block_a_aegis.\s1_cap_hi' using process `\om_block_a_aegis.$proc$rtl/om_block_a_aegis.v:39$245'.
+  created $adff cell `$procdff$347' with positive edge clock and negative level reset.
+Creating register for signal `\om_block_a_aegis.\s1_dma_lo' using process `\om_block_a_aegis.$proc$rtl/om_block_a_aegis.v:39$245'.
+  created $adff cell `$procdff$348' with positive edge clock and negative level reset.
+Creating register for signal `\om_block_a_aegis.\s1_dma_hi' using process `\om_block_a_aegis.$proc$rtl/om_block_a_aegis.v:39$245'.
+  created $adff cell `$procdff$349' with positive edge clock and negative level reset.
+Creating register for signal `\om_block_a_aegis.\s1_end_lo' using process `\om_block_a_aegis.$proc$rtl/om_block_a_aegis.v:39$245'.
+  created $adff cell `$procdff$350' with positive edge clock and negative level reset.
+Creating register for signal `\om_block_a_aegis.\s1_end_c' using process `\om_block_a_aegis.$proc$rtl/om_block_a_aegis.v:39$245'.
+  created $adff cell `$procdff$351' with positive edge clock and negative level reset.
+Creating register for signal `\om_block_a_aegis.\s1_v' using process `\om_block_a_aegis.$proc$rtl/om_block_a_aegis.v:39$245'.
+  created $adff cell `$procdff$352' with positive edge clock and negative level reset.
+Creating register for signal `\om_block_a_aegis.\s1_mmio' using process `\om_block_a_aegis.$proc$rtl/om_block_a_aegis.v:39$245'.
+  created $adff cell `$procdff$353' with positive edge clock and negative level reset.
+Creating register for signal `\om_block_a_aegis.\s1_ceil' using process `\om_block_a_aegis.$proc$rtl/om_block_a_aegis.v:39$245'.
+  created $adff cell `$procdff$354' with positive edge clock and negative level reset.
+Creating register for signal `\om_block_a_aegis.\s1_smem0' using process `\om_block_a_aegis.$proc$rtl/om_block_a_aegis.v:39$245'.
+  created $adff cell `$procdff$355' with positive edge clock and negative level reset.
+Creating register for signal `\om_block_a_aegis.\s1_len_ok' using process `\om_block_a_aegis.$proc$rtl/om_block_a_aegis.v:39$245'.
+  created $adff cell `$procdff$356' with positive edge clock and negative level reset.
+Creating register for signal `\om_block_a_aegis.\s1_cmd' using process `\om_block_a_aegis.$proc$rtl/om_block_a_aegis.v:39$245'.
+  created $adff cell `$procdff$357' with positive edge clock and negative level reset.
+
+11.10. Executing PROC_MEMWR pass (convert process memory writes to cells).
+
+11.11. Executing PROC_CLEAN pass (remove empty switches from decision trees).
+Found and cleaned up 7 empty switches in `\om_block_a_aegis.$proc$rtl/om_block_a_aegis.v:99$282'.
+Removing empty process `om_block_a_aegis.$proc$rtl/om_block_a_aegis.v:99$282'.
+Removing empty process `om_block_a_aegis.$proc$rtl/om_block_a_aegis.v:84$276'.
+Removing empty process `om_block_a_aegis.$proc$rtl/om_block_a_aegis.v:62$261'.
+Removing empty process `om_block_a_aegis.$proc$rtl/om_block_a_aegis.v:39$245'.
+Cleaned up 7 empty switches.
+
+11.12. Executing OPT_EXPR pass (perform const folding).
+Optimizing module om_block_a_aegis.
+<suppressed ~9 debug messages>
+
+12. Executing ASYNC2SYNC pass.
+Replacing om_block_a_aegis.$procdff$357 ($adff): ARST=\rst_n, D=\cmd_i, Q=\s1_cmd
+Replacing om_block_a_aegis.$procdff$356 ($adff): ARST=\rst_n, D=$logic_and$rtl/om_block_a_aegis.v:50$260_Y, Q=\s1_len_ok
+Replacing om_block_a_aegis.$procdff$355 ($adff): ARST=\rst_n, D=$logic_or$rtl/om_block_a_aegis.v:49$257_Y, Q=\s1_smem0
+Replacing om_block_a_aegis.$procdff$354 ($adff): ARST=\rst_n, D=$logic_and$rtl/om_block_a_aegis.v:48$254_Y, Q=\s1_ceil
+Replacing om_block_a_aegis.$procdff$353 ($adff): ARST=\rst_n, D=$logic_and$rtl/om_block_a_aegis.v:47$251_Y, Q=\s1_mmio
+Replacing om_block_a_aegis.$procdff$352 ($adff): ARST=\rst_n, D=\valid_in, Q=\s1_v
+Replacing om_block_a_aegis.$procdff$351 ($adff): ARST=\rst_n, D=$add$rtl/om_block_a_aegis.v:38$244_Y [32], Q=\s1_end_c
+Replacing om_block_a_aegis.$procdff$350 ($adff): ARST=\rst_n, D=$add$rtl/om_block_a_aegis.v:38$244_Y [31:0], Q=\s1_end_lo
+Replacing om_block_a_aegis.$procdff$349 ($adff): ARST=\rst_n, D=\dma_iova_i [63:32], Q=\s1_dma_hi
+Replacing om_block_a_aegis.$procdff$348 ($adff): ARST=\rst_n, D=\dma_iova_i [31:0], Q=\s1_dma_lo
+Replacing om_block_a_aegis.$procdff$347 ($adff): ARST=\rst_n, D=$eq$rtl/om_block_a_aegis.v:46$248_Y, Q=\s1_cap_hi
+Replacing om_block_a_aegis.$procdff$346 ($adff): ARST=\rst_n, D=$eq$rtl/om_block_a_aegis.v:45$247_Y, Q=\s1_cap_lo
+Replacing om_block_a_aegis.$procdff$345 ($adff): ARST=\rst_n, D=\s1_ceil, Q=\s2_inv8
+Replacing om_block_a_aegis.$procdff$344 ($adff): ARST=\rst_n, D=\s1_smem0, Q=\s2_inv9
+Replacing om_block_a_aegis.$procdff$343 ($adff): ARST=\rst_n, D=\s1_mmio, Q=\s2_inv2
+Replacing om_block_a_aegis.$procdff$342 ($adff): ARST=\rst_n, D=\s1_cmd, Q=\s2_cmd
+Replacing om_block_a_aegis.$procdff$341 ($adff): ARST=\rst_n, D=$logic_and$rtl/om_block_a_aegis.v:68$263_Y, Q=\s2_inv1
+Replacing om_block_a_aegis.$procdff$340 ($adff): ARST=\rst_n, D=\s1_v, Q=\s2_v
+Replacing om_block_a_aegis.$procdff$339 ($adff): ARST=\rst_n, D=$add$rtl/om_block_a_aegis.v:74$265_Y, Q=\s2_end_hi
+Replacing om_block_a_aegis.$procdff$338 ($adff): ARST=\rst_n, D=$eq$rtl/om_block_a_aegis.v:73$264_Y, Q=\s2_dma_hi_z
+Replacing om_block_a_aegis.$procdff$337 ($adff): ARST=\rst_n, D=$logic_and$rtl/om_block_a_aegis.v:76$273_Y, Q=\s2_rmr_lo_ovlp
+Replacing om_block_a_aegis.$procdff$336 ($adff): ARST=\rst_n, D=$logic_and$rtl/om_block_a_aegis.v:75$270_Y, Q=\s2_dma_lo_ok
+Replacing om_block_a_aegis.$procdff$335 ($adff): ARST=\rst_n, D=\s1_len_ok, Q=\s2_len_ok
+Replacing om_block_a_aegis.$procdff$334 ($adff): ARST=\rst_n, D=\s2_cmd, Q=\s3_cmd
+Replacing om_block_a_aegis.$procdff$333 ($adff): ARST=\rst_n, D=\s2_inv9, Q=\s3_inv9
+Replacing om_block_a_aegis.$procdff$332 ($adff): ARST=\rst_n, D=\s2_inv8, Q=\s3_inv8
+Replacing om_block_a_aegis.$procdff$331 ($adff): ARST=\rst_n, D=$logic_not$rtl/om_block_a_aegis.v:92$281_Y, Q=\s3_inv4
+Replacing om_block_a_aegis.$procdff$330 ($adff): ARST=\rst_n, D=$logic_and$rtl/om_block_a_aegis.v:91$279_Y, Q=\s3_inv3
+Replacing om_block_a_aegis.$procdff$329 ($adff): ARST=\rst_n, D=\s2_inv2, Q=\s3_inv2
+Replacing om_block_a_aegis.$procdff$328 ($adff): ARST=\rst_n, D=\s2_inv1, Q=\s3_inv1
+Replacing om_block_a_aegis.$procdff$327 ($adff): ARST=\rst_n, D=\s2_v, Q=\s3_v
+Replacing om_block_a_aegis.$procdff$326 ($adff): ARST=\rst_n, D=$procmux$315_Y, Q=\fault_code_o
+Replacing om_block_a_aegis.$procdff$325 ($adff): ARST=\rst_n, D=$procmux$318_Y, Q=\safe_cmd_o
+Replacing om_block_a_aegis.$procdff$324 ($adff): ARST=\rst_n, D=$procmux$321_Y, Q=\mmio_grant_o
+Replacing om_block_a_aegis.$procdff$323 ($adff): ARST=\rst_n, D=\s3_v, Q=\valid_out
+
+13. Executing FLATTEN pass (flatten design).
+
+14. Executing OPT pass (performing simple optimizations).
+
+14.1. Executing OPT_EXPR pass (perform const folding).
+Optimizing module om_block_a_aegis.
+
+14.2. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\om_block_a_aegis'.
+<suppressed ~9 debug messages>
+Removed a total of 3 cells.
+
+14.3. Executing OPT_MUXTREE pass (detect dead branches in mux trees).
+Running muxtree optimizer on module \om_block_a_aegis..
+  Creating internal representation of mux trees.
+  Evaluating internal representation of mux trees.
+  Analyzing evaluation results.
+Removed 0 multiplexer ports.
+<suppressed ~37 debug messages>
+
+14.4. Executing OPT_REDUCE pass (consolidate $*mux and $reduce_* inputs).
+  Optimizing cells in module \om_block_a_aegis.
+Performed a total of 0 changes.
+
+14.5. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\om_block_a_aegis'.
+Removed a total of 0 cells.
+
+14.6. Executing OPT_DFF pass (perform DFF optimizations).
+Adding SRST signal on $procdff$325 ($sdff) from module om_block_a_aegis (D = $auto$async2sync.cc:171:execute$404, Q = $auto$async2sync.cc:171:execute$422, rval = 8'00000000).
+Adding SRST signal on $procdff$345 ($sdff) from module om_block_a_aegis (D = $auto$async2sync.cc:171:execute$364, Q = $auto$async2sync.cc:171:execute$382, rval = 1'0).
+Adding SRST signal on $procdff$344 ($sdff) from module om_block_a_aegis (D = $auto$async2sync.cc:171:execute$362, Q = $auto$async2sync.cc:171:execute$384, rval = 1'0).
+Adding SRST signal on $procdff$343 ($sdff) from module om_block_a_aegis (D = $auto$async2sync.cc:171:execute$366, Q = $auto$async2sync.cc:171:execute$386, rval = 1'0).
+Adding SRST signal on $procdff$342 ($sdff) from module om_block_a_aegis (D = $auto$async2sync.cc:171:execute$358, Q = $auto$async2sync.cc:171:execute$388, rval = 8'00000000).
+Adding SRST signal on $procdff$340 ($sdff) from module om_block_a_aegis (D = $auto$async2sync.cc:171:execute$368, Q = $auto$async2sync.cc:171:execute$392, rval = 1'0).
+Adding SRST signal on $procdff$335 ($sdff) from module om_block_a_aegis (D = $auto$async2sync.cc:171:execute$360, Q = $auto$async2sync.cc:171:execute$402, rval = 1'0).
+Adding SRST signal on $procdff$334 ($sdff) from module om_block_a_aegis (D = $auto$async2sync.cc:171:execute$388, Q = $auto$async2sync.cc:171:execute$404, rval = 8'00000000).
+Adding SRST signal on $procdff$333 ($sdff) from module om_block_a_aegis (D = $auto$async2sync.cc:171:execute$384, Q = $auto$async2sync.cc:171:execute$406, rval = 1'0).
+Adding SRST signal on $procdff$332 ($sdff) from module om_block_a_aegis (D = $auto$async2sync.cc:171:execute$382, Q = $auto$async2sync.cc:171:execute$408, rval = 1'0).
+Adding SRST signal on $procdff$329 ($sdff) from module om_block_a_aegis (D = $auto$async2sync.cc:171:execute$386, Q = $auto$async2sync.cc:171:execute$414, rval = 1'0).
+Adding SRST signal on $procdff$328 ($sdff) from module om_block_a_aegis (D = $auto$async2sync.cc:171:execute$390, Q = $auto$async2sync.cc:171:execute$416, rval = 1'0).
+Adding SRST signal on $procdff$327 ($sdff) from module om_block_a_aegis (D = $auto$async2sync.cc:171:execute$392, Q = $auto$async2sync.cc:171:execute$418, rval = 1'0).
+Adding SRST signal on $procdff$326 ($sdff) from module om_block_a_aegis (D = $procmux$297_Y [7:5], Q = $auto$async2sync.cc:171:execute$420 [7:5], rval = 3'000).
+Adding SRST signal on $procdff$326 ($sdff) from module om_block_a_aegis (D = $procmux$300_Y [3], Q = $auto$async2sync.cc:171:execute$420 [3], rval = 1'0).
+Adding SRST signal on $procdff$326 ($sdff) from module om_block_a_aegis (D = $procmux$306_Y [1], Q = $auto$async2sync.cc:171:execute$420 [1], rval = 1'0).
+Adding SRST signal on $procdff$326 ($sdff) from module om_block_a_aegis (D = { $procmux$309_Y [4] $procmux$309_Y [2] $procmux$309_Y [0] }, Q = { $auto$async2sync.cc:171:execute$420 [4] $auto$async2sync.cc:171:execute$420 [2] $auto$async2sync.cc:171:execute$420 [0] }, rval = 3'000).
+
+14.7. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \om_block_a_aegis..
+Removed 23 unused cells and 72 unused wires.
+<suppressed ~37 debug messages>
+
+14.8. Executing OPT_EXPR pass (perform const folding).
+Optimizing module om_block_a_aegis.
+
+14.9. Rerunning OPT passes. (Maybe there is more to do..)
+
+14.10. Executing OPT_MUXTREE pass (detect dead branches in mux trees).
+Running muxtree optimizer on module \om_block_a_aegis..
+  Creating internal representation of mux trees.
+  Evaluating internal representation of mux trees.
+  Analyzing evaluation results.
+Removed 0 multiplexer ports.
+<suppressed ~27 debug messages>
+
+14.11. Executing OPT_REDUCE pass (consolidate $*mux and $reduce_* inputs).
+  Optimizing cells in module \om_block_a_aegis.
+Performed a total of 0 changes.
+
+14.12. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\om_block_a_aegis'.
+<suppressed ~30 debug messages>
+Removed a total of 10 cells.
+
+14.13. Executing OPT_DFF pass (perform DFF optimizations).
+
+14.14. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \om_block_a_aegis..
+Removed 0 unused cells and 10 unused wires.
+<suppressed ~1 debug messages>
+
+14.15. Executing OPT_EXPR pass (perform const folding).
+Optimizing module om_block_a_aegis.
+
+14.16. Rerunning OPT passes. (Maybe there is more to do..)
+
+14.17. Executing OPT_MUXTREE pass (detect dead branches in mux trees).
+Running muxtree optimizer on module \om_block_a_aegis..
+  Creating internal representation of mux trees.
+  Evaluating internal representation of mux trees.
+  Analyzing evaluation results.
+Removed 0 multiplexer ports.
+<suppressed ~27 debug messages>
+
+14.18. Executing OPT_REDUCE pass (consolidate $*mux and $reduce_* inputs).
+  Optimizing cells in module \om_block_a_aegis.
+Performed a total of 0 changes.
+
+14.19. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\om_block_a_aegis'.
+Removed a total of 0 cells.
+
+14.20. Executing OPT_DFF pass (perform DFF optimizations).
+
+14.21. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \om_block_a_aegis..
+
+14.22. Executing OPT_EXPR pass (perform const folding).
+Optimizing module om_block_a_aegis.
+
+14.23. Finished OPT passes. (There is nothing left to do.)
+
+15. Executing TECHMAP pass (map to technology primitives).
+
+15.1. Executing Verilog-2005 frontend: /usr/bin/../share/yosys/techmap.v
+Parsing Verilog input from `/usr/bin/../share/yosys/techmap.v' to AST representation.
+Generating RTLIL representation for module `\_90_simplemap_bool_ops'.
+Generating RTLIL representation for module `\_90_simplemap_reduce_ops'.
+Generating RTLIL representation for module `\_90_simplemap_logic_ops'.
+Generating RTLIL representation for module `\_90_simplemap_compare_ops'.
+Generating RTLIL representation for module `\_90_simplemap_various'.
+Generating RTLIL representation for module `\_90_simplemap_registers'.
+Generating RTLIL representation for module `\_90_shift_ops_shr_shl_sshl_sshr'.
+Generating RTLIL representation for module `\_90_shift_shiftx'.
+Generating RTLIL representation for module `\_90_fa'.
+Generating RTLIL representation for module `\_90_lcu'.
+Generating RTLIL representation for module `\_90_alu'.
+Generating RTLIL representation for module `\_90_macc'.
+Generating RTLIL representation for module `\_90_alumacc'.
+Generating RTLIL representation for module `\$__div_mod_u'.
+Generating RTLIL representation for module `\$__div_mod_trunc'.
+Generating RTLIL representation for module `\_90_div'.
+Generating RTLIL representation for module `\_90_mod'.
+Generating RTLIL representation for module `\$__div_mod_floor'.
+Generating RTLIL representation for module `\_90_divfloor'.
+Generating RTLIL representation for module `\_90_modfloor'.
+Generating RTLIL representation for module `\_90_pow'.
+Generating RTLIL representation for module `\_90_pmux'.
+Generating RTLIL representation for module `\_90_demux'.
+Generating RTLIL representation for module `\_90_lut'.
+Successfully finished Verilog frontend.
+
+15.2. Continuing TECHMAP pass.
+Using extmapper simplemap for cells of type $logic_and.
+Using extmapper simplemap for cells of type $logic_not.
+Running "alumacc" on wrapper $extern:wrap:$gt:A_SIGNED=0:A_WIDTH=32:B_SIGNED=0:B_WIDTH=32:Y_WIDTH=1:394426c56d1a028ba8fdd5469b163e04011def47.
+Using template $extern:wrap:$gt:A_SIGNED=0:A_WIDTH=32:B_SIGNED=0:B_WIDTH=32:Y_WIDTH=1:394426c56d1a028ba8fdd5469b163e04011def47 for cells of type $extern:wrap:$gt:A_SIGNED=0:A_WIDTH=32:B_SIGNED=0:B_WIDTH=32:Y_WIDTH=1:394426c56d1a028ba8fdd5469b163e04011def47.
+Running "alumacc" on wrapper $extern:wrap:$lt:A_SIGNED=0:A_WIDTH=32:B_SIGNED=0:B_WIDTH=32:Y_WIDTH=1:394426c56d1a028ba8fdd5469b163e04011def47.
+Using template $extern:wrap:$lt:A_SIGNED=0:A_WIDTH=32:B_SIGNED=0:B_WIDTH=32:Y_WIDTH=1:394426c56d1a028ba8fdd5469b163e04011def47 for cells of type $extern:wrap:$lt:A_SIGNED=0:A_WIDTH=32:B_SIGNED=0:B_WIDTH=32:Y_WIDTH=1:394426c56d1a028ba8fdd5469b163e04011def47.
+Running "alumacc" on wrapper $extern:wrap:$le:A_SIGNED=0:A_WIDTH=32:B_SIGNED=0:B_WIDTH=32:Y_WIDTH=1:394426c56d1a028ba8fdd5469b163e04011def47.
+Using template $extern:wrap:$le:A_SIGNED=0:A_WIDTH=32:B_SIGNED=0:B_WIDTH=32:Y_WIDTH=1:394426c56d1a028ba8fdd5469b163e04011def47 for cells of type $extern:wrap:$le:A_SIGNED=0:A_WIDTH=32:B_SIGNED=0:B_WIDTH=32:Y_WIDTH=1:394426c56d1a028ba8fdd5469b163e04011def47.
+Running "alumacc" on wrapper $extern:wrap:$ge:A_SIGNED=0:A_WIDTH=32:B_SIGNED=0:B_WIDTH=32:Y_WIDTH=1:394426c56d1a028ba8fdd5469b163e04011def47.
+Using template $extern:wrap:$ge:A_SIGNED=0:A_WIDTH=32:B_SIGNED=0:B_WIDTH=32:Y_WIDTH=1:394426c56d1a028ba8fdd5469b163e04011def47 for cells of type $extern:wrap:$ge:A_SIGNED=0:A_WIDTH=32:B_SIGNED=0:B_WIDTH=32:Y_WIDTH=1:394426c56d1a028ba8fdd5469b163e04011def47.
+Running "alumacc" on wrapper $extern:wrap:$add:A_SIGNED=0:A_WIDTH=33:B_SIGNED=0:B_WIDTH=33:Y_WIDTH=33:394426c56d1a028ba8fdd5469b163e04011def47.
+Using template $extern:wrap:$add:A_SIGNED=0:A_WIDTH=33:B_SIGNED=0:B_WIDTH=33:Y_WIDTH=33:394426c56d1a028ba8fdd5469b163e04011def47 for cells of type $extern:wrap:$add:A_SIGNED=0:A_WIDTH=33:B_SIGNED=0:B_WIDTH=33:Y_WIDTH=33:394426c56d1a028ba8fdd5469b163e04011def47.
+Using extmapper simplemap for cells of type $logic_or.
+Using extmapper simplemap for cells of type $eq.
+Using extmapper simplemap for cells of type $sdff.
+Using extmapper simplemap for cells of type $reduce_and.
+Using extmapper simplemap for cells of type $mux.
+Using extmapper simplemap for cells of type $not.
+Using extmapper simplemap for cells of type $reduce_or.
+Using template $paramod$fbc7873bff55778c0b3173955b7e4bce1d9d6834\_90_alu for cells of type $alu.
+Using extmapper simplemap for cells of type $or.
+Using template $paramod$cc6a978c1b57cdb49efcec348c88d8e28bf1a01f\_90_alu for cells of type $alu.
+Using extmapper simplemap for cells of type $xor.
+Using extmapper simplemap for cells of type $and.
+Using template $paramod\_90_lcu\WIDTH=32'00000000000000000000000000100000 for cells of type $lcu.
+Using extmapper simplemap for cells of type $pos.
+Using template $paramod\_90_lcu\WIDTH=32'00000000000000000000000000100001 for cells of type $lcu.
+No more expansions possible.
+<suppressed ~2583 debug messages>
+
+16. Executing OPT pass (performing simple optimizations).
+
+16.1. Executing OPT_EXPR pass (perform const folding).
+Optimizing module om_block_a_aegis.
+<suppressed ~2288 debug messages>
+
+16.2. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\om_block_a_aegis'.
+<suppressed ~2379 debug messages>
+Removed a total of 793 cells.
+
+16.3. Executing OPT_MUXTREE pass (detect dead branches in mux trees).
+Running muxtree optimizer on module \om_block_a_aegis..
+  Creating internal representation of mux trees.
+  No muxes found in this module.
+Removed 0 multiplexer ports.
+
+16.4. Executing OPT_REDUCE pass (consolidate $*mux and $reduce_* inputs).
+  Optimizing cells in module \om_block_a_aegis.
+Performed a total of 0 changes.
+
+16.5. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\om_block_a_aegis'.
+Removed a total of 0 cells.
+
+16.6. Executing OPT_DFF pass (perform DFF optimizations).
+Setting constant 0-bit at position 0 on $auto$ff.cc:266:slice$911 ($_SDFF_PP0_) from module om_block_a_aegis.
+
+16.7. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \om_block_a_aegis..
+Removed 514 unused cells and 1713 unused wires.
+<suppressed ~515 debug messages>
+
+16.8. Executing OPT_EXPR pass (perform const folding).
+Optimizing module om_block_a_aegis.
+<suppressed ~1 debug messages>
+
+16.9. Rerunning OPT passes. (Maybe there is more to do..)
+
+16.10. Executing OPT_MUXTREE pass (detect dead branches in mux trees).
+Running muxtree optimizer on module \om_block_a_aegis..
+  Creating internal representation of mux trees.
+  No muxes found in this module.
+Removed 0 multiplexer ports.
+
+16.11. Executing OPT_REDUCE pass (consolidate $*mux and $reduce_* inputs).
+  Optimizing cells in module \om_block_a_aegis.
+Performed a total of 0 changes.
+
+16.12. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\om_block_a_aegis'.
+Removed a total of 0 cells.
+
+16.13. Executing OPT_DFF pass (perform DFF optimizations).
+
+16.14. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \om_block_a_aegis..
+
+16.15. Executing OPT_EXPR pass (perform const folding).
+Optimizing module om_block_a_aegis.
+
+16.16. Finished OPT passes. (There is nothing left to do.)
+
+17. Executing ABC pass (technology mapping using ABC).
+
+17.1. Extracting gate netlist of module `\om_block_a_aegis' to `<abc-temp-dir>/input.blif'..
+Extracted 1161 gates and 1547 wires to a netlist network with 384 inputs and 102 outputs.
+
+17.1.1. Executing ABC.
+Running ABC command: "<yosys-exe-dir>/yosys-abc" -s -f <abc-temp-dir>/abc.script 2>&1
+ABC: ABC command line: "source <abc-temp-dir>/abc.script".
+ABC: 
+ABC: + read_blif <abc-temp-dir>/input.blif 
+ABC: + read_library <abc-temp-dir>/stdcells.genlib 
+ABC: Entered genlib library with 10 gates from file "<abc-temp-dir>/stdcells.genlib".
+ABC: + strash 
+ABC: + &get -n 
+ABC: + &fraig -x 
+ABC: + &put 
+ABC: + scorr 
+ABC: Warning: The network is combinational (run "fraig" or "fraig_sweep").
+ABC: + dc2 
+ABC: + dretime 
+ABC: + strash 
+ABC: + &get -n 
+ABC: + &dch -f 
+ABC: + &nf 
+ABC: + &put 
+ABC: + write_blif <abc-temp-dir>/output.blif 
+
+17.1.2. Re-integrating ABC results.
+ABC RESULTS:               NOT cells:        4
+ABC RESULTS:               NOR cells:      124
+ABC RESULTS:                OR cells:       21
+ABC RESULTS:               XOR cells:       84
+ABC RESULTS:              NAND cells:      118
+ABC RESULTS:               AND cells:      255
+ABC RESULTS:        internal signals:     1061
+ABC RESULTS:           input signals:      384
+ABC RESULTS:          output signals:      102
+Removing temp directory.
+
+18. Executing OPT pass (performing simple optimizations).
+
+18.1. Executing OPT_EXPR pass (perform const folding).
+Optimizing module om_block_a_aegis.
+
+18.2. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\om_block_a_aegis'.
+<suppressed ~3 debug messages>
+Removed a total of 1 cells.
+
+18.3. Executing OPT_MUXTREE pass (detect dead branches in mux trees).
+Running muxtree optimizer on module \om_block_a_aegis..
+  Creating internal representation of mux trees.
+  No muxes found in this module.
+Removed 0 multiplexer ports.
+
+18.4. Executing OPT_REDUCE pass (consolidate $*mux and $reduce_* inputs).
+  Optimizing cells in module \om_block_a_aegis.
+Performed a total of 0 changes.
+
+18.5. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\om_block_a_aegis'.
+Removed a total of 0 cells.
+
+18.6. Executing OPT_DFF pass (perform DFF optimizations).
+
+18.7. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \om_block_a_aegis..
+Removed 24 unused cells and 722 unused wires.
+<suppressed ~42 debug messages>
+
+18.8. Executing OPT_EXPR pass (perform const folding).
+Optimizing module om_block_a_aegis.
+
+18.9. Rerunning OPT passes. (Maybe there is more to do..)
+
+18.10. Executing OPT_MUXTREE pass (detect dead branches in mux trees).
+Running muxtree optimizer on module \om_block_a_aegis..
+  Creating internal representation of mux trees.
+  No muxes found in this module.
+Removed 0 multiplexer ports.
+
+18.11. Executing OPT_REDUCE pass (consolidate $*mux and $reduce_* inputs).
+  Optimizing cells in module \om_block_a_aegis.
+Performed a total of 0 changes.
+
+18.12. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\om_block_a_aegis'.
+Removed a total of 0 cells.
+
+18.13. Executing OPT_DFF pass (perform DFF optimizations).
+
+18.14. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \om_block_a_aegis..
+
+18.15. Executing OPT_EXPR pass (perform const folding).
+Optimizing module om_block_a_aegis.
+
+18.16. Finished OPT passes. (There is nothing left to do.)
+
+19. Executing EQUIV_MAKE pass (creating equiv checking module).
+Presumably equivalent wires: cap_token_i_gold (\cap_token_i_gold), cap_token_i_gate (\cap_token_i_gate) -> cap_token_i
+Presumably equivalent wires: clk_gold (\clk_gold), clk_gate (\clk_gate) -> clk
+Presumably equivalent wires: cmd_i_gold (\cmd_i_gold), cmd_i_gate (\cmd_i_gate) -> cmd_i
+Presumably equivalent wires: dma_iova_i_gold (\dma_iova_i_gold), dma_iova_i_gate (\dma_iova_i_gate) -> dma_iova_i
+Presumably equivalent wires: dma_len_i_gold (\dma_len_i_gold), dma_len_i_gate (\dma_len_i_gate) -> dma_len_i
+Presumably equivalent wires: end_lo_sum_gold (\end_lo_sum_gold), end_lo_sum_gate (\end_lo_sum_gate) -> end_lo_sum
+Presumably equivalent wires: fault_code_o_gold (\fault_code_o_gold), fault_code_o_gate ({ 3'000 \fault_code_o_gate [4:0] }) -> fault_code_o
+Presumably equivalent wires: mmio_grant_o_gold (\mmio_grant_o_gold), mmio_grant_o_gate (\mmio_grant_o_gate) -> mmio_grant_o
+Presumably equivalent wires: mmio_off_i_gold (\mmio_off_i_gold), mmio_off_i_gate (\mmio_off_i_gate) -> mmio_off_i
+Presumably equivalent wires: nregs_i_gold (\nregs_i_gold), nregs_i_gate (\nregs_i_gate) -> nregs_i
+Presumably equivalent wires: rst_n_gold (\rst_n_gold), rst_n_gate (\rst_n_gate) -> rst_n
+Presumably equivalent wires: s1_dma_hi_gold (\s1_dma_hi_gold), s1_dma_hi_gate (\s1_dma_hi_gate) -> s1_dma_hi
+  Skipping signal bit s1_dma_hi_gate [0]: undriven on gate side.
+  Skipping signal bit s1_dma_hi_gate [1]: undriven on gate side.
+  Skipping signal bit s1_dma_hi_gate [2]: undriven on gate side.
+  Skipping signal bit s1_dma_hi_gate [3]: undriven on gate side.
+  Skipping signal bit s1_dma_hi_gate [4]: undriven on gate side.
+  Skipping signal bit s1_dma_hi_gate [5]: undriven on gate side.
+  Skipping signal bit s1_dma_hi_gate [6]: undriven on gate side.
+  Skipping signal bit s1_dma_hi_gate [7]: undriven on gate side.
+  Skipping signal bit s1_dma_hi_gate [8]: undriven on gate side.
+  Skipping signal bit s1_dma_hi_gate [9]: undriven on gate side.
+  Skipping signal bit s1_dma_hi_gate [10]: undriven on gate side.
+  Skipping signal bit s1_dma_hi_gate [11]: undriven on gate side.
+  Skipping signal bit s1_dma_hi_gate [12]: undriven on gate side.
+  Skipping signal bit s1_dma_hi_gate [13]: undriven on gate side.
+  Skipping signal bit s1_dma_hi_gate [14]: undriven on gate side.
+  Skipping signal bit s1_dma_hi_gate [15]: undriven on gate side.
+  Skipping signal bit s1_dma_hi_gate [16]: undriven on gate side.
+  Skipping signal bit s1_dma_hi_gate [17]: undriven on gate side.
+  Skipping signal bit s1_dma_hi_gate [18]: undriven on gate side.
+  Skipping signal bit s1_dma_hi_gate [19]: undriven on gate side.
+  Skipping signal bit s1_dma_hi_gate [20]: undriven on gate side.
+  Skipping signal bit s1_dma_hi_gate [21]: undriven on gate side.
+  Skipping signal bit s1_dma_hi_gate [22]: undriven on gate side.
+  Skipping signal bit s1_dma_hi_gate [23]: undriven on gate side.
+  Skipping signal bit s1_dma_hi_gate [24]: undriven on gate side.
+  Skipping signal bit s1_dma_hi_gate [25]: undriven on gate side.
+  Skipping signal bit s1_dma_hi_gate [26]: undriven on gate side.
+  Skipping signal bit s1_dma_hi_gate [27]: undriven on gate side.
+  Skipping signal bit s1_dma_hi_gate [28]: undriven on gate side.
+  Skipping signal bit s1_dma_hi_gate [29]: undriven on gate side.
+  Skipping signal bit s1_dma_hi_gate [30]: undriven on gate side.
+  Skipping signal bit s1_dma_hi_gate [31]: undriven on gate side.
+Presumably equivalent wires: s3_v_gold (\s3_v_gold), s3_v_gate (\s3_v_gate) -> s3_v
+Presumably equivalent wires: safe_cmd_o_gold (\safe_cmd_o_gold), safe_cmd_o_gate (\safe_cmd_o_gate) -> safe_cmd_o
+Presumably equivalent wires: smem_bytes_i_gold (\smem_bytes_i_gold), smem_bytes_i_gate (\smem_bytes_i_gate) -> smem_bytes_i
+Presumably equivalent wires: uses_smem_i_gold (\uses_smem_i_gold), uses_smem_i_gate (\uses_smem_i_gate) -> uses_smem_i
+Presumably equivalent wires: valid_in_gold (\valid_in_gold), valid_in_gate (\valid_in_gate) -> valid_in
+Presumably equivalent wires: valid_out_gold (\valid_out_gold), valid_out_gate (\valid_out_gate) -> valid_out
+Changing input A of cell $abc$6066$auto$blifparse.cc:386:parse_blif$6073_gate ($_AND_): \s3_v_gate -> \s3_v
+Changing input A of cell $abc$6066$auto$blifparse.cc:386:parse_blif$6085_gate ($_NAND_): \s3_v_gate -> \s3_v
+Changing input D of cell $auto$ff.cc:266:slice$1043_gate ($_SDFF_PN0_): \end_lo_sum_gate [0] -> \end_lo_sum [0]
+Changing input D of cell $auto$ff.cc:266:slice$1044_gate ($_SDFF_PN0_): \end_lo_sum_gate [1] -> \end_lo_sum [1]
+Changing input D of cell $auto$ff.cc:266:slice$1045_gate ($_SDFF_PN0_): \end_lo_sum_gate [2] -> \end_lo_sum [2]
+Changing input D of cell $auto$ff.cc:266:slice$1046_gate ($_SDFF_PN0_): \end_lo_sum_gate [3] -> \end_lo_sum [3]
+Changing input D of cell $auto$ff.cc:266:slice$1047_gate ($_SDFF_PN0_): \end_lo_sum_gate [4] -> \end_lo_sum [4]
+Changing input D of cell $auto$ff.cc:266:slice$1048_gate ($_SDFF_PN0_): \end_lo_sum_gate [5] -> \end_lo_sum [5]
+Changing input D of cell $auto$ff.cc:266:slice$1049_gate ($_SDFF_PN0_): \end_lo_sum_gate [6] -> \end_lo_sum [6]
+Changing input D of cell $auto$ff.cc:266:slice$1050_gate ($_SDFF_PN0_): \end_lo_sum_gate [7] -> \end_lo_sum [7]
+Changing input D of cell $auto$ff.cc:266:slice$1051_gate ($_SDFF_PN0_): \end_lo_sum_gate [8] -> \end_lo_sum [8]
+Changing input D of cell $auto$ff.cc:266:slice$1052_gate ($_SDFF_PN0_): \end_lo_sum_gate [9] -> \end_lo_sum [9]
+Changing input D of cell $auto$ff.cc:266:slice$1053_gate ($_SDFF_PN0_): \end_lo_sum_gate [10] -> \end_lo_sum [10]
+Changing input D of cell $auto$ff.cc:266:slice$1054_gate ($_SDFF_PN0_): \end_lo_sum_gate [11] -> \end_lo_sum [11]
+Changing input D of cell $auto$ff.cc:266:slice$1055_gate ($_SDFF_PN0_): \end_lo_sum_gate [12] -> \end_lo_sum [12]
+Changing input D of cell $auto$ff.cc:266:slice$1056_gate ($_SDFF_PN0_): \end_lo_sum_gate [13] -> \end_lo_sum [13]
+Changing input D of cell $auto$ff.cc:266:slice$1057_gate ($_SDFF_PN0_): \end_lo_sum_gate [14] -> \end_lo_sum [14]
+Changing input D of cell $auto$ff.cc:266:slice$1058_gate ($_SDFF_PN0_): \end_lo_sum_gate [15] -> \end_lo_sum [15]
+Changing input D of cell $auto$ff.cc:266:slice$1059_gate ($_SDFF_PN0_): \end_lo_sum_gate [16] -> \end_lo_sum [16]
+Changing input D of cell $auto$ff.cc:266:slice$1060_gate ($_SDFF_PN0_): \end_lo_sum_gate [17] -> \end_lo_sum [17]
+Changing input D of cell $auto$ff.cc:266:slice$1061_gate ($_SDFF_PN0_): \end_lo_sum_gate [18] -> \end_lo_sum [18]
+Changing input D of cell $auto$ff.cc:266:slice$1062_gate ($_SDFF_PN0_): \end_lo_sum_gate [19] -> \end_lo_sum [19]
+Changing input D of cell $auto$ff.cc:266:slice$1063_gate ($_SDFF_PN0_): \end_lo_sum_gate [20] -> \end_lo_sum [20]
+Changing input D of cell $auto$ff.cc:266:slice$1064_gate ($_SDFF_PN0_): \end_lo_sum_gate [21] -> \end_lo_sum [21]
+Changing input D of cell $auto$ff.cc:266:slice$1065_gate ($_SDFF_PN0_): \end_lo_sum_gate [22] -> \end_lo_sum [22]
+Changing input D of cell $auto$ff.cc:266:slice$1066_gate ($_SDFF_PN0_): \end_lo_sum_gate [23] -> \end_lo_sum [23]
+Changing input D of cell $auto$ff.cc:266:slice$1067_gate ($_SDFF_PN0_): \end_lo_sum_gate [24] -> \end_lo_sum [24]
+Changing input D of cell $auto$ff.cc:266:slice$1068_gate ($_SDFF_PN0_): \end_lo_sum_gate [25] -> \end_lo_sum [25]
+Changing input D of cell $auto$ff.cc:266:slice$1069_gate ($_SDFF_PN0_): \end_lo_sum_gate [26] -> \end_lo_sum [26]
+Changing input D of cell $auto$ff.cc:266:slice$1070_gate ($_SDFF_PN0_): \end_lo_sum_gate [27] -> \end_lo_sum [27]
+Changing input D of cell $auto$ff.cc:266:slice$1071_gate ($_SDFF_PN0_): \end_lo_sum_gate [28] -> \end_lo_sum [28]
+Changing input D of cell $auto$ff.cc:266:slice$1072_gate ($_SDFF_PN0_): \end_lo_sum_gate [29] -> \end_lo_sum [29]
+Changing input D of cell $auto$ff.cc:266:slice$1073_gate ($_SDFF_PN0_): \end_lo_sum_gate [30] -> \end_lo_sum [30]
+Changing input D of cell $auto$ff.cc:266:slice$1074_gate ($_SDFF_PN0_): \end_lo_sum_gate [31] -> \end_lo_sum [31]
+Changing input D of cell $auto$ff.cc:266:slice$1075_gate ($_SDFF_PN0_): \end_lo_sum_gate [32] -> \end_lo_sum [32]
+Changing input D of cell $auto$ff.cc:266:slice$907_gate ($_SDFF_PN0_): \s3_v_gate -> \s3_v
+Changing input A of cell $auto$opt_dff.cc:250:combine_resets$203_gold ($not): \s3_v_gold -> \s3_v
+Changing input A of cell $logic_and$rtl/om_block_a_aegis.v:104$41_gold ($logic_and): \s3_v_gold -> \s3_v
+Changing input D of cell $procdff$112_gold ($sdff): \end_lo_sum_gold [31:0] -> \end_lo_sum [31:0]
+Changing input D of cell $procdff$113_gold ($sdff): \end_lo_sum_gold [32] -> \end_lo_sum [32]
+Changing input D of cell $procdff$80_gold ($sdff): \s3_v_gold -> \s3_v
+Setting undriven nets to undef: \s1_dma_hi
+Setting undriven nets to undef: \s1_dma_hi_gate
+Setting undriven nets to undef: $techmap$add$rtl/om_block_a_aegis.v:74$265.$auto$alumacc.cc:485:replace_alu$649.CO_gate [30:0]
+
+20. Executing PREP pass.
+
+20.1. Executing HIERARCHY pass (managing design hierarchy).
+
+20.1.1. Analyzing design hierarchy..
+Top module:  \equiv
+
+20.1.2. Analyzing design hierarchy..
+Top module:  \equiv
+Removing unused module `\gate'.
+Removing unused module `\gold'.
+Removed 2 unused modules.
+
+20.2. Executing PROC pass (convert processes to netlists).
+
+20.2.1. Executing PROC_CLEAN pass (remove empty switches from decision trees).
+Cleaned up 0 empty switches.
+
+20.2.2. Executing PROC_RMDEAD pass (remove dead branches from decision trees).
+Removed a total of 0 dead cases.
+
+20.2.3. Executing PROC_PRUNE pass (remove redundant assignments in processes).
+Removed 0 redundant assignments.
+Promoted 0 assignments to connections.
+
+20.2.4. Executing PROC_INIT pass (extract init attributes).
+
+20.2.5. Executing PROC_ARST pass (detect async resets in processes).
+
+20.2.6. Executing PROC_ROM pass (convert switches to ROMs).
+Converted 0 switches.
+
+20.2.7. Executing PROC_MUX pass (convert decision trees to multiplexers).
+
+20.2.8. Executing PROC_DLATCH pass (convert process syncs to latches).
+
+20.2.9. Executing PROC_DFF pass (convert process syncs to FFs).
+
+20.2.10. Executing PROC_MEMWR pass (convert process memory writes to cells).
+
+20.2.11. Executing PROC_CLEAN pass (remove empty switches from decision trees).
+Cleaned up 0 empty switches.
+
+20.2.12. Executing OPT_EXPR pass (perform const folding).
+Optimizing module equiv.
+
+20.3. Executing OPT_EXPR pass (perform const folding).
+Optimizing module equiv.
+
+20.4. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \equiv..
+
+20.5. Executing CHECK pass (checking for obvious problems).
+Checking module equiv...
+Found and reported 0 problems.
+
+20.6. Executing OPT pass (performing simple optimizations).
+
+20.6.1. Executing OPT_EXPR pass (perform const folding).
+Optimizing module equiv.
+
+20.6.2. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\equiv'.
+Removed a total of 0 cells.
+
+20.6.3. Executing OPT_MUXTREE pass (detect dead branches in mux trees).
+Running muxtree optimizer on module \equiv..
+  Creating internal representation of mux trees.
+  Evaluating internal representation of mux trees.
+  Analyzing evaluation results.
+Removed 0 multiplexer ports.
+<suppressed ~27 debug messages>
+
+20.6.4. Executing OPT_REDUCE pass (consolidate $*mux and $reduce_* inputs).
+  Optimizing cells in module \equiv.
+Performed a total of 0 changes.
+
+20.6.5. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\equiv'.
+Removed a total of 0 cells.
+
+20.6.6. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \equiv..
+
+20.6.7. Executing OPT_EXPR pass (perform const folding).
+Optimizing module equiv.
+
+20.6.8. Finished OPT passes. (There is nothing left to do.)
+
+20.7. Executing WREDUCE pass (reducing word size of cells).
+Removed top 3 bits (of 8) from mux cell equiv.$procmux$66_gold ($mux).
+Removed top 3 bits (of 8) from mux cell equiv.$procmux$63_gold ($mux).
+Removed top 3 bits (of 8) from mux cell equiv.$procmux$60_gold ($mux).
+Removed top 3 bits (of 8) from mux cell equiv.$procmux$57_gold ($mux).
+Removed top 7 bits (of 8) from mux cell equiv.$procmux$54_gold ($mux).
+Removed top 1 bits (of 32) from port B of cell equiv.$lt$rtl/om_block_a_aegis.v:76$28_gold ($lt).
+Removed top 7 bits (of 32) from port B of cell equiv.$lt$rtl/om_block_a_aegis.v:47$6_gold ($lt).
+Removed top 7 bits (of 32) from port B of cell equiv.$le$rtl/om_block_a_aegis.v:50$16_gold ($le).
+Removed top 25 bits (of 32) from port B of cell equiv.$le$rtl/om_block_a_aegis.v:48$9_gold ($le).
+Removed top 14 bits (of 32) from port B of cell equiv.$le$rtl/om_block_a_aegis.v:48$10_gold ($le).
+Removed top 1 bits (of 32) from port B of cell equiv.$gt$rtl/om_block_a_aegis.v:76$29_gold ($gt).
+Removed top 31 bits (of 32) from port B of cell equiv.$gt$rtl/om_block_a_aegis.v:50$15_gold ($gt).
+Removed top 3 bits (of 32) from port B of cell equiv.$ge$rtl/om_block_a_aegis.v:75$23_gold ($ge).
+Removed top 21 bits (of 32) from port B of cell equiv.$ge$rtl/om_block_a_aegis.v:49$13_gold ($ge).
+Removed top 1 bits (of 32) from port B of cell equiv.$eq$rtl/om_block_a_aegis.v:46$5_gold ($eq).
+Removed top 2 bits (of 32) from port B of cell equiv.$eq$rtl/om_block_a_aegis.v:45$4_gold ($eq).
+Removed top 1 bits (of 33) from port A of cell equiv.$add$rtl/om_block_a_aegis.v:74$22_gold ($add).
+Removed top 32 bits (of 33) from port B of cell equiv.$add$rtl/om_block_a_aegis.v:74$22_gold ($add).
+Removed top 1 bits (of 33) from port A of cell equiv.$add$rtl/om_block_a_aegis.v:38$1_gold ($add).
+Removed top 1 bits (of 33) from port B of cell equiv.$add$rtl/om_block_a_aegis.v:38$1_gold ($add).
+Removed top 7 bits (of 8) from wire equiv.$procmux$54_Y_gold.
+Removed top 3 bits (of 8) from wire equiv.$procmux$57_Y_gold.
+Removed top 3 bits (of 8) from wire equiv.$procmux$60_Y_gold.
+Removed top 3 bits (of 8) from wire equiv.$procmux$63_Y_gold.
+Removed top 3 bits (of 8) from wire equiv.fault_code_o_gate.
+
+20.8. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \equiv..
+Removed 0 unused cells and 5 unused wires.
+<suppressed ~1 debug messages>
+
+20.9. Executing MEMORY_COLLECT pass (generating $mem cells).
+
+20.10. Executing OPT pass (performing simple optimizations).
+
+20.10.1. Executing OPT_EXPR pass (perform const folding).
+Optimizing module equiv.
+
+20.10.2. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\equiv'.
+Removed a total of 0 cells.
+
+20.10.3. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \equiv..
+
+20.10.4. Finished fast OPT passes.
+
+20.11. Printing statistics.
+
+=== equiv ===
+
+   Number of wires:                832
+   Number of wire bits:           2269
+   Number of public wires:          71
+   Number of public wire bits:    1164
+   Number of memories:               0
+   Number of memory bits:            0
+   Number of processes:              0
+   Number of cells:                940
+     $_AND_                        254
+     $_NAND_                       118
+     $_NOR_                        124
+     $_NOT_                          4
+     $_OR_                          21
+     $_SDFF_PN0_                   163
+     $_SDFF_PP0_                     5
+     $_XOR_                         84
+     $add                            2
+     $eq                             2
+     $equiv                         52
+     $ge                             2
+     $gt                             2
+     $le                             4
+     $logic_and                     17
+     $logic_not                      5
+     $logic_or                       1
+     $lt                             3
+     $mux                           28
+     $not                            6
+     $reduce_and                     1
+     $reduce_or                      4
+     $sdff                          38
+
+20.12. Executing CHECK pass (checking for obvious problems).
+Checking module equiv...
+Found and reported 0 problems.
+
+21. Executing EQUIV_SIMPLE pass.
+Found 52 unproven $equiv cells (6 groups) in equiv:
+  Trying to prove $equiv for \valid_out: failed.
+  Trying to prove $equiv for \mmio_grant_o: failed.
+ Grouping SAT models for \safe_cmd_o:
+  Trying to prove $equiv for \safe_cmd_o [0]: failed.
+  Trying to prove $equiv for \safe_cmd_o [1]: failed.
+  Trying to prove $equiv for \safe_cmd_o [2]: failed.
+  Trying to prove $equiv for \safe_cmd_o [3]: failed.
+  Trying to prove $equiv for \safe_cmd_o [4]: failed.
+  Trying to prove $equiv for \safe_cmd_o [5]: failed.
+  Trying to prove $equiv for \safe_cmd_o [6]: failed.
+  Trying to prove $equiv for \safe_cmd_o [7]: failed.
+ Grouping SAT models for \fault_code_o:
+  Trying to prove $equiv for \fault_code_o [0]: failed.
+  Trying to prove $equiv for \fault_code_o [1]: failed.
+  Trying to prove $equiv for \fault_code_o [2]: failed.
+  Trying to prove $equiv for \fault_code_o [3]: failed.
+  Trying to prove $equiv for \fault_code_o [4]: failed.
+  Trying to prove $equiv for \fault_code_o [5]: failed.
+  Trying to prove $equiv for \fault_code_o [6]: failed.
+  Trying to prove $equiv for \fault_code_o [7]: failed.
+ Grouping SAT models for \end_lo_sum:
+  Trying to prove $equiv for \end_lo_sum [0]: success!
+  Trying to prove $equiv for \end_lo_sum [1]: success!
+  Trying to prove $equiv for \end_lo_sum [2]: success!
+  Trying to prove $equiv for \end_lo_sum [3]: success!
+  Trying to prove $equiv for \end_lo_sum [4]: success!
+  Trying to prove $equiv for \end_lo_sum [5]: success!
+  Trying to prove $equiv for \end_lo_sum [6]: success!
+  Trying to prove $equiv for \end_lo_sum [7]: success!
+  Trying to prove $equiv for \end_lo_sum [8]: success!
+  Trying to prove $equiv for \end_lo_sum [9]: success!
+  Trying to prove $equiv for \end_lo_sum [10]: success!
+  Trying to prove $equiv for \end_lo_sum [11]: success!
+  Trying to prove $equiv for \end_lo_sum [12]: success!
+  Trying to prove $equiv for \end_lo_sum [13]: success!
+  Trying to prove $equiv for \end_lo_sum [14]: success!
+  Trying to prove $equiv for \end_lo_sum [15]: success!
+  Trying to prove $equiv for \end_lo_sum [16]: success!
+  Trying to prove $equiv for \end_lo_sum [17]: success!
+  Trying to prove $equiv for \end_lo_sum [18]: success!
+  Trying to prove $equiv for \end_lo_sum [19]: success!
+  Trying to prove $equiv for \end_lo_sum [20]: success!
+  Trying to prove $equiv for \end_lo_sum [21]: success!
+  Trying to prove $equiv for \end_lo_sum [22]: success!
+  Trying to prove $equiv for \end_lo_sum [23]: success!
+  Trying to prove $equiv for \end_lo_sum [24]: success!
+  Trying to prove $equiv for \end_lo_sum [25]: success!
+  Trying to prove $equiv for \end_lo_sum [26]: success!
+  Trying to prove $equiv for \end_lo_sum [27]: success!
+  Trying to prove $equiv for \end_lo_sum [28]: success!
+  Trying to prove $equiv for \end_lo_sum [29]: success!
+  Trying to prove $equiv for \end_lo_sum [30]: success!
+  Trying to prove $equiv for \end_lo_sum [31]: success!
+  Trying to prove $equiv for \end_lo_sum [32]: success!
+  Trying to prove $equiv for \s3_v: failed.
+Proved 33 previously unproven $equiv cells.
+
+22. Executing EQUIV_INDUCT pass.
+Found 19 unproven $equiv cells in module equiv:
+  Undef modelling: force def on 363 initial reg values and 268 inputs.
+  Proving existence of base case for step 1. (52174 clauses over 20019 variables)
+  Proving induction step 1. (123691 clauses over 46783 variables)
+  Proof for induction step failed. Extending to next time step.
+  Proving existence of base case for step 2. (123692 clauses over 46783 variables)
+  Proving induction step 2. (195209 clauses over 73479 variables)
+  Proof for induction step failed. Extending to next time step.
+  Proving existence of base case for step 3. (195210 clauses over 73479 variables)
+  Proving induction step 3. (266727 clauses over 100175 variables)
+  Proof for induction step failed. Extending to next time step.
+  Proving existence of base case for step 4. (266728 clauses over 100175 variables)
+  Proving induction step 4. (338245 clauses over 126871 variables)
+  Proof for induction step holds. Entire workset of 19 cells proven!
+Proved 19 previously unproven $equiv cells.
+
+23. Executing EQUIV_STATUS pass.
+Found 52 $equiv cells in equiv:
+  Of those cells 52 are proven and 0 are unproven.
+  Equivalence successfully proven!
+
+End of script. Logfile hash: 8776ea5ee7, CPU: user 0.85s system 0.02s, MEM: 90.80 MB peak
+Yosys 0.33 (git sha1 2584903a060)
+Time spent: 38% 1x equiv_induct (0 sec), 14% 27x opt_expr (0 sec), ...

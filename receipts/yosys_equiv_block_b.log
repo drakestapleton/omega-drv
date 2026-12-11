@@ -1,0 +1,1446 @@
+
+ /----------------------------------------------------------------------------\
+ |                                                                            |
+ |  yosys -- Yosys Open SYnthesis Suite                                       |
+ |                                                                            |
+ |  Copyright (C) 2012 - 2020  Claire Xenia Wolf <claire@yosyshq.com>         |
+ |                                                                            |
+ |  Permission to use, copy, modify, and/or distribute this software for any  |
+ |  purpose with or without fee is hereby granted, provided that the above    |
+ |  copyright notice and this permission notice appear in all copies.         |
+ |                                                                            |
+ |  THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES  |
+ |  WITH REGARD TO THIS SOFTWARE INCLUDING ALL IMPLIED WARRANTIES OF          |
+ |  MERCHANTABILITY AND FITNESS. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR   |
+ |  ANY SPECIAL, DIRECT, INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES    |
+ |  WHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS, WHETHER IN AN     |
+ |  ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF   |
+ |  OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.            |
+ |                                                                            |
+ \----------------------------------------------------------------------------/
+
+ Yosys 0.33 (git sha1 2584903a060)
+
+
+-- Running command `
+    read_verilog rtl/om_block_b_exit_pool.v;
+    hierarchy -check -top om_block_b_exit_pool;
+    proc; async2sync; flatten; opt; memory; opt;
+    design -stash gold;
+    read_verilog rtl/om_block_b_exit_pool.v;
+    hierarchy -check -top om_block_b_exit_pool;
+    proc; async2sync; flatten; opt; techmap; opt; abc -g AND,OR,XOR,NAND,NOR,MUX; opt;
+    design -stash gate;
+    design -copy-from gold -as gold om_block_b_exit_pool;
+    design -copy-from gate -as gate om_block_b_exit_pool;
+    equiv_make gold gate equiv;
+    prep -top equiv;
+    equiv_simple -undef;
+    equiv_induct -undef;
+    equiv_status -assert;
+  ' --
+
+1. Executing Verilog-2005 frontend: rtl/om_block_b_exit_pool.v
+Parsing Verilog input from `rtl/om_block_b_exit_pool.v' to AST representation.
+Generating RTLIL representation for module `\om_block_b_exit_pool'.
+Successfully finished Verilog frontend.
+
+2. Executing HIERARCHY pass (managing design hierarchy).
+
+2.1. Analyzing design hierarchy..
+Top module:  \om_block_b_exit_pool
+
+2.2. Analyzing design hierarchy..
+Top module:  \om_block_b_exit_pool
+Removed 0 unused modules.
+
+3. Executing PROC pass (convert processes to netlists).
+
+3.1. Executing PROC_CLEAN pass (remove empty switches from decision trees).
+Cleaned up 0 empty switches.
+
+3.2. Executing PROC_RMDEAD pass (remove dead branches from decision trees).
+Marked 1 switch rules as full_case in process $proc$rtl/om_block_b_exit_pool.v:64$15 in module om_block_b_exit_pool.
+Marked 1 switch rules as full_case in process $proc$rtl/om_block_b_exit_pool.v:53$12 in module om_block_b_exit_pool.
+Marked 1 switch rules as full_case in process $proc$rtl/om_block_b_exit_pool.v:39$8 in module om_block_b_exit_pool.
+Marked 1 switch rules as full_case in process $proc$rtl/om_block_b_exit_pool.v:23$1 in module om_block_b_exit_pool.
+Removed a total of 0 dead cases.
+
+3.3. Executing PROC_PRUNE pass (remove redundant assignments in processes).
+Removed 19 redundant assignments.
+Promoted 0 assignments to connections.
+
+3.4. Executing PROC_INIT pass (extract init attributes).
+
+3.5. Executing PROC_ARST pass (detect async resets in processes).
+Found async reset \rst_n in `\om_block_b_exit_pool.$proc$rtl/om_block_b_exit_pool.v:64$15'.
+Found async reset \rst_n in `\om_block_b_exit_pool.$proc$rtl/om_block_b_exit_pool.v:53$12'.
+Found async reset \rst_n in `\om_block_b_exit_pool.$proc$rtl/om_block_b_exit_pool.v:39$8'.
+Found async reset \rst_n in `\om_block_b_exit_pool.$proc$rtl/om_block_b_exit_pool.v:23$1'.
+
+3.6. Executing PROC_ROM pass (convert switches to ROMs).
+Converted 0 switches.
+
+3.7. Executing PROC_MUX pass (convert decision trees to multiplexers).
+Creating decoders for process `\om_block_b_exit_pool.$proc$rtl/om_block_b_exit_pool.v:64$15'.
+     1/3: $0\admit_o[0:0]
+     2/3: $0\cost_o[31:0]
+     3/3: $0\valid_out[0:0]
+Creating decoders for process `\om_block_b_exit_pool.$proc$rtl/om_block_b_exit_pool.v:53$12'.
+     1/4: $0\s3_max_cost[31:0]
+     2/4: $0\s3_cost[31:0]
+     3/4: $0\s3_loss_ok[0:0]
+     4/4: $0\s3_v[0:0]
+Creating decoders for process `\om_block_b_exit_pool.$proc$rtl/om_block_b_exit_pool.v:39$8'.
+     1/5: $0\s2_max_cost[31:0]
+     2/5: $0\s2_sum_b[31:0]
+     3/5: $0\s2_sum_a[31:0]
+     4/5: $0\s2_loss_ok[0:0]
+     5/5: $0\s2_v[0:0]
+Creating decoders for process `\om_block_b_exit_pool.$proc$rtl/om_block_b_exit_pool.v:23$1'.
+     1/7: $0\s1_loss_ok[0:0]
+     2/7: $0\s1_max_cost[31:0]
+     3/7: $0\s1_pen[31:0]
+     4/7: $0\s1_loss16[31:0]
+     5/7: $0\s1_util4[31:0]
+     6/7: $0\s1_rtt[31:0]
+     7/7: $0\s1_v[0:0]
+
+3.8. Executing PROC_DLATCH pass (convert process syncs to latches).
+
+3.9. Executing PROC_DFF pass (convert process syncs to FFs).
+Creating register for signal `\om_block_b_exit_pool.\valid_out' using process `\om_block_b_exit_pool.$proc$rtl/om_block_b_exit_pool.v:64$15'.
+  created $adff cell `$procdff$20' with positive edge clock and negative level reset.
+Creating register for signal `\om_block_b_exit_pool.\cost_o' using process `\om_block_b_exit_pool.$proc$rtl/om_block_b_exit_pool.v:64$15'.
+  created $adff cell `$procdff$21' with positive edge clock and negative level reset.
+Creating register for signal `\om_block_b_exit_pool.\admit_o' using process `\om_block_b_exit_pool.$proc$rtl/om_block_b_exit_pool.v:64$15'.
+  created $adff cell `$procdff$22' with positive edge clock and negative level reset.
+Creating register for signal `\om_block_b_exit_pool.\s3_v' using process `\om_block_b_exit_pool.$proc$rtl/om_block_b_exit_pool.v:53$12'.
+  created $adff cell `$procdff$23' with positive edge clock and negative level reset.
+Creating register for signal `\om_block_b_exit_pool.\s3_loss_ok' using process `\om_block_b_exit_pool.$proc$rtl/om_block_b_exit_pool.v:53$12'.
+  created $adff cell `$procdff$24' with positive edge clock and negative level reset.
+Creating register for signal `\om_block_b_exit_pool.\s3_cost' using process `\om_block_b_exit_pool.$proc$rtl/om_block_b_exit_pool.v:53$12'.
+  created $adff cell `$procdff$25' with positive edge clock and negative level reset.
+Creating register for signal `\om_block_b_exit_pool.\s3_max_cost' using process `\om_block_b_exit_pool.$proc$rtl/om_block_b_exit_pool.v:53$12'.
+  created $adff cell `$procdff$26' with positive edge clock and negative level reset.
+Creating register for signal `\om_block_b_exit_pool.\s2_v' using process `\om_block_b_exit_pool.$proc$rtl/om_block_b_exit_pool.v:39$8'.
+  created $adff cell `$procdff$27' with positive edge clock and negative level reset.
+Creating register for signal `\om_block_b_exit_pool.\s2_loss_ok' using process `\om_block_b_exit_pool.$proc$rtl/om_block_b_exit_pool.v:39$8'.
+  created $adff cell `$procdff$28' with positive edge clock and negative level reset.
+Creating register for signal `\om_block_b_exit_pool.\s2_sum_a' using process `\om_block_b_exit_pool.$proc$rtl/om_block_b_exit_pool.v:39$8'.
+  created $adff cell `$procdff$29' with positive edge clock and negative level reset.
+Creating register for signal `\om_block_b_exit_pool.\s2_sum_b' using process `\om_block_b_exit_pool.$proc$rtl/om_block_b_exit_pool.v:39$8'.
+  created $adff cell `$procdff$30' with positive edge clock and negative level reset.
+Creating register for signal `\om_block_b_exit_pool.\s2_max_cost' using process `\om_block_b_exit_pool.$proc$rtl/om_block_b_exit_pool.v:39$8'.
+  created $adff cell `$procdff$31' with positive edge clock and negative level reset.
+Creating register for signal `\om_block_b_exit_pool.\s1_v' using process `\om_block_b_exit_pool.$proc$rtl/om_block_b_exit_pool.v:23$1'.
+  created $adff cell `$procdff$32' with positive edge clock and negative level reset.
+Creating register for signal `\om_block_b_exit_pool.\s1_loss_ok' using process `\om_block_b_exit_pool.$proc$rtl/om_block_b_exit_pool.v:23$1'.
+  created $adff cell `$procdff$33' with positive edge clock and negative level reset.
+Creating register for signal `\om_block_b_exit_pool.\s1_rtt' using process `\om_block_b_exit_pool.$proc$rtl/om_block_b_exit_pool.v:23$1'.
+  created $adff cell `$procdff$34' with positive edge clock and negative level reset.
+Creating register for signal `\om_block_b_exit_pool.\s1_util4' using process `\om_block_b_exit_pool.$proc$rtl/om_block_b_exit_pool.v:23$1'.
+  created $adff cell `$procdff$35' with positive edge clock and negative level reset.
+Creating register for signal `\om_block_b_exit_pool.\s1_loss16' using process `\om_block_b_exit_pool.$proc$rtl/om_block_b_exit_pool.v:23$1'.
+  created $adff cell `$procdff$36' with positive edge clock and negative level reset.
+Creating register for signal `\om_block_b_exit_pool.\s1_pen' using process `\om_block_b_exit_pool.$proc$rtl/om_block_b_exit_pool.v:23$1'.
+  created $adff cell `$procdff$37' with positive edge clock and negative level reset.
+Creating register for signal `\om_block_b_exit_pool.\s1_max_cost' using process `\om_block_b_exit_pool.$proc$rtl/om_block_b_exit_pool.v:23$1'.
+  created $adff cell `$procdff$38' with positive edge clock and negative level reset.
+
+3.10. Executing PROC_MEMWR pass (convert process memory writes to cells).
+
+3.11. Executing PROC_CLEAN pass (remove empty switches from decision trees).
+Removing empty process `om_block_b_exit_pool.$proc$rtl/om_block_b_exit_pool.v:64$15'.
+Removing empty process `om_block_b_exit_pool.$proc$rtl/om_block_b_exit_pool.v:53$12'.
+Removing empty process `om_block_b_exit_pool.$proc$rtl/om_block_b_exit_pool.v:39$8'.
+Removing empty process `om_block_b_exit_pool.$proc$rtl/om_block_b_exit_pool.v:23$1'.
+Cleaned up 0 empty switches.
+
+3.12. Executing OPT_EXPR pass (perform const folding).
+Optimizing module om_block_b_exit_pool.
+<suppressed ~1 debug messages>
+
+4. Executing ASYNC2SYNC pass.
+Replacing om_block_b_exit_pool.$procdff$38 ($adff): ARST=\rst_n, D=\max_cost_i, Q=\s1_max_cost
+Replacing om_block_b_exit_pool.$procdff$37 ($adff): ARST=\rst_n, D=$ternary$rtl/om_block_b_exit_pool.v:31$6_Y, Q=\s1_pen
+Replacing om_block_b_exit_pool.$procdff$36 ($adff): ARST=\rst_n, D={ \loss_bps_i [27:0] 4'0000 }, Q=\s1_loss16
+Replacing om_block_b_exit_pool.$procdff$35 ($adff): ARST=\rst_n, D={ \util_bps_i [29:0] 2'00 }, Q=\s1_util4
+Replacing om_block_b_exit_pool.$procdff$34 ($adff): ARST=\rst_n, D=\rtt_us_i, Q=\s1_rtt
+Replacing om_block_b_exit_pool.$procdff$33 ($adff): ARST=\rst_n, D=$le$rtl/om_block_b_exit_pool.v:33$7_Y, Q=\s1_loss_ok
+Replacing om_block_b_exit_pool.$procdff$32 ($adff): ARST=\rst_n, D=\valid_in, Q=\s1_v
+Replacing om_block_b_exit_pool.$procdff$31 ($adff): ARST=\rst_n, D=\s1_max_cost, Q=\s2_max_cost
+Replacing om_block_b_exit_pool.$procdff$30 ($adff): ARST=\rst_n, D=$add$rtl/om_block_b_exit_pool.v:46$11_Y, Q=\s2_sum_b
+Replacing om_block_b_exit_pool.$procdff$29 ($adff): ARST=\rst_n, D=$add$rtl/om_block_b_exit_pool.v:45$10_Y, Q=\s2_sum_a
+Replacing om_block_b_exit_pool.$procdff$28 ($adff): ARST=\rst_n, D=\s1_loss_ok, Q=\s2_loss_ok
+Replacing om_block_b_exit_pool.$procdff$27 ($adff): ARST=\rst_n, D=\s1_v, Q=\s2_v
+Replacing om_block_b_exit_pool.$procdff$26 ($adff): ARST=\rst_n, D=\s2_max_cost, Q=\s3_max_cost
+Replacing om_block_b_exit_pool.$procdff$25 ($adff): ARST=\rst_n, D=$add$rtl/om_block_b_exit_pool.v:59$14_Y, Q=\s3_cost
+Replacing om_block_b_exit_pool.$procdff$24 ($adff): ARST=\rst_n, D=\s2_loss_ok, Q=\s3_loss_ok
+Replacing om_block_b_exit_pool.$procdff$23 ($adff): ARST=\rst_n, D=\s2_v, Q=\s3_v
+Replacing om_block_b_exit_pool.$procdff$22 ($adff): ARST=\rst_n, D=$logic_and$rtl/om_block_b_exit_pool.v:70$19_Y, Q=\admit_o
+Replacing om_block_b_exit_pool.$procdff$21 ($adff): ARST=\rst_n, D=\s3_cost, Q=\cost_o
+Replacing om_block_b_exit_pool.$procdff$20 ($adff): ARST=\rst_n, D=\s3_v, Q=\valid_out
+
+5. Executing FLATTEN pass (flatten design).
+
+6. Executing OPT pass (performing simple optimizations).
+
+6.1. Executing OPT_EXPR pass (perform const folding).
+Optimizing module om_block_b_exit_pool.
+
+6.2. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\om_block_b_exit_pool'.
+<suppressed ~9 debug messages>
+Removed a total of 3 cells.
+
+6.3. Executing OPT_MUXTREE pass (detect dead branches in mux trees).
+Running muxtree optimizer on module \om_block_b_exit_pool..
+  Creating internal representation of mux trees.
+  Evaluating internal representation of mux trees.
+  Analyzing evaluation results.
+Removed 0 multiplexer ports.
+<suppressed ~20 debug messages>
+
+6.4. Executing OPT_REDUCE pass (consolidate $*mux and $reduce_* inputs).
+  Optimizing cells in module \om_block_b_exit_pool.
+Performed a total of 0 changes.
+
+6.5. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\om_block_b_exit_pool'.
+Removed a total of 0 cells.
+
+6.6. Executing OPT_DFF pass (perform DFF optimizations).
+Adding SRST signal on $procdff$37 ($sdff) from module om_block_b_exit_pool (D = { $ternary$rtl/om_block_b_exit_pool.v:31$5_Y [31:14] $ternary$rtl/om_block_b_exit_pool.v:31$5_Y [12:11] $ternary$rtl/om_block_b_exit_pool.v:31$5_Y [7:5] $ternary$rtl/om_block_b_exit_pool.v:31$5_Y [3:0] }, Q = { $auto$async2sync.cc:171:execute$41 [31:14] $auto$async2sync.cc:171:execute$41 [12:11] $auto$async2sync.cc:171:execute$41 [7:5] $auto$async2sync.cc:171:execute$41 [3:0] }, rval = 27'000000000000000000000000000).
+Adding SRST signal on $procdff$31 ($sdff) from module om_block_b_exit_pool (D = $auto$async2sync.cc:171:execute$39, Q = $auto$async2sync.cc:171:execute$53, rval = 0).
+Adding SRST signal on $procdff$28 ($sdff) from module om_block_b_exit_pool (D = $auto$async2sync.cc:171:execute$49, Q = $auto$async2sync.cc:171:execute$59, rval = 1'0).
+Adding SRST signal on $procdff$27 ($sdff) from module om_block_b_exit_pool (D = $auto$async2sync.cc:171:execute$51, Q = $auto$async2sync.cc:171:execute$61, rval = 1'0).
+Adding SRST signal on $procdff$26 ($sdff) from module om_block_b_exit_pool (D = $auto$async2sync.cc:171:execute$53, Q = $auto$async2sync.cc:171:execute$63, rval = 0).
+Adding SRST signal on $procdff$24 ($sdff) from module om_block_b_exit_pool (D = $auto$async2sync.cc:171:execute$59, Q = $auto$async2sync.cc:171:execute$67, rval = 1'0).
+Adding SRST signal on $procdff$23 ($sdff) from module om_block_b_exit_pool (D = $auto$async2sync.cc:171:execute$61, Q = $auto$async2sync.cc:171:execute$69, rval = 1'0).
+Setting constant 0-bit at position 0 on $procdff$35 ($sdff) from module om_block_b_exit_pool.
+Setting constant 0-bit at position 1 on $procdff$35 ($sdff) from module om_block_b_exit_pool.
+Setting constant 0-bit at position 0 on $procdff$36 ($sdff) from module om_block_b_exit_pool.
+Setting constant 0-bit at position 1 on $procdff$36 ($sdff) from module om_block_b_exit_pool.
+Setting constant 0-bit at position 2 on $procdff$36 ($sdff) from module om_block_b_exit_pool.
+Setting constant 0-bit at position 3 on $procdff$36 ($sdff) from module om_block_b_exit_pool.
+
+6.7. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \om_block_b_exit_pool..
+Removed 7 unused cells and 29 unused wires.
+<suppressed ~14 debug messages>
+
+6.8. Executing OPT_EXPR pass (perform const folding).
+Optimizing module om_block_b_exit_pool.
+
+6.9. Rerunning OPT passes. (Maybe there is more to do..)
+
+6.10. Executing OPT_MUXTREE pass (detect dead branches in mux trees).
+Running muxtree optimizer on module \om_block_b_exit_pool..
+  Creating internal representation of mux trees.
+  Evaluating internal representation of mux trees.
+  Analyzing evaluation results.
+Removed 0 multiplexer ports.
+<suppressed ~15 debug messages>
+
+6.11. Executing OPT_REDUCE pass (consolidate $*mux and $reduce_* inputs).
+  Optimizing cells in module \om_block_b_exit_pool.
+Performed a total of 0 changes.
+
+6.12. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\om_block_b_exit_pool'.
+Removed a total of 0 cells.
+
+6.13. Executing OPT_DFF pass (perform DFF optimizations).
+
+6.14. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \om_block_b_exit_pool..
+
+6.15. Executing OPT_EXPR pass (perform const folding).
+Optimizing module om_block_b_exit_pool.
+
+6.16. Finished OPT passes. (There is nothing left to do.)
+
+7. Executing MEMORY pass.
+
+7.1. Executing OPT_MEM pass (optimize memories).
+Performed a total of 0 transformations.
+
+7.2. Executing OPT_MEM_PRIORITY pass (removing unnecessary memory write priority relations).
+Performed a total of 0 transformations.
+
+7.3. Executing OPT_MEM_FEEDBACK pass (finding memory read-to-write feedback paths).
+
+7.4. Executing MEMORY_BMUX2ROM pass (converting muxes to ROMs).
+
+7.5. Executing MEMORY_DFF pass (merging $dff cells to $memrd).
+
+7.6. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \om_block_b_exit_pool..
+
+7.7. Executing MEMORY_SHARE pass (consolidating $memrd/$memwr cells).
+
+7.8. Executing OPT_MEM_WIDEN pass (optimize memories where all ports are wide).
+Performed a total of 0 transformations.
+
+7.9. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \om_block_b_exit_pool..
+
+7.10. Executing MEMORY_COLLECT pass (generating $mem cells).
+
+7.11. Executing MEMORY_MAP pass (converting memories to logic and flip-flops).
+
+8. Executing OPT pass (performing simple optimizations).
+
+8.1. Executing OPT_EXPR pass (perform const folding).
+Optimizing module om_block_b_exit_pool.
+
+8.2. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\om_block_b_exit_pool'.
+Removed a total of 0 cells.
+
+8.3. Executing OPT_MUXTREE pass (detect dead branches in mux trees).
+Running muxtree optimizer on module \om_block_b_exit_pool..
+  Creating internal representation of mux trees.
+  Evaluating internal representation of mux trees.
+  Analyzing evaluation results.
+Removed 0 multiplexer ports.
+<suppressed ~15 debug messages>
+
+8.4. Executing OPT_REDUCE pass (consolidate $*mux and $reduce_* inputs).
+  Optimizing cells in module \om_block_b_exit_pool.
+Performed a total of 0 changes.
+
+8.5. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\om_block_b_exit_pool'.
+Removed a total of 0 cells.
+
+8.6. Executing OPT_DFF pass (perform DFF optimizations).
+
+8.7. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \om_block_b_exit_pool..
+
+8.8. Executing OPT_EXPR pass (perform const folding).
+Optimizing module om_block_b_exit_pool.
+
+8.9. Finished OPT passes. (There is nothing left to do.)
+
+9. Executing Verilog-2005 frontend: rtl/om_block_b_exit_pool.v
+Parsing Verilog input from `rtl/om_block_b_exit_pool.v' to AST representation.
+Generating RTLIL representation for module `\om_block_b_exit_pool'.
+Successfully finished Verilog frontend.
+
+10. Executing HIERARCHY pass (managing design hierarchy).
+
+10.1. Analyzing design hierarchy..
+Top module:  \om_block_b_exit_pool
+
+10.2. Analyzing design hierarchy..
+Top module:  \om_block_b_exit_pool
+Removed 0 unused modules.
+
+11. Executing PROC pass (convert processes to netlists).
+
+11.1. Executing PROC_CLEAN pass (remove empty switches from decision trees).
+Cleaned up 0 empty switches.
+
+11.2. Executing PROC_RMDEAD pass (remove dead branches from decision trees).
+Marked 1 switch rules as full_case in process $proc$rtl/om_block_b_exit_pool.v:64$105 in module om_block_b_exit_pool.
+Marked 1 switch rules as full_case in process $proc$rtl/om_block_b_exit_pool.v:53$102 in module om_block_b_exit_pool.
+Marked 1 switch rules as full_case in process $proc$rtl/om_block_b_exit_pool.v:39$98 in module om_block_b_exit_pool.
+Marked 1 switch rules as full_case in process $proc$rtl/om_block_b_exit_pool.v:23$91 in module om_block_b_exit_pool.
+Removed a total of 0 dead cases.
+
+11.3. Executing PROC_PRUNE pass (remove redundant assignments in processes).
+Removed 19 redundant assignments.
+Promoted 0 assignments to connections.
+
+11.4. Executing PROC_INIT pass (extract init attributes).
+
+11.5. Executing PROC_ARST pass (detect async resets in processes).
+Found async reset \rst_n in `\om_block_b_exit_pool.$proc$rtl/om_block_b_exit_pool.v:64$105'.
+Found async reset \rst_n in `\om_block_b_exit_pool.$proc$rtl/om_block_b_exit_pool.v:53$102'.
+Found async reset \rst_n in `\om_block_b_exit_pool.$proc$rtl/om_block_b_exit_pool.v:39$98'.
+Found async reset \rst_n in `\om_block_b_exit_pool.$proc$rtl/om_block_b_exit_pool.v:23$91'.
+
+11.6. Executing PROC_ROM pass (convert switches to ROMs).
+Converted 0 switches.
+
+11.7. Executing PROC_MUX pass (convert decision trees to multiplexers).
+Creating decoders for process `\om_block_b_exit_pool.$proc$rtl/om_block_b_exit_pool.v:64$105'.
+     1/3: $0\admit_o[0:0]
+     2/3: $0\cost_o[31:0]
+     3/3: $0\valid_out[0:0]
+Creating decoders for process `\om_block_b_exit_pool.$proc$rtl/om_block_b_exit_pool.v:53$102'.
+     1/4: $0\s3_max_cost[31:0]
+     2/4: $0\s3_cost[31:0]
+     3/4: $0\s3_loss_ok[0:0]
+     4/4: $0\s3_v[0:0]
+Creating decoders for process `\om_block_b_exit_pool.$proc$rtl/om_block_b_exit_pool.v:39$98'.
+     1/5: $0\s2_max_cost[31:0]
+     2/5: $0\s2_sum_b[31:0]
+     3/5: $0\s2_sum_a[31:0]
+     4/5: $0\s2_loss_ok[0:0]
+     5/5: $0\s2_v[0:0]
+Creating decoders for process `\om_block_b_exit_pool.$proc$rtl/om_block_b_exit_pool.v:23$91'.
+     1/7: $0\s1_loss_ok[0:0]
+     2/7: $0\s1_max_cost[31:0]
+     3/7: $0\s1_pen[31:0]
+     4/7: $0\s1_loss16[31:0]
+     5/7: $0\s1_util4[31:0]
+     6/7: $0\s1_rtt[31:0]
+     7/7: $0\s1_v[0:0]
+
+11.8. Executing PROC_DLATCH pass (convert process syncs to latches).
+
+11.9. Executing PROC_DFF pass (convert process syncs to FFs).
+Creating register for signal `\om_block_b_exit_pool.\valid_out' using process `\om_block_b_exit_pool.$proc$rtl/om_block_b_exit_pool.v:64$105'.
+  created $adff cell `$procdff$110' with positive edge clock and negative level reset.
+Creating register for signal `\om_block_b_exit_pool.\cost_o' using process `\om_block_b_exit_pool.$proc$rtl/om_block_b_exit_pool.v:64$105'.
+  created $adff cell `$procdff$111' with positive edge clock and negative level reset.
+Creating register for signal `\om_block_b_exit_pool.\admit_o' using process `\om_block_b_exit_pool.$proc$rtl/om_block_b_exit_pool.v:64$105'.
+  created $adff cell `$procdff$112' with positive edge clock and negative level reset.
+Creating register for signal `\om_block_b_exit_pool.\s3_v' using process `\om_block_b_exit_pool.$proc$rtl/om_block_b_exit_pool.v:53$102'.
+  created $adff cell `$procdff$113' with positive edge clock and negative level reset.
+Creating register for signal `\om_block_b_exit_pool.\s3_loss_ok' using process `\om_block_b_exit_pool.$proc$rtl/om_block_b_exit_pool.v:53$102'.
+  created $adff cell `$procdff$114' with positive edge clock and negative level reset.
+Creating register for signal `\om_block_b_exit_pool.\s3_cost' using process `\om_block_b_exit_pool.$proc$rtl/om_block_b_exit_pool.v:53$102'.
+  created $adff cell `$procdff$115' with positive edge clock and negative level reset.
+Creating register for signal `\om_block_b_exit_pool.\s3_max_cost' using process `\om_block_b_exit_pool.$proc$rtl/om_block_b_exit_pool.v:53$102'.
+  created $adff cell `$procdff$116' with positive edge clock and negative level reset.
+Creating register for signal `\om_block_b_exit_pool.\s2_sum_a' using process `\om_block_b_exit_pool.$proc$rtl/om_block_b_exit_pool.v:39$98'.
+  created $adff cell `$procdff$117' with positive edge clock and negative level reset.
+Creating register for signal `\om_block_b_exit_pool.\s2_sum_b' using process `\om_block_b_exit_pool.$proc$rtl/om_block_b_exit_pool.v:39$98'.
+  created $adff cell `$procdff$118' with positive edge clock and negative level reset.
+Creating register for signal `\om_block_b_exit_pool.\s2_max_cost' using process `\om_block_b_exit_pool.$proc$rtl/om_block_b_exit_pool.v:39$98'.
+  created $adff cell `$procdff$119' with positive edge clock and negative level reset.
+Creating register for signal `\om_block_b_exit_pool.\s2_loss_ok' using process `\om_block_b_exit_pool.$proc$rtl/om_block_b_exit_pool.v:39$98'.
+  created $adff cell `$procdff$120' with positive edge clock and negative level reset.
+Creating register for signal `\om_block_b_exit_pool.\s2_v' using process `\om_block_b_exit_pool.$proc$rtl/om_block_b_exit_pool.v:39$98'.
+  created $adff cell `$procdff$121' with positive edge clock and negative level reset.
+Creating register for signal `\om_block_b_exit_pool.\s1_rtt' using process `\om_block_b_exit_pool.$proc$rtl/om_block_b_exit_pool.v:23$91'.
+  created $adff cell `$procdff$122' with positive edge clock and negative level reset.
+Creating register for signal `\om_block_b_exit_pool.\s1_util4' using process `\om_block_b_exit_pool.$proc$rtl/om_block_b_exit_pool.v:23$91'.
+  created $adff cell `$procdff$123' with positive edge clock and negative level reset.
+Creating register for signal `\om_block_b_exit_pool.\s1_loss16' using process `\om_block_b_exit_pool.$proc$rtl/om_block_b_exit_pool.v:23$91'.
+  created $adff cell `$procdff$124' with positive edge clock and negative level reset.
+Creating register for signal `\om_block_b_exit_pool.\s1_pen' using process `\om_block_b_exit_pool.$proc$rtl/om_block_b_exit_pool.v:23$91'.
+  created $adff cell `$procdff$125' with positive edge clock and negative level reset.
+Creating register for signal `\om_block_b_exit_pool.\s1_max_cost' using process `\om_block_b_exit_pool.$proc$rtl/om_block_b_exit_pool.v:23$91'.
+  created $adff cell `$procdff$126' with positive edge clock and negative level reset.
+Creating register for signal `\om_block_b_exit_pool.\s1_loss_ok' using process `\om_block_b_exit_pool.$proc$rtl/om_block_b_exit_pool.v:23$91'.
+  created $adff cell `$procdff$127' with positive edge clock and negative level reset.
+Creating register for signal `\om_block_b_exit_pool.\s1_v' using process `\om_block_b_exit_pool.$proc$rtl/om_block_b_exit_pool.v:23$91'.
+  created $adff cell `$procdff$128' with positive edge clock and negative level reset.
+
+11.10. Executing PROC_MEMWR pass (convert process memory writes to cells).
+
+11.11. Executing PROC_CLEAN pass (remove empty switches from decision trees).
+Removing empty process `om_block_b_exit_pool.$proc$rtl/om_block_b_exit_pool.v:64$105'.
+Removing empty process `om_block_b_exit_pool.$proc$rtl/om_block_b_exit_pool.v:53$102'.
+Removing empty process `om_block_b_exit_pool.$proc$rtl/om_block_b_exit_pool.v:39$98'.
+Removing empty process `om_block_b_exit_pool.$proc$rtl/om_block_b_exit_pool.v:23$91'.
+Cleaned up 0 empty switches.
+
+11.12. Executing OPT_EXPR pass (perform const folding).
+Optimizing module om_block_b_exit_pool.
+<suppressed ~1 debug messages>
+
+12. Executing ASYNC2SYNC pass.
+Replacing om_block_b_exit_pool.$procdff$128 ($adff): ARST=\rst_n, D=\valid_in, Q=\s1_v
+Replacing om_block_b_exit_pool.$procdff$127 ($adff): ARST=\rst_n, D=$le$rtl/om_block_b_exit_pool.v:33$97_Y, Q=\s1_loss_ok
+Replacing om_block_b_exit_pool.$procdff$126 ($adff): ARST=\rst_n, D=\max_cost_i, Q=\s1_max_cost
+Replacing om_block_b_exit_pool.$procdff$125 ($adff): ARST=\rst_n, D=$ternary$rtl/om_block_b_exit_pool.v:31$96_Y, Q=\s1_pen
+Replacing om_block_b_exit_pool.$procdff$124 ($adff): ARST=\rst_n, D={ \loss_bps_i [27:0] 4'0000 }, Q=\s1_loss16
+Replacing om_block_b_exit_pool.$procdff$123 ($adff): ARST=\rst_n, D={ \util_bps_i [29:0] 2'00 }, Q=\s1_util4
+Replacing om_block_b_exit_pool.$procdff$122 ($adff): ARST=\rst_n, D=\rtt_us_i, Q=\s1_rtt
+Replacing om_block_b_exit_pool.$procdff$121 ($adff): ARST=\rst_n, D=\s1_v, Q=\s2_v
+Replacing om_block_b_exit_pool.$procdff$120 ($adff): ARST=\rst_n, D=\s1_loss_ok, Q=\s2_loss_ok
+Replacing om_block_b_exit_pool.$procdff$119 ($adff): ARST=\rst_n, D=\s1_max_cost, Q=\s2_max_cost
+Replacing om_block_b_exit_pool.$procdff$118 ($adff): ARST=\rst_n, D=$add$rtl/om_block_b_exit_pool.v:46$101_Y, Q=\s2_sum_b
+Replacing om_block_b_exit_pool.$procdff$117 ($adff): ARST=\rst_n, D=$add$rtl/om_block_b_exit_pool.v:45$100_Y, Q=\s2_sum_a
+Replacing om_block_b_exit_pool.$procdff$116 ($adff): ARST=\rst_n, D=\s2_max_cost, Q=\s3_max_cost
+Replacing om_block_b_exit_pool.$procdff$115 ($adff): ARST=\rst_n, D=$add$rtl/om_block_b_exit_pool.v:59$104_Y, Q=\s3_cost
+Replacing om_block_b_exit_pool.$procdff$114 ($adff): ARST=\rst_n, D=\s2_loss_ok, Q=\s3_loss_ok
+Replacing om_block_b_exit_pool.$procdff$113 ($adff): ARST=\rst_n, D=\s2_v, Q=\s3_v
+Replacing om_block_b_exit_pool.$procdff$112 ($adff): ARST=\rst_n, D=$logic_and$rtl/om_block_b_exit_pool.v:70$109_Y, Q=\admit_o
+Replacing om_block_b_exit_pool.$procdff$111 ($adff): ARST=\rst_n, D=\s3_cost, Q=\cost_o
+Replacing om_block_b_exit_pool.$procdff$110 ($adff): ARST=\rst_n, D=\s3_v, Q=\valid_out
+
+13. Executing FLATTEN pass (flatten design).
+
+14. Executing OPT pass (performing simple optimizations).
+
+14.1. Executing OPT_EXPR pass (perform const folding).
+Optimizing module om_block_b_exit_pool.
+
+14.2. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\om_block_b_exit_pool'.
+<suppressed ~9 debug messages>
+Removed a total of 3 cells.
+
+14.3. Executing OPT_MUXTREE pass (detect dead branches in mux trees).
+Running muxtree optimizer on module \om_block_b_exit_pool..
+  Creating internal representation of mux trees.
+  Evaluating internal representation of mux trees.
+  Analyzing evaluation results.
+Removed 0 multiplexer ports.
+<suppressed ~20 debug messages>
+
+14.4. Executing OPT_REDUCE pass (consolidate $*mux and $reduce_* inputs).
+  Optimizing cells in module \om_block_b_exit_pool.
+Performed a total of 0 changes.
+
+14.5. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\om_block_b_exit_pool'.
+Removed a total of 0 cells.
+
+14.6. Executing OPT_DFF pass (perform DFF optimizations).
+Adding SRST signal on $procdff$125 ($sdff) from module om_block_b_exit_pool (D = { $ternary$rtl/om_block_b_exit_pool.v:31$95_Y [31:14] $ternary$rtl/om_block_b_exit_pool.v:31$95_Y [12:11] $ternary$rtl/om_block_b_exit_pool.v:31$95_Y [7:5] $ternary$rtl/om_block_b_exit_pool.v:31$95_Y [3:0] }, Q = { $auto$async2sync.cc:171:execute$135 [31:14] $auto$async2sync.cc:171:execute$135 [12:11] $auto$async2sync.cc:171:execute$135 [7:5] $auto$async2sync.cc:171:execute$135 [3:0] }, rval = 27'000000000000000000000000000).
+Adding SRST signal on $procdff$121 ($sdff) from module om_block_b_exit_pool (D = $auto$async2sync.cc:171:execute$129, Q = $auto$async2sync.cc:171:execute$143, rval = 1'0).
+Adding SRST signal on $procdff$120 ($sdff) from module om_block_b_exit_pool (D = $auto$async2sync.cc:171:execute$131, Q = $auto$async2sync.cc:171:execute$145, rval = 1'0).
+Adding SRST signal on $procdff$119 ($sdff) from module om_block_b_exit_pool (D = $auto$async2sync.cc:171:execute$133, Q = $auto$async2sync.cc:171:execute$147, rval = 0).
+Adding SRST signal on $procdff$116 ($sdff) from module om_block_b_exit_pool (D = $auto$async2sync.cc:171:execute$147, Q = $auto$async2sync.cc:171:execute$153, rval = 0).
+Adding SRST signal on $procdff$114 ($sdff) from module om_block_b_exit_pool (D = $auto$async2sync.cc:171:execute$145, Q = $auto$async2sync.cc:171:execute$157, rval = 1'0).
+Adding SRST signal on $procdff$113 ($sdff) from module om_block_b_exit_pool (D = $auto$async2sync.cc:171:execute$143, Q = $auto$async2sync.cc:171:execute$159, rval = 1'0).
+Setting constant 0-bit at position 0 on $procdff$123 ($sdff) from module om_block_b_exit_pool.
+Setting constant 0-bit at position 1 on $procdff$123 ($sdff) from module om_block_b_exit_pool.
+Setting constant 0-bit at position 0 on $procdff$124 ($sdff) from module om_block_b_exit_pool.
+Setting constant 0-bit at position 1 on $procdff$124 ($sdff) from module om_block_b_exit_pool.
+Setting constant 0-bit at position 2 on $procdff$124 ($sdff) from module om_block_b_exit_pool.
+Setting constant 0-bit at position 3 on $procdff$124 ($sdff) from module om_block_b_exit_pool.
+
+14.7. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \om_block_b_exit_pool..
+Removed 7 unused cells and 29 unused wires.
+<suppressed ~14 debug messages>
+
+14.8. Executing OPT_EXPR pass (perform const folding).
+Optimizing module om_block_b_exit_pool.
+
+14.9. Rerunning OPT passes. (Maybe there is more to do..)
+
+14.10. Executing OPT_MUXTREE pass (detect dead branches in mux trees).
+Running muxtree optimizer on module \om_block_b_exit_pool..
+  Creating internal representation of mux trees.
+  Evaluating internal representation of mux trees.
+  Analyzing evaluation results.
+Removed 0 multiplexer ports.
+<suppressed ~15 debug messages>
+
+14.11. Executing OPT_REDUCE pass (consolidate $*mux and $reduce_* inputs).
+  Optimizing cells in module \om_block_b_exit_pool.
+Performed a total of 0 changes.
+
+14.12. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\om_block_b_exit_pool'.
+Removed a total of 0 cells.
+
+14.13. Executing OPT_DFF pass (perform DFF optimizations).
+
+14.14. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \om_block_b_exit_pool..
+
+14.15. Executing OPT_EXPR pass (perform const folding).
+Optimizing module om_block_b_exit_pool.
+
+14.16. Finished OPT passes. (There is nothing left to do.)
+
+15. Executing TECHMAP pass (map to technology primitives).
+
+15.1. Executing Verilog-2005 frontend: /usr/bin/../share/yosys/techmap.v
+Parsing Verilog input from `/usr/bin/../share/yosys/techmap.v' to AST representation.
+Generating RTLIL representation for module `\_90_simplemap_bool_ops'.
+Generating RTLIL representation for module `\_90_simplemap_reduce_ops'.
+Generating RTLIL representation for module `\_90_simplemap_logic_ops'.
+Generating RTLIL representation for module `\_90_simplemap_compare_ops'.
+Generating RTLIL representation for module `\_90_simplemap_various'.
+Generating RTLIL representation for module `\_90_simplemap_registers'.
+Generating RTLIL representation for module `\_90_shift_ops_shr_shl_sshl_sshr'.
+Generating RTLIL representation for module `\_90_shift_shiftx'.
+Generating RTLIL representation for module `\_90_fa'.
+Generating RTLIL representation for module `\_90_lcu'.
+Generating RTLIL representation for module `\_90_alu'.
+Generating RTLIL representation for module `\_90_macc'.
+Generating RTLIL representation for module `\_90_alumacc'.
+Generating RTLIL representation for module `\$__div_mod_u'.
+Generating RTLIL representation for module `\$__div_mod_trunc'.
+Generating RTLIL representation for module `\_90_div'.
+Generating RTLIL representation for module `\_90_mod'.
+Generating RTLIL representation for module `\$__div_mod_floor'.
+Generating RTLIL representation for module `\_90_divfloor'.
+Generating RTLIL representation for module `\_90_modfloor'.
+Generating RTLIL representation for module `\_90_pow'.
+Generating RTLIL representation for module `\_90_pmux'.
+Generating RTLIL representation for module `\_90_demux'.
+Generating RTLIL representation for module `\_90_lut'.
+Successfully finished Verilog frontend.
+
+15.2. Continuing TECHMAP pass.
+Using extmapper simplemap for cells of type $not.
+Running "alumacc" on wrapper $extern:wrap:$le:A_SIGNED=0:A_WIDTH=32:B_SIGNED=0:B_WIDTH=32:Y_WIDTH=1:394426c56d1a028ba8fdd5469b163e04011def47.
+Using template $extern:wrap:$le:A_SIGNED=0:A_WIDTH=32:B_SIGNED=0:B_WIDTH=32:Y_WIDTH=1:394426c56d1a028ba8fdd5469b163e04011def47 for cells of type $extern:wrap:$le:A_SIGNED=0:A_WIDTH=32:B_SIGNED=0:B_WIDTH=32:Y_WIDTH=1:394426c56d1a028ba8fdd5469b163e04011def47.
+Using extmapper simplemap for cells of type $mux.
+Using extmapper simplemap for cells of type $eq.
+Using extmapper simplemap for cells of type $logic_not.
+Using extmapper simplemap for cells of type $sdff.
+Running "alumacc" on wrapper $extern:wrap:$add:A_SIGNED=0:A_WIDTH=32:B_SIGNED=0:B_WIDTH=32:Y_WIDTH=32:394426c56d1a028ba8fdd5469b163e04011def47.
+Using template $extern:wrap:$add:A_SIGNED=0:A_WIDTH=32:B_SIGNED=0:B_WIDTH=32:Y_WIDTH=32:394426c56d1a028ba8fdd5469b163e04011def47 for cells of type $extern:wrap:$add:A_SIGNED=0:A_WIDTH=32:B_SIGNED=0:B_WIDTH=32:Y_WIDTH=32:394426c56d1a028ba8fdd5469b163e04011def47.
+Using extmapper simplemap for cells of type $logic_and.
+Using extmapper simplemap for cells of type $reduce_or.
+Using extmapper simplemap for cells of type $or.
+Using extmapper simplemap for cells of type $reduce_and.
+Using template $paramod$fbc7873bff55778c0b3173955b7e4bce1d9d6834\_90_alu for cells of type $alu.
+Using extmapper simplemap for cells of type $xor.
+Using extmapper simplemap for cells of type $and.
+Using template $paramod\_90_lcu\WIDTH=32'00000000000000000000000000100000 for cells of type $lcu.
+Using extmapper simplemap for cells of type $pos.
+No more expansions possible.
+<suppressed ~1070 debug messages>
+
+16. Executing OPT pass (performing simple optimizations).
+
+16.1. Executing OPT_EXPR pass (perform const folding).
+Optimizing module om_block_b_exit_pool.
+<suppressed ~341 debug messages>
+
+16.2. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\om_block_b_exit_pool'.
+<suppressed ~375 debug messages>
+Removed a total of 125 cells.
+
+16.3. Executing OPT_MUXTREE pass (detect dead branches in mux trees).
+Running muxtree optimizer on module \om_block_b_exit_pool..
+  Creating internal representation of mux trees.
+  No muxes found in this module.
+Removed 0 multiplexer ports.
+
+16.4. Executing OPT_REDUCE pass (consolidate $*mux and $reduce_* inputs).
+  Optimizing cells in module \om_block_b_exit_pool.
+Performed a total of 0 changes.
+
+16.5. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\om_block_b_exit_pool'.
+Removed a total of 0 cells.
+
+16.6. Executing OPT_DFF pass (perform DFF optimizations).
+Setting constant 0-bit at position 0 on $auto$ff.cc:266:slice$375 ($_SDFF_PP0_) from module om_block_b_exit_pool.
+
+16.7. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \om_block_b_exit_pool..
+Removed 310 unused cells and 314 unused wires.
+<suppressed ~311 debug messages>
+
+16.8. Executing OPT_EXPR pass (perform const folding).
+Optimizing module om_block_b_exit_pool.
+<suppressed ~85 debug messages>
+
+16.9. Rerunning OPT passes. (Maybe there is more to do..)
+
+16.10. Executing OPT_MUXTREE pass (detect dead branches in mux trees).
+Running muxtree optimizer on module \om_block_b_exit_pool..
+  Creating internal representation of mux trees.
+  No muxes found in this module.
+Removed 0 multiplexer ports.
+
+16.11. Executing OPT_REDUCE pass (consolidate $*mux and $reduce_* inputs).
+  Optimizing cells in module \om_block_b_exit_pool.
+Performed a total of 0 changes.
+
+16.12. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\om_block_b_exit_pool'.
+Removed a total of 0 cells.
+
+16.13. Executing OPT_DFF pass (perform DFF optimizations).
+Adding SRST signal on $auto$ff.cc:266:slice$481 ($_SDFF_PN0_) from module om_block_b_exit_pool (D = $auto$async2sync.cc:171:execute$141 [1], Q = $auto$async2sync.cc:171:execute$151 [1], rval = 1'0).
+Adding SRST signal on $auto$ff.cc:266:slice$480 ($_SDFF_PN0_) from module om_block_b_exit_pool (D = $auto$async2sync.cc:171:execute$141 [0], Q = $auto$async2sync.cc:171:execute$151 [0], rval = 1'0).
+Setting constant 0-bit at position 0 on $auto$ff.cc:266:slice$515 ($_SDFF_PN0_) from module om_block_b_exit_pool.
+
+16.14. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \om_block_b_exit_pool..
+Removed 2 unused cells and 45 unused wires.
+<suppressed ~3 debug messages>
+
+16.15. Executing OPT_EXPR pass (perform const folding).
+Optimizing module om_block_b_exit_pool.
+<suppressed ~16 debug messages>
+
+16.16. Rerunning OPT passes. (Maybe there is more to do..)
+
+16.17. Executing OPT_MUXTREE pass (detect dead branches in mux trees).
+Running muxtree optimizer on module \om_block_b_exit_pool..
+  Creating internal representation of mux trees.
+  No muxes found in this module.
+Removed 0 multiplexer ports.
+
+16.18. Executing OPT_REDUCE pass (consolidate $*mux and $reduce_* inputs).
+  Optimizing cells in module \om_block_b_exit_pool.
+Performed a total of 0 changes.
+
+16.19. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\om_block_b_exit_pool'.
+Removed a total of 0 cells.
+
+16.20. Executing OPT_DFF pass (perform DFF optimizations).
+
+16.21. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \om_block_b_exit_pool..
+Removed 1 unused cells and 6 unused wires.
+<suppressed ~2 debug messages>
+
+16.22. Executing OPT_EXPR pass (perform const folding).
+Optimizing module om_block_b_exit_pool.
+
+16.23. Rerunning OPT passes. (Maybe there is more to do..)
+
+16.24. Executing OPT_MUXTREE pass (detect dead branches in mux trees).
+Running muxtree optimizer on module \om_block_b_exit_pool..
+  Creating internal representation of mux trees.
+  No muxes found in this module.
+Removed 0 multiplexer ports.
+
+16.25. Executing OPT_REDUCE pass (consolidate $*mux and $reduce_* inputs).
+  Optimizing cells in module \om_block_b_exit_pool.
+Performed a total of 0 changes.
+
+16.26. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\om_block_b_exit_pool'.
+Removed a total of 0 cells.
+
+16.27. Executing OPT_DFF pass (perform DFF optimizations).
+Adding SRST signal on $auto$ff.cc:266:slice$448 ($_SDFF_PN0_) from module om_block_b_exit_pool (D = $auto$async2sync.cc:171:execute$151 [1], Q = $auto$async2sync.cc:171:execute$155 [1], rval = 1'0).
+Adding SRST signal on $auto$ff.cc:266:slice$447 ($_SDFF_PN0_) from module om_block_b_exit_pool (D = $auto$async2sync.cc:171:execute$151 [0], Q = $auto$async2sync.cc:171:execute$155 [0], rval = 1'0).
+
+16.28. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \om_block_b_exit_pool..
+Removed 2 unused cells and 0 unused wires.
+<suppressed ~2 debug messages>
+
+16.29. Executing OPT_EXPR pass (perform const folding).
+Optimizing module om_block_b_exit_pool.
+
+16.30. Rerunning OPT passes. (Maybe there is more to do..)
+
+16.31. Executing OPT_MUXTREE pass (detect dead branches in mux trees).
+Running muxtree optimizer on module \om_block_b_exit_pool..
+  Creating internal representation of mux trees.
+  No muxes found in this module.
+Removed 0 multiplexer ports.
+
+16.32. Executing OPT_REDUCE pass (consolidate $*mux and $reduce_* inputs).
+  Optimizing cells in module \om_block_b_exit_pool.
+Performed a total of 0 changes.
+
+16.33. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\om_block_b_exit_pool'.
+Removed a total of 0 cells.
+
+16.34. Executing OPT_DFF pass (perform DFF optimizations).
+
+16.35. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \om_block_b_exit_pool..
+
+16.36. Executing OPT_EXPR pass (perform const folding).
+Optimizing module om_block_b_exit_pool.
+
+16.37. Finished OPT passes. (There is nothing left to do.)
+
+17. Executing ABC pass (technology mapping using ABC).
+
+17.1. Extracting gate netlist of module `\om_block_b_exit_pool' to `<abc-temp-dir>/input.blif'..
+Extracted 1166 gates and 1485 wires to a netlist network with 317 inputs and 162 outputs.
+
+17.1.1. Executing ABC.
+Running ABC command: "<yosys-exe-dir>/yosys-abc" -s -f <abc-temp-dir>/abc.script 2>&1
+ABC: ABC command line: "source <abc-temp-dir>/abc.script".
+ABC: 
+ABC: + read_blif <abc-temp-dir>/input.blif 
+ABC: + read_library <abc-temp-dir>/stdcells.genlib 
+ABC: Entered genlib library with 10 gates from file "<abc-temp-dir>/stdcells.genlib".
+ABC: + strash 
+ABC: + &get -n 
+ABC: + &fraig -x 
+ABC: + &put 
+ABC: + scorr 
+ABC: Warning: The network is combinational (run "fraig" or "fraig_sweep").
+ABC: + dc2 
+ABC: + dretime 
+ABC: + strash 
+ABC: + &get -n 
+ABC: + &dch -f 
+ABC: + &nf 
+ABC: + &put 
+ABC: + write_blif <abc-temp-dir>/output.blif 
+
+17.1.2. Re-integrating ABC results.
+ABC RESULTS:               NOT cells:       38
+ABC RESULTS:               NOR cells:       24
+ABC RESULTS:                OR cells:       62
+ABC RESULTS:              NAND cells:      303
+ABC RESULTS:               AND cells:      357
+ABC RESULTS:               XOR cells:      200
+ABC RESULTS:        internal signals:     1006
+ABC RESULTS:           input signals:      317
+ABC RESULTS:          output signals:      162
+Removing temp directory.
+
+18. Executing OPT pass (performing simple optimizations).
+
+18.1. Executing OPT_EXPR pass (perform const folding).
+Optimizing module om_block_b_exit_pool.
+
+18.2. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\om_block_b_exit_pool'.
+Removed a total of 0 cells.
+
+18.3. Executing OPT_MUXTREE pass (detect dead branches in mux trees).
+Running muxtree optimizer on module \om_block_b_exit_pool..
+  Creating internal representation of mux trees.
+  No muxes found in this module.
+Removed 0 multiplexer ports.
+
+18.4. Executing OPT_REDUCE pass (consolidate $*mux and $reduce_* inputs).
+  Optimizing cells in module \om_block_b_exit_pool.
+Performed a total of 0 changes.
+
+18.5. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\om_block_b_exit_pool'.
+Removed a total of 0 cells.
+
+18.6. Executing OPT_DFF pass (perform DFF optimizations).
+
+18.7. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \om_block_b_exit_pool..
+Removed 0 unused cells and 611 unused wires.
+<suppressed ~3 debug messages>
+
+18.8. Executing OPT_EXPR pass (perform const folding).
+Optimizing module om_block_b_exit_pool.
+
+18.9. Rerunning OPT passes. (Maybe there is more to do..)
+
+18.10. Executing OPT_MUXTREE pass (detect dead branches in mux trees).
+Running muxtree optimizer on module \om_block_b_exit_pool..
+  Creating internal representation of mux trees.
+  No muxes found in this module.
+Removed 0 multiplexer ports.
+
+18.11. Executing OPT_REDUCE pass (consolidate $*mux and $reduce_* inputs).
+  Optimizing cells in module \om_block_b_exit_pool.
+Performed a total of 0 changes.
+
+18.12. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\om_block_b_exit_pool'.
+Removed a total of 0 cells.
+
+18.13. Executing OPT_DFF pass (perform DFF optimizations).
+
+18.14. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \om_block_b_exit_pool..
+
+18.15. Executing OPT_EXPR pass (perform const folding).
+Optimizing module om_block_b_exit_pool.
+
+18.16. Finished OPT passes. (There is nothing left to do.)
+
+19. Executing EQUIV_MAKE pass (creating equiv checking module).
+Presumably equivalent wires: admit_o_gold (\admit_o_gold), admit_o_gate (\admit_o_gate) -> admit_o
+Presumably equivalent wires: cap_tier_i_gold (\cap_tier_i_gold), cap_tier_i_gate (\cap_tier_i_gate) -> cap_tier_i
+Presumably equivalent wires: clk_gold (\clk_gold), clk_gate (\clk_gate) -> clk
+Presumably equivalent wires: cost_o_gold (\cost_o_gold), cost_o_gate (\cost_o_gate) -> cost_o
+Presumably equivalent wires: loss_bps_i_gold (\loss_bps_i_gold), loss_bps_i_gate (\loss_bps_i_gate) -> loss_bps_i
+Presumably equivalent wires: max_cost_i_gold (\max_cost_i_gold), max_cost_i_gate (\max_cost_i_gate) -> max_cost_i
+Presumably equivalent wires: max_loss_i_gold (\max_loss_i_gold), max_loss_i_gate (\max_loss_i_gate) -> max_loss_i
+Presumably equivalent wires: rst_n_gold (\rst_n_gold), rst_n_gate (\rst_n_gate) -> rst_n
+Presumably equivalent wires: rtt_us_i_gold (\rtt_us_i_gold), rtt_us_i_gate (\rtt_us_i_gate) -> rtt_us_i
+Presumably equivalent wires: s1_loss16_gold (\s1_loss16_gold), s1_loss16_gate ({ \s1_loss16_gate [31:4] 4'0000 }) -> s1_loss16
+  Skipping signal bit s1_loss16_gate [4]: undriven on gate side.
+  Skipping signal bit s1_loss16_gate [5]: undriven on gate side.
+  Skipping signal bit s1_loss16_gate [6]: undriven on gate side.
+  Skipping signal bit s1_loss16_gate [7]: undriven on gate side.
+  Skipping signal bit s1_loss16_gate [8]: undriven on gate side.
+  Skipping signal bit s1_loss16_gate [9]: undriven on gate side.
+  Skipping signal bit s1_loss16_gate [10]: undriven on gate side.
+  Skipping signal bit s1_loss16_gate [11]: undriven on gate side.
+  Skipping signal bit s1_loss16_gate [12]: undriven on gate side.
+  Skipping signal bit s1_loss16_gate [13]: undriven on gate side.
+  Skipping signal bit s1_loss16_gate [14]: undriven on gate side.
+  Skipping signal bit s1_loss16_gate [15]: undriven on gate side.
+  Skipping signal bit s1_loss16_gate [16]: undriven on gate side.
+  Skipping signal bit s1_loss16_gate [17]: undriven on gate side.
+  Skipping signal bit s1_loss16_gate [18]: undriven on gate side.
+  Skipping signal bit s1_loss16_gate [19]: undriven on gate side.
+  Skipping signal bit s1_loss16_gate [20]: undriven on gate side.
+  Skipping signal bit s1_loss16_gate [21]: undriven on gate side.
+  Skipping signal bit s1_loss16_gate [22]: undriven on gate side.
+  Skipping signal bit s1_loss16_gate [23]: undriven on gate side.
+  Skipping signal bit s1_loss16_gate [24]: undriven on gate side.
+  Skipping signal bit s1_loss16_gate [25]: undriven on gate side.
+  Skipping signal bit s1_loss16_gate [26]: undriven on gate side.
+  Skipping signal bit s1_loss16_gate [27]: undriven on gate side.
+  Skipping signal bit s1_loss16_gate [28]: undriven on gate side.
+  Skipping signal bit s1_loss16_gate [29]: undriven on gate side.
+  Skipping signal bit s1_loss16_gate [30]: undriven on gate side.
+  Skipping signal bit s1_loss16_gate [31]: undriven on gate side.
+Presumably equivalent wires: s1_pen_gold (\s1_pen_gold), s1_pen_gate ({ 18'000000000000000000 \s1_pen_gate [13] 2'00 \s1_pen_gate [13] \s1_pen_gate [13] \s1_pen_gate [8:7] \s1_pen_gate [7] \s1_pen_gate [7] \s1_pen_gate [8] 1'0 \s1_pen_gate [7] 2'00 }) -> s1_pen
+  Skipping signal bit s1_pen_gate [4]: undriven on gate side.
+  Skipping signal bit s1_pen_gate [8]: undriven on gate side.
+  Skipping signal bit s1_pen_gate [9]: undriven on gate side.
+  Skipping signal bit s1_pen_gate [10]: undriven on gate side.
+  Skipping signal bit s1_pen_gate [13]: undriven on gate side.
+Presumably equivalent wires: s1_rtt_gold (\s1_rtt_gold), s1_rtt_gate (\s1_rtt_gate) -> s1_rtt
+  Skipping signal bit s1_rtt_gate [0]: undriven on gate side.
+  Skipping signal bit s1_rtt_gate [1]: undriven on gate side.
+  Skipping signal bit s1_rtt_gate [2]: undriven on gate side.
+  Skipping signal bit s1_rtt_gate [3]: undriven on gate side.
+  Skipping signal bit s1_rtt_gate [4]: undriven on gate side.
+  Skipping signal bit s1_rtt_gate [5]: undriven on gate side.
+  Skipping signal bit s1_rtt_gate [6]: undriven on gate side.
+  Skipping signal bit s1_rtt_gate [7]: undriven on gate side.
+  Skipping signal bit s1_rtt_gate [8]: undriven on gate side.
+  Skipping signal bit s1_rtt_gate [9]: undriven on gate side.
+  Skipping signal bit s1_rtt_gate [10]: undriven on gate side.
+  Skipping signal bit s1_rtt_gate [11]: undriven on gate side.
+  Skipping signal bit s1_rtt_gate [12]: undriven on gate side.
+  Skipping signal bit s1_rtt_gate [13]: undriven on gate side.
+  Skipping signal bit s1_rtt_gate [14]: undriven on gate side.
+  Skipping signal bit s1_rtt_gate [15]: undriven on gate side.
+  Skipping signal bit s1_rtt_gate [16]: undriven on gate side.
+  Skipping signal bit s1_rtt_gate [17]: undriven on gate side.
+  Skipping signal bit s1_rtt_gate [18]: undriven on gate side.
+  Skipping signal bit s1_rtt_gate [19]: undriven on gate side.
+  Skipping signal bit s1_rtt_gate [20]: undriven on gate side.
+  Skipping signal bit s1_rtt_gate [21]: undriven on gate side.
+  Skipping signal bit s1_rtt_gate [22]: undriven on gate side.
+  Skipping signal bit s1_rtt_gate [23]: undriven on gate side.
+  Skipping signal bit s1_rtt_gate [24]: undriven on gate side.
+  Skipping signal bit s1_rtt_gate [25]: undriven on gate side.
+  Skipping signal bit s1_rtt_gate [26]: undriven on gate side.
+  Skipping signal bit s1_rtt_gate [27]: undriven on gate side.
+  Skipping signal bit s1_rtt_gate [28]: undriven on gate side.
+  Skipping signal bit s1_rtt_gate [29]: undriven on gate side.
+  Skipping signal bit s1_rtt_gate [30]: undriven on gate side.
+  Skipping signal bit s1_rtt_gate [31]: undriven on gate side.
+Presumably equivalent wires: s1_util4_gold (\s1_util4_gold), s1_util4_gate ({ \s1_util4_gate [31:2] 2'00 }) -> s1_util4
+  Skipping signal bit s1_util4_gate [2]: undriven on gate side.
+  Skipping signal bit s1_util4_gate [3]: undriven on gate side.
+  Skipping signal bit s1_util4_gate [4]: undriven on gate side.
+  Skipping signal bit s1_util4_gate [5]: undriven on gate side.
+  Skipping signal bit s1_util4_gate [6]: undriven on gate side.
+  Skipping signal bit s1_util4_gate [7]: undriven on gate side.
+  Skipping signal bit s1_util4_gate [8]: undriven on gate side.
+  Skipping signal bit s1_util4_gate [9]: undriven on gate side.
+  Skipping signal bit s1_util4_gate [10]: undriven on gate side.
+  Skipping signal bit s1_util4_gate [11]: undriven on gate side.
+  Skipping signal bit s1_util4_gate [12]: undriven on gate side.
+  Skipping signal bit s1_util4_gate [13]: undriven on gate side.
+  Skipping signal bit s1_util4_gate [14]: undriven on gate side.
+  Skipping signal bit s1_util4_gate [15]: undriven on gate side.
+  Skipping signal bit s1_util4_gate [16]: undriven on gate side.
+  Skipping signal bit s1_util4_gate [17]: undriven on gate side.
+  Skipping signal bit s1_util4_gate [18]: undriven on gate side.
+  Skipping signal bit s1_util4_gate [19]: undriven on gate side.
+  Skipping signal bit s1_util4_gate [20]: undriven on gate side.
+  Skipping signal bit s1_util4_gate [21]: undriven on gate side.
+  Skipping signal bit s1_util4_gate [22]: undriven on gate side.
+  Skipping signal bit s1_util4_gate [23]: undriven on gate side.
+  Skipping signal bit s1_util4_gate [24]: undriven on gate side.
+  Skipping signal bit s1_util4_gate [25]: undriven on gate side.
+  Skipping signal bit s1_util4_gate [26]: undriven on gate side.
+  Skipping signal bit s1_util4_gate [27]: undriven on gate side.
+  Skipping signal bit s1_util4_gate [28]: undriven on gate side.
+  Skipping signal bit s1_util4_gate [29]: undriven on gate side.
+  Skipping signal bit s1_util4_gate [30]: undriven on gate side.
+  Skipping signal bit s1_util4_gate [31]: undriven on gate side.
+Presumably equivalent wires: s2_sum_a_gold (\s2_sum_a_gold), s2_sum_a_gate (\s2_sum_a_gate) -> s2_sum_a
+  Skipping signal bit s2_sum_a_gate [0]: undriven on gate side.
+  Skipping signal bit s2_sum_a_gate [1]: undriven on gate side.
+  Skipping signal bit s2_sum_a_gate [2]: undriven on gate side.
+  Skipping signal bit s2_sum_a_gate [3]: undriven on gate side.
+  Skipping signal bit s2_sum_a_gate [4]: undriven on gate side.
+  Skipping signal bit s2_sum_a_gate [5]: undriven on gate side.
+  Skipping signal bit s2_sum_a_gate [6]: undriven on gate side.
+  Skipping signal bit s2_sum_a_gate [7]: undriven on gate side.
+  Skipping signal bit s2_sum_a_gate [8]: undriven on gate side.
+  Skipping signal bit s2_sum_a_gate [9]: undriven on gate side.
+  Skipping signal bit s2_sum_a_gate [10]: undriven on gate side.
+  Skipping signal bit s2_sum_a_gate [11]: undriven on gate side.
+  Skipping signal bit s2_sum_a_gate [12]: undriven on gate side.
+  Skipping signal bit s2_sum_a_gate [13]: undriven on gate side.
+  Skipping signal bit s2_sum_a_gate [14]: undriven on gate side.
+  Skipping signal bit s2_sum_a_gate [15]: undriven on gate side.
+  Skipping signal bit s2_sum_a_gate [16]: undriven on gate side.
+  Skipping signal bit s2_sum_a_gate [17]: undriven on gate side.
+  Skipping signal bit s2_sum_a_gate [18]: undriven on gate side.
+  Skipping signal bit s2_sum_a_gate [19]: undriven on gate side.
+  Skipping signal bit s2_sum_a_gate [20]: undriven on gate side.
+  Skipping signal bit s2_sum_a_gate [21]: undriven on gate side.
+  Skipping signal bit s2_sum_a_gate [22]: undriven on gate side.
+  Skipping signal bit s2_sum_a_gate [23]: undriven on gate side.
+  Skipping signal bit s2_sum_a_gate [24]: undriven on gate side.
+  Skipping signal bit s2_sum_a_gate [25]: undriven on gate side.
+  Skipping signal bit s2_sum_a_gate [26]: undriven on gate side.
+  Skipping signal bit s2_sum_a_gate [27]: undriven on gate side.
+  Skipping signal bit s2_sum_a_gate [28]: undriven on gate side.
+  Skipping signal bit s2_sum_a_gate [29]: undriven on gate side.
+  Skipping signal bit s2_sum_a_gate [30]: undriven on gate side.
+  Skipping signal bit s2_sum_a_gate [31]: undriven on gate side.
+Presumably equivalent wires: s2_sum_b_gold (\s2_sum_b_gold), s2_sum_b_gate ({ \s2_sum_b_gate [31:4] 1'0 \s2_sum_b_gate [2] 2'00 }) -> s2_sum_b
+  Skipping signal bit s2_sum_b_gate [2]: undriven on gate side.
+  Skipping signal bit s2_sum_b_gate [4]: undriven on gate side.
+  Skipping signal bit s2_sum_b_gate [5]: undriven on gate side.
+  Skipping signal bit s2_sum_b_gate [6]: undriven on gate side.
+  Skipping signal bit s2_sum_b_gate [7]: undriven on gate side.
+  Skipping signal bit s2_sum_b_gate [8]: undriven on gate side.
+  Skipping signal bit s2_sum_b_gate [9]: undriven on gate side.
+  Skipping signal bit s2_sum_b_gate [10]: undriven on gate side.
+  Skipping signal bit s2_sum_b_gate [11]: undriven on gate side.
+  Skipping signal bit s2_sum_b_gate [12]: undriven on gate side.
+  Skipping signal bit s2_sum_b_gate [13]: undriven on gate side.
+  Skipping signal bit s2_sum_b_gate [14]: undriven on gate side.
+  Skipping signal bit s2_sum_b_gate [15]: undriven on gate side.
+  Skipping signal bit s2_sum_b_gate [16]: undriven on gate side.
+  Skipping signal bit s2_sum_b_gate [17]: undriven on gate side.
+  Skipping signal bit s2_sum_b_gate [18]: undriven on gate side.
+  Skipping signal bit s2_sum_b_gate [19]: undriven on gate side.
+  Skipping signal bit s2_sum_b_gate [20]: undriven on gate side.
+  Skipping signal bit s2_sum_b_gate [21]: undriven on gate side.
+  Skipping signal bit s2_sum_b_gate [22]: undriven on gate side.
+  Skipping signal bit s2_sum_b_gate [23]: undriven on gate side.
+  Skipping signal bit s2_sum_b_gate [24]: undriven on gate side.
+  Skipping signal bit s2_sum_b_gate [25]: undriven on gate side.
+  Skipping signal bit s2_sum_b_gate [26]: undriven on gate side.
+  Skipping signal bit s2_sum_b_gate [27]: undriven on gate side.
+  Skipping signal bit s2_sum_b_gate [28]: undriven on gate side.
+  Skipping signal bit s2_sum_b_gate [29]: undriven on gate side.
+  Skipping signal bit s2_sum_b_gate [30]: undriven on gate side.
+  Skipping signal bit s2_sum_b_gate [31]: undriven on gate side.
+Presumably equivalent wires: s3_cost_gold (\s3_cost_gold), s3_cost_gate (\s3_cost_gate) -> s3_cost
+Presumably equivalent wires: s3_v_gold (\s3_v_gold), s3_v_gate (\s3_v_gate) -> s3_v
+Presumably equivalent wires: util_bps_i_gold (\util_bps_i_gold), util_bps_i_gate (\util_bps_i_gate) -> util_bps_i
+Presumably equivalent wires: valid_in_gold (\valid_in_gold), valid_in_gate (\valid_in_gate) -> valid_in
+Presumably equivalent wires: valid_out_gold (\valid_out_gold), valid_out_gate (\valid_out_gate) -> valid_out
+Changing input B of cell $abc$2789$auto$blifparse.cc:386:parse_blif$2975_gate ($_OR_): \s3_cost_gate [31] -> \s3_cost [31]
+Changing input B of cell $abc$2789$auto$blifparse.cc:386:parse_blif$2982_gate ($_OR_): \s3_cost_gate [29] -> \s3_cost [29]
+Changing input B of cell $abc$2789$auto$blifparse.cc:386:parse_blif$2983_gate ($_XOR_): \s3_cost_gate [29] -> \s3_cost [29]
+Changing input B of cell $abc$2789$auto$blifparse.cc:386:parse_blif$2986_gate ($_NOR_): \s3_cost_gate [28] -> \s3_cost [28]
+Changing input B of cell $abc$2789$auto$blifparse.cc:386:parse_blif$2989_gate ($_XOR_): \s3_cost_gate [28] -> \s3_cost [28]
+Changing input B of cell $abc$2789$auto$blifparse.cc:386:parse_blif$2993_gate ($_OR_): \s3_cost_gate [27] -> \s3_cost [27]
+Changing input B of cell $abc$2789$auto$blifparse.cc:386:parse_blif$2996_gate ($_NOR_): \s3_cost_gate [26] -> \s3_cost [26]
+Changing input B of cell $abc$2789$auto$blifparse.cc:386:parse_blif$2999_gate ($_OR_): \s3_cost_gate [25] -> \s3_cost [25]
+Changing input B of cell $abc$2789$auto$blifparse.cc:386:parse_blif$3002_gate ($_NOR_): \s3_cost_gate [24] -> \s3_cost [24]
+Changing input B of cell $abc$2789$auto$blifparse.cc:386:parse_blif$3003_gate ($_XOR_): \s3_cost_gate [25] -> \s3_cost [25]
+Changing input B of cell $abc$2789$auto$blifparse.cc:386:parse_blif$3006_gate ($_XOR_): \s3_cost_gate [27] -> \s3_cost [27]
+Changing input B of cell $abc$2789$auto$blifparse.cc:386:parse_blif$3007_gate ($_XOR_): \s3_cost_gate [26] -> \s3_cost [26]
+Changing input B of cell $abc$2789$auto$blifparse.cc:386:parse_blif$3013_gate ($_XOR_): \s3_cost_gate [31] -> \s3_cost [31]
+Changing input B of cell $abc$2789$auto$blifparse.cc:386:parse_blif$3023_gate ($_XOR_): \s3_cost_gate [24] -> \s3_cost [24]
+Changing input B of cell $abc$2789$auto$blifparse.cc:386:parse_blif$3029_gate ($_OR_): \s3_cost_gate [23] -> \s3_cost [23]
+Changing input B of cell $abc$2789$auto$blifparse.cc:386:parse_blif$3036_gate ($_OR_): \s3_cost_gate [21] -> \s3_cost [21]
+Changing input B of cell $abc$2789$auto$blifparse.cc:386:parse_blif$3037_gate ($_XOR_): \s3_cost_gate [21] -> \s3_cost [21]
+Changing input B of cell $abc$2789$auto$blifparse.cc:386:parse_blif$3040_gate ($_NOR_): \s3_cost_gate [20] -> \s3_cost [20]
+Changing input B of cell $abc$2789$auto$blifparse.cc:386:parse_blif$3043_gate ($_XOR_): \s3_cost_gate [20] -> \s3_cost [20]
+Changing input B of cell $abc$2789$auto$blifparse.cc:386:parse_blif$3047_gate ($_OR_): \s3_cost_gate [19] -> \s3_cost [19]
+Changing input B of cell $abc$2789$auto$blifparse.cc:386:parse_blif$3054_gate ($_OR_): \s3_cost_gate [17] -> \s3_cost [17]
+Changing input B of cell $abc$2789$auto$blifparse.cc:386:parse_blif$3057_gate ($_NOR_): \s3_cost_gate [16] -> \s3_cost [16]
+Changing input B of cell $abc$2789$auto$blifparse.cc:386:parse_blif$3058_gate ($_XOR_): \s3_cost_gate [17] -> \s3_cost [17]
+Changing input B of cell $abc$2789$auto$blifparse.cc:386:parse_blif$3061_gate ($_XOR_): \s3_cost_gate [19] -> \s3_cost [19]
+Changing input B of cell $abc$2789$auto$blifparse.cc:386:parse_blif$3068_gate ($_XOR_): \s3_cost_gate [23] -> \s3_cost [23]
+Changing input B of cell $abc$2789$auto$blifparse.cc:386:parse_blif$3080_gate ($_OR_): \s3_cost_gate [7] -> \s3_cost [7]
+Changing input B of cell $abc$2789$auto$blifparse.cc:386:parse_blif$3081_gate ($_NAND_): \s3_cost_gate [7] -> \s3_cost [7]
+Changing input B of cell $abc$2789$auto$blifparse.cc:386:parse_blif$3084_gate ($_OR_): \s3_cost_gate [6] -> \s3_cost [6]
+Changing input B of cell $abc$2789$auto$blifparse.cc:386:parse_blif$3085_gate ($_NAND_): \s3_cost_gate [6] -> \s3_cost [6]
+Changing input B of cell $abc$2789$auto$blifparse.cc:386:parse_blif$3088_gate ($_OR_): \s3_cost_gate [5] -> \s3_cost [5]
+Changing input B of cell $abc$2789$auto$blifparse.cc:386:parse_blif$3089_gate ($_NAND_): \s3_cost_gate [5] -> \s3_cost [5]
+Changing input B of cell $abc$2789$auto$blifparse.cc:386:parse_blif$3092_gate ($_OR_): \s3_cost_gate [4] -> \s3_cost [4]
+Changing input B of cell $abc$2789$auto$blifparse.cc:386:parse_blif$3093_gate ($_NAND_): \s3_cost_gate [4] -> \s3_cost [4]
+Changing input B of cell $abc$2789$auto$blifparse.cc:386:parse_blif$3096_gate ($_OR_): \s3_cost_gate [3] -> \s3_cost [3]
+Changing input B of cell $abc$2789$auto$blifparse.cc:386:parse_blif$3097_gate ($_NAND_): \s3_cost_gate [3] -> \s3_cost [3]
+Changing input B of cell $abc$2789$auto$blifparse.cc:386:parse_blif$3100_gate ($_OR_): \s3_cost_gate [2] -> \s3_cost [2]
+Changing input B of cell $abc$2789$auto$blifparse.cc:386:parse_blif$3103_gate ($_OR_): \s3_cost_gate [1] -> \s3_cost [1]
+Changing input B of cell $abc$2789$auto$blifparse.cc:386:parse_blif$3105_gate ($_NAND_): \s3_cost_gate [0] -> \s3_cost [0]
+Changing input B of cell $abc$2789$auto$blifparse.cc:386:parse_blif$3106_gate ($_NAND_): \s3_cost_gate [1] -> \s3_cost [1]
+Changing input B of cell $abc$2789$auto$blifparse.cc:386:parse_blif$3109_gate ($_NAND_): \s3_cost_gate [2] -> \s3_cost [2]
+Changing input B of cell $abc$2789$auto$blifparse.cc:386:parse_blif$3124_gate ($_OR_): \s3_cost_gate [11] -> \s3_cost [11]
+Changing input B of cell $abc$2789$auto$blifparse.cc:386:parse_blif$3125_gate ($_XOR_): \s3_cost_gate [11] -> \s3_cost [11]
+Changing input B of cell $abc$2789$auto$blifparse.cc:386:parse_blif$3128_gate ($_NOR_): \s3_cost_gate [10] -> \s3_cost [10]
+Changing input B of cell $abc$2789$auto$blifparse.cc:386:parse_blif$3129_gate ($_XOR_): \s3_cost_gate [10] -> \s3_cost [10]
+Changing input B of cell $abc$2789$auto$blifparse.cc:386:parse_blif$3133_gate ($_OR_): \s3_cost_gate [9] -> \s3_cost [9]
+Changing input B of cell $abc$2789$auto$blifparse.cc:386:parse_blif$3134_gate ($_XOR_): \s3_cost_gate [9] -> \s3_cost [9]
+Changing input B of cell $abc$2789$auto$blifparse.cc:386:parse_blif$3137_gate ($_NOR_): \s3_cost_gate [8] -> \s3_cost [8]
+Changing input B of cell $abc$2789$auto$blifparse.cc:386:parse_blif$3138_gate ($_XOR_): \s3_cost_gate [8] -> \s3_cost [8]
+Changing input B of cell $abc$2789$auto$blifparse.cc:386:parse_blif$3151_gate ($_OR_): \s3_cost_gate [15] -> \s3_cost [15]
+Changing input B of cell $abc$2789$auto$blifparse.cc:386:parse_blif$3152_gate ($_XOR_): \s3_cost_gate [15] -> \s3_cost [15]
+Changing input B of cell $abc$2789$auto$blifparse.cc:386:parse_blif$3155_gate ($_NOR_): \s3_cost_gate [14] -> \s3_cost [14]
+Changing input B of cell $abc$2789$auto$blifparse.cc:386:parse_blif$3156_gate ($_XOR_): \s3_cost_gate [14] -> \s3_cost [14]
+Changing input B of cell $abc$2789$auto$blifparse.cc:386:parse_blif$3160_gate ($_OR_): \s3_cost_gate [13] -> \s3_cost [13]
+Changing input B of cell $abc$2789$auto$blifparse.cc:386:parse_blif$3161_gate ($_XOR_): \s3_cost_gate [13] -> \s3_cost [13]
+Changing input B of cell $abc$2789$auto$blifparse.cc:386:parse_blif$3164_gate ($_NOR_): \s3_cost_gate [12] -> \s3_cost [12]
+Changing input B of cell $abc$2789$auto$blifparse.cc:386:parse_blif$3165_gate ($_XOR_): \s3_cost_gate [12] -> \s3_cost [12]
+Changing input B of cell $abc$2789$auto$blifparse.cc:386:parse_blif$3176_gate ($_XOR_): \s3_cost_gate [16] -> \s3_cost [16]
+Changing input B of cell $abc$2789$auto$blifparse.cc:386:parse_blif$3184_gate ($_AND_): \s3_v_gate -> \s3_v
+Changing input A of cell $abc$2789$auto$blifparse.cc:386:parse_blif$3226_gate ($_NAND_): \s1_pen_gate [7] -> \s1_pen [7]
+Changing input A of cell $abc$2789$auto$blifparse.cc:386:parse_blif$3227_gate ($_XOR_): \s1_pen_gate [7] -> \s1_pen [7]
+Changing input A of cell $abc$2789$auto$blifparse.cc:386:parse_blif$3232_gate ($_NAND_): \s1_pen_gate [7] -> \s1_pen [7]
+Changing input A of cell $abc$2789$auto$blifparse.cc:386:parse_blif$3233_gate ($_XOR_): \s1_pen_gate [7] -> \s1_pen [7]
+Changing input A of cell $abc$2789$auto$blifparse.cc:386:parse_blif$3239_gate ($_NAND_): \s1_pen_gate [7] -> \s1_pen [7]
+Changing input A of cell $abc$2789$auto$blifparse.cc:386:parse_blif$3240_gate ($_XOR_): \s1_pen_gate [7] -> \s1_pen [7]
+Changing input D of cell $auto$ff.cc:266:slice$382_gate ($_SDFF_PN0_): \s3_v_gate -> \s3_v
+Changing input D of cell $auto$ff.cc:266:slice$383_gate ($_SDFF_PN0_): \s3_cost_gate [0] -> \s3_cost [0]
+Changing input D of cell $auto$ff.cc:266:slice$384_gate ($_SDFF_PN0_): \s3_cost_gate [1] -> \s3_cost [1]
+Changing input D of cell $auto$ff.cc:266:slice$385_gate ($_SDFF_PN0_): \s3_cost_gate [2] -> \s3_cost [2]
+Changing input D of cell $auto$ff.cc:266:slice$386_gate ($_SDFF_PN0_): \s3_cost_gate [3] -> \s3_cost [3]
+Changing input D of cell $auto$ff.cc:266:slice$387_gate ($_SDFF_PN0_): \s3_cost_gate [4] -> \s3_cost [4]
+Changing input D of cell $auto$ff.cc:266:slice$388_gate ($_SDFF_PN0_): \s3_cost_gate [5] -> \s3_cost [5]
+Changing input D of cell $auto$ff.cc:266:slice$389_gate ($_SDFF_PN0_): \s3_cost_gate [6] -> \s3_cost [6]
+Changing input D of cell $auto$ff.cc:266:slice$390_gate ($_SDFF_PN0_): \s3_cost_gate [7] -> \s3_cost [7]
+Changing input D of cell $auto$ff.cc:266:slice$391_gate ($_SDFF_PN0_): \s3_cost_gate [8] -> \s3_cost [8]
+Changing input D of cell $auto$ff.cc:266:slice$392_gate ($_SDFF_PN0_): \s3_cost_gate [9] -> \s3_cost [9]
+Changing input D of cell $auto$ff.cc:266:slice$393_gate ($_SDFF_PN0_): \s3_cost_gate [10] -> \s3_cost [10]
+Changing input D of cell $auto$ff.cc:266:slice$394_gate ($_SDFF_PN0_): \s3_cost_gate [11] -> \s3_cost [11]
+Changing input D of cell $auto$ff.cc:266:slice$395_gate ($_SDFF_PN0_): \s3_cost_gate [12] -> \s3_cost [12]
+Changing input D of cell $auto$ff.cc:266:slice$396_gate ($_SDFF_PN0_): \s3_cost_gate [13] -> \s3_cost [13]
+Changing input D of cell $auto$ff.cc:266:slice$397_gate ($_SDFF_PN0_): \s3_cost_gate [14] -> \s3_cost [14]
+Changing input D of cell $auto$ff.cc:266:slice$398_gate ($_SDFF_PN0_): \s3_cost_gate [15] -> \s3_cost [15]
+Changing input D of cell $auto$ff.cc:266:slice$399_gate ($_SDFF_PN0_): \s3_cost_gate [16] -> \s3_cost [16]
+Changing input D of cell $auto$ff.cc:266:slice$400_gate ($_SDFF_PN0_): \s3_cost_gate [17] -> \s3_cost [17]
+Changing input D of cell $auto$ff.cc:266:slice$401_gate ($_SDFF_PN0_): \s3_cost_gate [18] -> \s3_cost [18]
+Changing input D of cell $auto$ff.cc:266:slice$402_gate ($_SDFF_PN0_): \s3_cost_gate [19] -> \s3_cost [19]
+Changing input D of cell $auto$ff.cc:266:slice$403_gate ($_SDFF_PN0_): \s3_cost_gate [20] -> \s3_cost [20]
+Changing input D of cell $auto$ff.cc:266:slice$404_gate ($_SDFF_PN0_): \s3_cost_gate [21] -> \s3_cost [21]
+Changing input D of cell $auto$ff.cc:266:slice$405_gate ($_SDFF_PN0_): \s3_cost_gate [22] -> \s3_cost [22]
+Changing input D of cell $auto$ff.cc:266:slice$406_gate ($_SDFF_PN0_): \s3_cost_gate [23] -> \s3_cost [23]
+Changing input D of cell $auto$ff.cc:266:slice$407_gate ($_SDFF_PN0_): \s3_cost_gate [24] -> \s3_cost [24]
+Changing input D of cell $auto$ff.cc:266:slice$408_gate ($_SDFF_PN0_): \s3_cost_gate [25] -> \s3_cost [25]
+Changing input D of cell $auto$ff.cc:266:slice$409_gate ($_SDFF_PN0_): \s3_cost_gate [26] -> \s3_cost [26]
+Changing input D of cell $auto$ff.cc:266:slice$410_gate ($_SDFF_PN0_): \s3_cost_gate [27] -> \s3_cost [27]
+Changing input D of cell $auto$ff.cc:266:slice$411_gate ($_SDFF_PN0_): \s3_cost_gate [28] -> \s3_cost [28]
+Changing input D of cell $auto$ff.cc:266:slice$412_gate ($_SDFF_PN0_): \s3_cost_gate [29] -> \s3_cost [29]
+Changing input D of cell $auto$ff.cc:266:slice$413_gate ($_SDFF_PN0_): \s3_cost_gate [30] -> \s3_cost [30]
+Changing input D of cell $auto$ff.cc:266:slice$414_gate ($_SDFF_PN0_): \s3_cost_gate [31] -> \s3_cost [31]
+Changing input D of cell $auto$ff.cc:266:slice$514_gate ($_SDFF_PN0_): \s1_pen_gate [7] -> \s1_pen [7]
+Changing input A of cell $add$rtl/om_block_b_exit_pool.v:46$11_gold ($add): \s1_loss16_gold -> { \s1_loss16_gold [31:4] \s1_loss16 [3:0] }
+Changing input B of cell $add$rtl/om_block_b_exit_pool.v:46$11_gold ($add): \s1_pen_gold -> { \s1_pen [31:14] \s1_pen_gold [13] \s1_pen [12:11] \s1_pen_gold [10:8] \s1_pen [7:5] \s1_pen_gold [4] \s1_pen [3:0] }
+Changing input B of cell $add$rtl/om_block_b_exit_pool.v:59$14_gold ($add): \s2_sum_b_gold -> { \s2_sum_b_gold [31:4] \s2_sum_b [3] \s2_sum_b_gold [2] \s2_sum_b [1:0] }
+Changing input A of cell $le$rtl/om_block_b_exit_pool.v:70$18_gold ($le): \s3_cost_gold -> \s3_cost
+Changing input A of cell $logic_and$rtl/om_block_b_exit_pool.v:70$17_gold ($logic_and): \s3_v_gold -> \s3_v
+Changing input D of cell $procdff$20_gold ($sdff): \s3_v_gold -> \s3_v
+Changing input D of cell $procdff$21_gold ($sdff): \s3_cost_gold -> \s3_cost
+Changing input B of cell $add$rtl/om_block_b_exit_pool.v:45$10_gold ($add): \s1_util4_gold -> { \s1_util4_gold [31:2] \s1_util4 [1:0] }
+Setting undriven nets to undef: \s1_rtt
+Setting undriven nets to undef: \s1_util4 [31:2]
+Setting undriven nets to undef: \s1_loss16 [31:4]
+Setting undriven nets to undef: \s1_pen [4]
+Setting undriven nets to undef: \s1_pen [10:8]
+Setting undriven nets to undef: \s1_pen [13]
+Setting undriven nets to undef: \s2_sum_a
+Setting undriven nets to undef: \s2_sum_b [2]
+Setting undriven nets to undef: \s2_sum_b [31:4]
+Setting undriven nets to undef: $0\s1_pen[31:0]_gate [7]
+Setting undriven nets to undef: $techmap$add$rtl/om_block_b_exit_pool.v:45$100.$auto$alumacc.cc:485:replace_alu$377.X_gate [31:3]
+Setting undriven nets to undef: $techmap$add$rtl/om_block_b_exit_pool.v:46$101.$auto$alumacc.cc:485:replace_alu$377.X_gate [10:5]
+Setting undriven nets to undef: $techmap$add$rtl/om_block_b_exit_pool.v:46$101.$auto$alumacc.cc:485:replace_alu$377.X_gate [13]
+Setting undriven nets to undef: $techmap$add$rtl/om_block_b_exit_pool.v:59$104.$auto$alumacc.cc:485:replace_alu$377.X_gate [31:4]
+Setting undriven nets to undef: \s1_loss16_gate [31:4]
+Setting undriven nets to undef: \s1_pen_gate [8]
+Setting undriven nets to undef: \s1_pen_gate [13]
+Setting undriven nets to undef: \s1_rtt_gate
+Setting undriven nets to undef: \s1_util4_gate [31:2]
+Setting undriven nets to undef: \s2_sum_a_gate
+Setting undriven nets to undef: \s2_sum_b_gate [2]
+Setting undriven nets to undef: \s2_sum_b_gate [31:4]
+
+20. Executing PREP pass.
+
+20.1. Executing HIERARCHY pass (managing design hierarchy).
+
+20.1.1. Analyzing design hierarchy..
+Top module:  \equiv
+
+20.1.2. Analyzing design hierarchy..
+Top module:  \equiv
+Removing unused module `\gate'.
+Removing unused module `\gold'.
+Removed 2 unused modules.
+
+20.2. Executing PROC pass (convert processes to netlists).
+
+20.2.1. Executing PROC_CLEAN pass (remove empty switches from decision trees).
+Cleaned up 0 empty switches.
+
+20.2.2. Executing PROC_RMDEAD pass (remove dead branches from decision trees).
+Removed a total of 0 dead cases.
+
+20.2.3. Executing PROC_PRUNE pass (remove redundant assignments in processes).
+Removed 0 redundant assignments.
+Promoted 0 assignments to connections.
+
+20.2.4. Executing PROC_INIT pass (extract init attributes).
+
+20.2.5. Executing PROC_ARST pass (detect async resets in processes).
+
+20.2.6. Executing PROC_ROM pass (convert switches to ROMs).
+Converted 0 switches.
+
+20.2.7. Executing PROC_MUX pass (convert decision trees to multiplexers).
+
+20.2.8. Executing PROC_DLATCH pass (convert process syncs to latches).
+
+20.2.9. Executing PROC_DFF pass (convert process syncs to FFs).
+
+20.2.10. Executing PROC_MEMWR pass (convert process memory writes to cells).
+
+20.2.11. Executing PROC_CLEAN pass (remove empty switches from decision trees).
+Cleaned up 0 empty switches.
+
+20.2.12. Executing OPT_EXPR pass (perform const folding).
+Optimizing module equiv.
+
+20.3. Executing OPT_EXPR pass (perform const folding).
+Optimizing module equiv.
+
+20.4. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \equiv..
+
+20.5. Executing CHECK pass (checking for obvious problems).
+Checking module equiv...
+Found and reported 0 problems.
+
+20.6. Executing OPT pass (performing simple optimizations).
+
+20.6.1. Executing OPT_EXPR pass (perform const folding).
+Optimizing module equiv.
+
+20.6.2. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\equiv'.
+Removed a total of 0 cells.
+
+20.6.3. Executing OPT_MUXTREE pass (detect dead branches in mux trees).
+Running muxtree optimizer on module \equiv..
+  Creating internal representation of mux trees.
+  Evaluating internal representation of mux trees.
+  Analyzing evaluation results.
+Removed 0 multiplexer ports.
+<suppressed ~15 debug messages>
+
+20.6.4. Executing OPT_REDUCE pass (consolidate $*mux and $reduce_* inputs).
+  Optimizing cells in module \equiv.
+Performed a total of 0 changes.
+
+20.6.5. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\equiv'.
+Removed a total of 0 cells.
+
+20.6.6. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \equiv..
+
+20.6.7. Executing OPT_EXPR pass (perform const folding).
+Optimizing module equiv.
+
+20.6.8. Finished OPT passes. (There is nothing left to do.)
+
+20.7. Executing WREDUCE pass (reducing word size of cells).
+Removed top 1 bits (of 2) from port B of cell equiv.$eq$rtl/om_block_b_exit_pool.v:31$4_gold ($eq).
+Removed top 23 bits (of 32) from mux cell equiv.$ternary$rtl/om_block_b_exit_pool.v:31$5_gold ($mux).
+Removed top 18 bits (of 32) from mux cell equiv.$ternary$rtl/om_block_b_exit_pool.v:31$6_gold ($mux).
+Removed top 18 bits (of 32) from wire equiv.$0\s1_pen[31:0]_gate.
+Removed top 18 bits (of 32) from wire equiv.$0\s1_pen[31:0]_gold.
+Removed top 23 bits (of 32) from wire equiv.$ternary$rtl/om_block_b_exit_pool.v:31$5_Y_gold.
+Removed top 28 bits (of 32) from wire equiv.s1_loss16.
+Removed top 24 bits (of 32) from wire equiv.s1_pen_gate.
+Removed top 30 bits (of 32) from wire equiv.s1_util4.
+Removed top 28 bits (of 32) from wire equiv.s2_sum_b.
+
+20.8. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \equiv..
+Removed 0 unused cells and 7 unused wires.
+<suppressed ~1 debug messages>
+
+20.9. Executing MEMORY_COLLECT pass (generating $mem cells).
+
+20.10. Executing OPT pass (performing simple optimizations).
+
+20.10.1. Executing OPT_EXPR pass (perform const folding).
+Optimizing module equiv.
+
+20.10.2. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\equiv'.
+Removed a total of 0 cells.
+
+20.10.3. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \equiv..
+
+20.10.4. Finished fast OPT passes.
+
+20.11. Printing statistics.
+
+=== equiv ===
+
+   Number of wires:               1185
+   Number of wire bits:           3119
+   Number of public wires:          62
+   Number of public wire bits:    1195
+   Number of memories:               0
+   Number of memory bits:            0
+   Number of processes:              0
+   Number of cells:               1455
+     $_AND_                        357
+     $_NAND_                       303
+     $_NOR_                         24
+     $_NOT_                         38
+     $_OR_                          62
+     $_SDFF_PN0_                   321
+     $_SDFF_PP0_                     1
+     $_XOR_                        200
+     $add                            3
+     $eq                             1
+     $equiv                        103
+     $le                             2
+     $logic_and                      2
+     $logic_not                      1
+     $mux                           15
+     $not                            1
+     $reduce_or                      1
+     $sdff                          20
+
+20.12. Executing CHECK pass (checking for obvious problems).
+Checking module equiv...
+Found and reported 0 problems.
+
+21. Executing EQUIV_SIMPLE pass.
+Found 103 unproven $equiv cells (9 groups) in equiv:
+  Trying to prove $equiv for \valid_out: failed.
+ Grouping SAT models for \cost_o:
+  Trying to prove $equiv for \cost_o [0]: failed.
+  Trying to prove $equiv for \cost_o [1]: failed.
+  Trying to prove $equiv for \cost_o [2]: failed.
+  Trying to prove $equiv for \cost_o [3]: failed.
+  Trying to prove $equiv for \cost_o [4]: failed.
+  Trying to prove $equiv for \cost_o [5]: failed.
+  Trying to prove $equiv for \cost_o [6]: failed.
+  Trying to prove $equiv for \cost_o [7]: failed.
+  Trying to prove $equiv for \cost_o [8]: failed.
+  Trying to prove $equiv for \cost_o [9]: failed.
+  Trying to prove $equiv for \cost_o [10]: failed.
+  Trying to prove $equiv for \cost_o [11]: failed.
+  Trying to prove $equiv for \cost_o [12]: failed.
+  Trying to prove $equiv for \cost_o [13]: failed.
+  Trying to prove $equiv for \cost_o [14]: failed.
+  Trying to prove $equiv for \cost_o [15]: failed.
+  Trying to prove $equiv for \cost_o [16]: failed.
+  Trying to prove $equiv for \cost_o [17]: failed.
+  Trying to prove $equiv for \cost_o [18]: failed.
+  Trying to prove $equiv for \cost_o [19]: failed.
+  Trying to prove $equiv for \cost_o [20]: failed.
+  Trying to prove $equiv for \cost_o [21]: failed.
+  Trying to prove $equiv for \cost_o [22]: failed.
+  Trying to prove $equiv for \cost_o [23]: failed.
+  Trying to prove $equiv for \cost_o [24]: failed.
+  Trying to prove $equiv for \cost_o [25]: failed.
+  Trying to prove $equiv for \cost_o [26]: failed.
+  Trying to prove $equiv for \cost_o [27]: failed.
+  Trying to prove $equiv for \cost_o [28]: failed.
+  Trying to prove $equiv for \cost_o [29]: failed.
+  Trying to prove $equiv for \cost_o [30]: failed.
+  Trying to prove $equiv for \cost_o [31]: failed.
+  Trying to prove $equiv for \admit_o: failed.
+ Grouping SAT models for \s1_util4:
+  Trying to prove $equiv for \s1_util4 [0]: success!
+  Trying to prove $equiv for \s1_util4 [1]: success!
+ Grouping SAT models for \s1_loss16:
+  Trying to prove $equiv for \s1_loss16 [0]: success!
+  Trying to prove $equiv for \s1_loss16 [1]: success!
+  Trying to prove $equiv for \s1_loss16 [2]: success!
+  Trying to prove $equiv for \s1_loss16 [3]: success!
+ Grouping SAT models for { \s1_pen [31:14] \s1_pen [12:11] \s1_pen [7:5] \s1_pen [3:0] }:
+  Trying to prove $equiv for \s1_pen [0]: failed.
+  Trying to prove $equiv for \s1_pen [1]: failed.
+  Trying to prove $equiv for \s1_pen [2]: failed.
+  Trying to prove $equiv for \s1_pen [3]: failed.
+  Trying to prove $equiv for \s1_pen [5]: failed.
+  Trying to prove $equiv for \s1_pen [6]: failed.
+  Trying to prove $equiv for \s1_pen [7]: failed.
+  Trying to prove $equiv for \s1_pen [11]: failed.
+  Trying to prove $equiv for \s1_pen [12]: failed.
+  Trying to prove $equiv for \s1_pen [14]: failed.
+  Trying to prove $equiv for \s1_pen [15]: failed.
+  Trying to prove $equiv for \s1_pen [16]: failed.
+  Trying to prove $equiv for \s1_pen [17]: failed.
+  Trying to prove $equiv for \s1_pen [18]: failed.
+  Trying to prove $equiv for \s1_pen [19]: failed.
+  Trying to prove $equiv for \s1_pen [20]: failed.
+  Trying to prove $equiv for \s1_pen [21]: failed.
+  Trying to prove $equiv for \s1_pen [22]: failed.
+  Trying to prove $equiv for \s1_pen [23]: failed.
+  Trying to prove $equiv for \s1_pen [24]: failed.
+  Trying to prove $equiv for \s1_pen [25]: failed.
+  Trying to prove $equiv for \s1_pen [26]: failed.
+  Trying to prove $equiv for \s1_pen [27]: failed.
+  Trying to prove $equiv for \s1_pen [28]: failed.
+  Trying to prove $equiv for \s1_pen [29]: failed.
+  Trying to prove $equiv for \s1_pen [30]: failed.
+  Trying to prove $equiv for \s1_pen [31]: failed.
+ Grouping SAT models for { \s2_sum_b [3] \s2_sum_b [1:0] }:
+  Trying to prove $equiv for \s2_sum_b [0]: failed.
+  Trying to prove $equiv for \s2_sum_b [1]: failed.
+  Trying to prove $equiv for \s2_sum_b [3]: failed.
+  Trying to prove $equiv for \s3_v: failed.
+ Grouping SAT models for \s3_cost:
+  Trying to prove $equiv for \s3_cost [0]: failed.
+  Trying to prove $equiv for \s3_cost [1]: failed.
+  Trying to prove $equiv for \s3_cost [2]: failed.
+  Trying to prove $equiv for \s3_cost [3]: failed.
+  Trying to prove $equiv for \s3_cost [4]: failed.
+  Trying to prove $equiv for \s3_cost [5]: failed.
+  Trying to prove $equiv for \s3_cost [6]: failed.
+  Trying to prove $equiv for \s3_cost [7]: failed.
+  Trying to prove $equiv for \s3_cost [8]: failed.
+  Trying to prove $equiv for \s3_cost [9]: failed.
+  Trying to prove $equiv for \s3_cost [10]: failed.
+  Trying to prove $equiv for \s3_cost [11]: failed.
+  Trying to prove $equiv for \s3_cost [12]: failed.
+  Trying to prove $equiv for \s3_cost [13]: failed.
+  Trying to prove $equiv for \s3_cost [14]: failed.
+  Trying to prove $equiv for \s3_cost [15]: failed.
+  Trying to prove $equiv for \s3_cost [16]: failed.
+  Trying to prove $equiv for \s3_cost [17]: failed.
+  Trying to prove $equiv for \s3_cost [18]: failed.
+  Trying to prove $equiv for \s3_cost [19]: failed.
+  Trying to prove $equiv for \s3_cost [20]: failed.
+  Trying to prove $equiv for \s3_cost [21]: failed.
+  Trying to prove $equiv for \s3_cost [22]: failed.
+  Trying to prove $equiv for \s3_cost [23]: failed.
+  Trying to prove $equiv for \s3_cost [24]: failed.
+  Trying to prove $equiv for \s3_cost [25]: failed.
+  Trying to prove $equiv for \s3_cost [26]: failed.
+  Trying to prove $equiv for \s3_cost [27]: failed.
+  Trying to prove $equiv for \s3_cost [28]: failed.
+  Trying to prove $equiv for \s3_cost [29]: failed.
+  Trying to prove $equiv for \s3_cost [30]: failed.
+  Trying to prove $equiv for \s3_cost [31]: failed.
+Proved 6 previously unproven $equiv cells.
+
+22. Executing EQUIV_INDUCT pass.
+Found 97 unproven $equiv cells in module equiv:
+  Undef modelling: force def on 676 initial reg values and 163 inputs.
+  Proving existence of base case for step 1. (76770 clauses over 29632 variables)
+  Proving induction step 1. (189163 clauses over 71738 variables)
+  Proof for induction step failed. Extending to next time step.
+  Proving existence of base case for step 2. (189164 clauses over 71738 variables)
+  Proving induction step 2. (301557 clauses over 113704 variables)
+  Proof for induction step failed. Extending to next time step.
+  Proving existence of base case for step 3. (301558 clauses over 113704 variables)
+  Proving induction step 3. (413951 clauses over 155670 variables)
+  Proof for induction step failed. Extending to next time step.
+  Proving existence of base case for step 4. (413952 clauses over 155670 variables)
+  Proving induction step 4. (526345 clauses over 197636 variables)
+  Proof for induction step holds. Entire workset of 97 cells proven!
+Proved 97 previously unproven $equiv cells.
+
+23. Executing EQUIV_STATUS pass.
+Found 103 $equiv cells in equiv:
+  Of those cells 103 are proven and 0 are unproven.
+  Equivalence successfully proven!
+
+End of script. Logfile hash: 6f844fc168, CPU: user 1.20s system 0.03s, MEM: 134.64 MB peak
+Yosys 0.33 (git sha1 2584903a060)
+Time spent: 55% 1x equiv_induct (0 sec), 12% 26x opt_expr (0 sec), ...

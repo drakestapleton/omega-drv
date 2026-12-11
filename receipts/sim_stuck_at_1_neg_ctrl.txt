@@ -1,0 +1,9 @@
+FAIL_A v=1 g=1(exp 0) f=21(exp 21) scmd=0
+FAIL_A v=1 g=1(exp 0) f=22(exp 22) scmd=0
+FAIL_A v=1 g=1(exp 0) f=23(exp 23) scmd=0
+FAIL_A v=1 g=1(exp 0) f=24(exp 24) scmd=0
+FAIL_A v=1 g=1(exp 0) f=28(exp 28) scmd=0
+FAIL_A v=1 g=1(exp 0) f=29(exp 29) scmd=0
+WAVE4_LOOP5_SIM_FAIL fails=6 a=7 b=4 c=384
+FATAL: rtl/tb_wave4_loop5.v:203: 
+       Time: 2343500  Scope: tb_wave4_loop5

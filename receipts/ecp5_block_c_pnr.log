@@ -1,0 +1,449 @@
+
+
+Info: Logic utilisation before packing:
+Info:     Total LUT4s:     10744/83640    12%
+Info:         logic LUTs:   4928/83640     5%
+Info:         carry LUTs:   5816/83640     6%
+Info:           RAM LUTs:      0/10455     0%
+Info:          RAMW LUTs:      0/20910     0%
+
+Info:      Total DFFs:      8468/83640    10%
+
+Info: Packing IOs..
+Info: Packing constants..
+Info: Packing carries...
+Info: Packing LUTs...
+Info: Packing LUT5-7s...
+Info: Packing FFs...
+Info:     5677 FFs paired with LUTs.
+Info: Generating derived timing constraints...
+Info: Promoting globals...
+Info:     promoting clock net clk$TRELLIS_IO_IN to global network
+Info: Checksum: 0x954a8109
+
+Info: Annotating ports with timing budgets for target frequency 200.00 MHz
+Info: Checksum: 0x2e32a7bd
+
+Info: Device utilisation:
+Info: 	          TRELLIS_IO:   198/  365    54%
+Info: 	                DCCA:     1/   56     1%
+Info: 	              DP16KD:     0/  208     0%
+Info: 	          MULT18X18D:     0/  156     0%
+Info: 	              ALU54B:     0/   78     0%
+Info: 	             EHXPLLL:     0/    4     0%
+Info: 	             EXTREFB:     0/    2     0%
+Info: 	                DCUA:     0/    2     0%
+Info: 	           PCSCLKDIV:     0/    2     0%
+Info: 	             IOLOGIC:     0/  224     0%
+Info: 	            SIOLOGIC:     0/  141     0%
+Info: 	                 GSR:     0/    1     0%
+Info: 	               JTAGG:     0/    1     0%
+Info: 	                OSCG:     0/    1     0%
+Info: 	               SEDGA:     0/    1     0%
+Info: 	                 DTR:     0/    1     0%
+Info: 	             USRMCLK:     0/    1     0%
+Info: 	             CLKDIVF:     0/    4     0%
+Info: 	           ECLKSYNCB:     0/   10     0%
+Info: 	             DLLDELD:     0/    8     0%
+Info: 	              DDRDLL:     0/    4     0%
+Info: 	             DQSBUFM:     0/   14     0%
+Info: 	     TRELLIS_ECLKBUF:     0/    8     0%
+Info: 	        ECLKBRIDGECS:     0/    2     0%
+Info: 	                DCSC:     0/    2     0%
+Info: 	          TRELLIS_FF:  8468/83640    10%
+Info: 	        TRELLIS_COMB: 11862/83640    14%
+Info: 	        TRELLIS_RAMW:     0/10455     0%
+
+Info: Placed 0 cells based on constraints.
+Info: Creating initial analytic placement for 7934 cells, random placement wirelen = 1007350.
+Info:     at initial placer iter 0, wirelen = 24368
+Info:     at initial placer iter 1, wirelen = 20343
+Info:     at initial placer iter 2, wirelen = 19937
+Info:     at initial placer iter 3, wirelen = 19520
+Info: Running main analytical placer, max placement attempts per cell = 52679980.
+Info:     at iteration #1, type ALL: wirelen solved = 19631, spread = 173417, legal = 177737; time = 0.20s
+Info:     at iteration #2, type ALL: wirelen solved = 32171, spread = 110006, legal = 113925; time = 0.19s
+Info:     at iteration #3, type ALL: wirelen solved = 37513, spread = 80683, legal = 86845; time = 0.19s
+Info:     at iteration #4, type ALL: wirelen solved = 41665, spread = 72027, legal = 77725; time = 0.19s
+Info:     at iteration #5, type ALL: wirelen solved = 43502, spread = 69353, legal = 74270; time = 0.19s
+Info:     at iteration #6, type ALL: wirelen solved = 44364, spread = 68917, legal = 74925; time = 0.18s
+Info:     at iteration #7, type ALL: wirelen solved = 45577, spread = 65993, legal = 71409; time = 0.18s
+Info:     at iteration #8, type ALL: wirelen solved = 45642, spread = 65630, legal = 71143; time = 0.17s
+Info:     at iteration #9, type ALL: wirelen solved = 46635, spread = 65374, legal = 71463; time = 0.19s
+Info:     at iteration #10, type ALL: wirelen solved = 47488, spread = 68872, legal = 73909; time = 0.18s
+Info:     at iteration #11, type ALL: wirelen solved = 47835, spread = 66251, legal = 72408; time = 0.19s
+Info:     at iteration #12, type ALL: wirelen solved = 48779, spread = 63701, legal = 69163; time = 0.19s
+Info:     at iteration #13, type ALL: wirelen solved = 48825, spread = 64381, legal = 69882; time = 0.17s
+Info:     at iteration #14, type ALL: wirelen solved = 48927, spread = 63985, legal = 68976; time = 0.17s
+Info:     at iteration #15, type ALL: wirelen solved = 49612, spread = 63584, legal = 68988; time = 0.17s
+Info:     at iteration #16, type ALL: wirelen solved = 49918, spread = 63348, legal = 68772; time = 0.17s
+Info:     at iteration #17, type ALL: wirelen solved = 50552, spread = 66333, legal = 71183; time = 0.16s
+Info:     at iteration #18, type ALL: wirelen solved = 51693, spread = 64341, legal = 69489; time = 0.16s
+Info:     at iteration #19, type ALL: wirelen solved = 51540, spread = 66494, legal = 71027; time = 0.19s
+Info:     at iteration #20, type ALL: wirelen solved = 52625, spread = 66284, legal = 70864; time = 0.18s
+Info:     at iteration #21, type ALL: wirelen solved = 53908, spread = 64630, legal = 69393; time = 0.19s
+Info: HeAP Placer Time: 6.18s
+Info:   of which solving equations: 2.92s
+Info:   of which spreading cells: 0.64s
+Info:   of which strict legalisation: 0.42s
+
+Info: Running simulated annealing placer for refinement.
+Info:   at iteration #1: temp = 0.000000, timing cost = 2970, wirelen = 68772
+Info:   at iteration #5: temp = 0.000000, timing cost = 863, wirelen = 59899
+Info:   at iteration #10: temp = 0.000000, timing cost = 1684, wirelen = 58446
+Info:   at iteration #15: temp = 0.000000, timing cost = 1425, wirelen = 57481
+Info:   at iteration #20: temp = 0.000000, timing cost = 1397, wirelen = 57292
+Info:   at iteration #22: temp = 0.000000, timing cost = 1482, wirelen = 57250 
+Info: SA placement time 18.51s
+
+Info: Max frequency for clock '$glbnet$clk$TRELLIS_IO_IN': 147.45 MHz (FAIL at 200.00 MHz)
+
+Info: Max delay <async>                           -> posedge $glbnet$clk$TRELLIS_IO_IN: 13.61 ns
+Info: Max delay posedge $glbnet$clk$TRELLIS_IO_IN -> <async>                          : 8.98 ns
+
+Info: Slack histogram:
+Info:  legend: * represents 36 endpoint(s)
+Info:          + represents [1,36) endpoint(s)
+Info: [ -8615,  -7960) |+
+Info: [ -7960,  -7305) |+
+Info: [ -7305,  -6650) |+
+Info: [ -6650,  -5995) |+
+Info: [ -5995,  -5340) |+
+Info: [ -5340,  -4685) |+
+Info: [ -4685,  -4030) |+
+Info: [ -4030,  -3375) |+
+Info: [ -3375,  -2720) |+
+Info: [ -2720,  -2065) |+
+Info: [ -2065,  -1410) |*+
+Info: [ -1410,   -755) |*****+
+Info: [  -755,   -100) |********************+
+Info: [  -100,    555) |*******************************+
+Info: [   555,   1210) |*******************+
+Info: [  1210,   1865) |**********+
+Info: [  1865,   2520) |**************************+
+Info: [  2520,   3175) |************************************************************ 
+Info: [  3175,   3830) |***********************+
+Info: [  3830,   4485) |********************************************+
+Info: Checksum: 0xbba4049c
+Info: Routing globals...
+Info:     routing clock net $glbnet$clk$TRELLIS_IO_IN using global 0
+
+Info: Routing..
+Info: Setting up routing queue.
+Info: Routing 35869 arcs.
+Info:            |   (re-)routed arcs  |   delta    | remaining|       time spent     |
+Info:    IterCnt |  w/ripup   wo/ripup |  w/r  wo/r |      arcs| batch(sec) total(sec)|
+Info:       1000 |       62        937 |   62   937 |     34972|       0.62       0.62|
+Info:       2000 |      179       1820 |  117   883 |     34202|       0.10       0.72|
+Info:       3000 |      331       2668 |  152   848 |     33552|       0.09       0.82|
+Info:       4000 |      470       3529 |  139   861 |     32828|       0.09       0.91|
+Info:       5000 |      628       4371 |  158   842 |     32069|       0.10       1.01|
+Info:       6000 |      793       5206 |  165   835 |     31374|       0.10       1.11|
+Info:       7000 |      954       6045 |  161   839 |     30764|       0.09       1.20|
+Info:       8000 |     1120       6879 |  166   834 |     30143|       0.09       1.29|
+Info:       9000 |     1297       7702 |  177   823 |     29405|       0.09       1.38|
+Info:      10000 |     1461       8538 |  164   836 |     28662|       0.09       1.47|
+Info:      11000 |     1614       9385 |  153   847 |     27867|       0.10       1.57|
+Info:      12000 |     1768      10231 |  154   846 |     27070|       0.09       1.66|
+Info:      13000 |     1931      11068 |  163   837 |     26471|       0.10       1.76|
+Info:      14000 |     2105      11894 |  174   826 |     25742|       0.11       1.87|
+Info:      15000 |     2306      12693 |  201   799 |     25093|       0.11       1.98|
+Info:      16000 |     2545      13454 |  239   761 |     24376|       0.12       2.10|
+Info:      17000 |     2797      14170 |  252   716 |     23677|       0.12       2.23|
+Info:      18000 |     3106      14861 |  309   691 |     23025|       0.13       2.36|
+Info:      19000 |     3357      15586 |  251   725 |     22310|       0.15       2.51|
+Info:      20000 |     3581      16310 |  224   724 |     21554|       0.12       2.63|
+Info:      21000 |     3750      17023 |  169   713 |     20766|       0.11       2.74|
+Info:      22000 |     3919      17731 |  169   708 |     19969|       0.11       2.86|
+Info:      23000 |     4013      18440 |   94   709 |     19096|       0.10       2.95|
+Info:      24000 |     4087      19162 |   74   722 |     18179|       0.09       3.04|
+Info:      25000 |     4132      19926 |   45   764 |     17257|       0.09       3.14|
+Info:      26000 |     4200      20762 |   68   836 |     16399|       0.11       3.24|
+Info:      27000 |     4237      21580 |   37   818 |     15441|       0.10       3.34|
+Info:      28000 |     4302      22463 |   65   883 |     14518|       0.13       3.47|
+Info:      29000 |     4385      23317 |   83   854 |     13630|       0.13       3.60|
+Info:      30000 |     4448      24125 |   63   808 |     12705|       0.14       3.74|
+Info:      31000 |     4558      24860 |  110   735 |     11826|       0.17       3.91|
+Info:      32000 |     4599      25659 |   41   799 |     10868|       0.13       4.04|
+Info:      33000 |     4613      26289 |   14   630 |      9887|       0.08       4.12|
+Info:      34000 |     4665      26876 |   52   587 |      8941|       0.09       4.21|
+Info:      35000 |     4735      27564 |   70   688 |      8013|       0.10       4.30|
+Info:      36000 |     4830      28414 |   95   850 |      7159|       0.18       4.49|
+Info:      37000 |     4891      29294 |   61   880 |      6225|       0.11       4.60|
+Info:      38000 |     4964      30209 |   73   915 |      5303|       0.13       4.73|
+Info:      39000 |     5021      31152 |   57   943 |      4362|       0.15       4.88|
+Info:      40000 |     5059      31966 |   38   814 |      3400|       0.11       4.99|
+Info:      41000 |     5076      32780 |   17   814 |      2440|       0.10       5.09|
+Info:      42000 |     5087      33600 |   11   820 |      1454|       0.13       5.22|
+Info:      43000 |     5101      34438 |   14   838 |       478|       0.11       5.32|
+Info:     84 arcs ripped up due to negative slack WNS=-0.01ns TNS=-0.18ns.
+Info:       1000 |     5442      35503 |  341  1065 |       247|       0.30       5.63|
+Info:       2000 |     5765      36180 |  323   677 |       189|       0.16       5.79|
+Info:       3000 |     6238      36672 |  473   492 |       109|       0.17       5.96|
+Info:     66 arcs ripped up due to negative slack WNS=0.00ns TNS=0.00ns.
+Info:     62 arcs ripped up due to negative slack WNS=0.00ns TNS=0.00ns.
+Info:     62 arcs ripped up due to negative slack WNS=0.00ns TNS=0.00ns.
+Info:     62 arcs ripped up due to negative slack WNS=0.00ns TNS=0.00ns.
+Info:     62 arcs ripped up due to negative slack WNS=0.00ns TNS=0.00ns.
+Info:     34 arcs ripped up due to negative slack WNS=0.00ns TNS=0.00ns.
+Info:     34 arcs ripped up due to negative slack WNS=0.00ns TNS=0.00ns.
+Info:     34 arcs ripped up due to negative slack WNS=0.00ns TNS=0.00ns.
+Info:     34 arcs ripped up due to negative slack WNS=0.00ns TNS=0.00ns.
+Info:     34 arcs ripped up due to negative slack WNS=0.00ns TNS=0.00ns.
+Info:     34 arcs ripped up due to negative slack WNS=0.00ns TNS=0.00ns.
+Info:     34 arcs ripped up due to negative slack WNS=0.00ns TNS=0.00ns.
+Info:     34 arcs ripped up due to negative slack WNS=0.00ns TNS=0.00ns.
+Info:     34 arcs ripped up due to negative slack WNS=0.00ns TNS=0.00ns.
+Info:     34 arcs ripped up due to negative slack WNS=0.00ns TNS=0.00ns.
+Info:     34 arcs ripped up due to negative slack WNS=0.00ns TNS=0.00ns.
+Info:     34 arcs ripped up due to negative slack WNS=0.00ns TNS=0.00ns.
+Info:     34 arcs ripped up due to negative slack WNS=0.00ns TNS=0.00ns.
+Info:     34 arcs ripped up due to negative slack WNS=0.00ns TNS=0.00ns.
+Info:     34 arcs ripped up due to negative slack WNS=0.00ns TNS=0.00ns.
+Info:     34 arcs ripped up due to negative slack WNS=0.00ns TNS=0.00ns.
+Info:     34 arcs ripped up due to negative slack WNS=0.00ns TNS=0.00ns.
+Info:     34 arcs ripped up due to negative slack WNS=0.00ns TNS=0.00ns.
+Info:     34 arcs ripped up due to negative slack WNS=0.00ns TNS=0.00ns.
+Info:     34 arcs ripped up due to negative slack WNS=0.00ns TNS=0.00ns.
+Info:     34 arcs ripped up due to negative slack WNS=0.00ns TNS=0.00ns.
+Info:     34 arcs ripped up due to negative slack WNS=0.00ns TNS=0.00ns.
+Info:     34 arcs ripped up due to negative slack WNS=0.00ns TNS=0.00ns.
+Info:     34 arcs ripped up due to negative slack WNS=0.00ns TNS=0.00ns.
+Info:     34 arcs ripped up due to negative slack WNS=0.00ns TNS=0.00ns.
+Info:     34 arcs ripped up due to negative slack WNS=0.00ns TNS=0.00ns.
+Info:     34 arcs ripped up due to negative slack WNS=0.00ns TNS=0.00ns.
+Info:     34 arcs ripped up due to negative slack WNS=0.00ns TNS=0.00ns.
+Info:     34 arcs ripped up due to negative slack WNS=0.00ns TNS=0.00ns.
+Info:     34 arcs ripped up due to negative slack WNS=0.00ns TNS=0.00ns.
+Info:     34 arcs ripped up due to negative slack WNS=0.00ns TNS=0.00ns.
+Info:     34 arcs ripped up due to negative slack WNS=0.00ns TNS=0.00ns.
+Info:     34 arcs ripped up due to negative slack WNS=0.00ns TNS=0.00ns.
+Info:     34 arcs ripped up due to negative slack WNS=0.00ns TNS=0.00ns.
+Info:     34 arcs ripped up due to negative slack WNS=0.00ns TNS=0.00ns.
+Info:     34 arcs ripped up due to negative slack WNS=0.00ns TNS=0.00ns.
+Info:     34 arcs ripped up due to negative slack WNS=0.00ns TNS=0.00ns.
+Info:     34 arcs ripped up due to negative slack WNS=0.00ns TNS=0.00ns.
+Info:     34 arcs ripped up due to negative slack WNS=0.00ns TNS=0.00ns.
+Info:     34 arcs ripped up due to negative slack WNS=0.00ns TNS=0.00ns.
+Info:     34 arcs ripped up due to negative slack WNS=0.00ns TNS=0.00ns.
+Info:     34 arcs ripped up due to negative slack WNS=0.00ns TNS=0.00ns.
+Info:     34 arcs ripped up due to negative slack WNS=0.00ns TNS=0.00ns.
+Info:     34 arcs ripped up due to negative slack WNS=0.00ns TNS=0.00ns.
+Info:         34 |     6402      37822 |  164  1150 |         0|       5.81      11.77|
+Info: Routing complete.
+Info: Router1 time 11.77s
+Info: Checksum: 0x9ba08ed5
+
+Info: Critical path report for clock '$glbnet$clk$TRELLIS_IO_IN' (posedge -> posedge):
+Info: curr total
+Info:  0.4  0.4  Source b0_TRELLIS_FF_Q_63.Q
+Info:  3.0  3.3    Net as_b0[0] budget 0.000000 ns (82,48) -> (42,37)
+Info:                Sink sub1_lo_TRELLIS_FF_Q_DI_CCU2C_S0_16$CCU2_COMB0.B
+Info:                Defined in:
+Info:                  rtl/om_block_c_goldilocks_alu.v:83.22-83.54
+Info:                  rtl/om_block_c_goldilocks_alu.v:9.24-9.25
+Info:  0.4  3.7  Source sub1_lo_TRELLIS_FF_Q_DI_CCU2C_S0_16$CCU2_COMB0.FCO
+Info:  0.0  3.7    Net sub1_lo_TRELLIS_FF_Q_DI_CCU2C_S0_16$CCU2_FCI_INT budget 0.000000 ns (42,37) -> (42,37)
+Info:                Sink sub1_lo_TRELLIS_FF_Q_DI_CCU2C_S0_16$CCU2_COMB1.FCI
+Info:  0.0  3.7  Source sub1_lo_TRELLIS_FF_Q_DI_CCU2C_S0_16$CCU2_COMB1.FCO
+Info:  0.0  3.7    Net sub1_lo_TRELLIS_FF_Q_DI_CCU2C_S0_3_COUT[0] budget 0.000000 ns (42,37) -> (42,37)
+Info:                Sink sub1_lo_TRELLIS_FF_Q_DI_CCU2C_S0_5$CCU2_COMB0.FCI
+Info:                Defined in:
+Info:                  rtl/om_block_c_goldilocks_alu.v:95.20-95.61
+Info:                  /usr/bin/../share/yosys/ecp5/arith_map.v:63.22-63.23
+Info:  0.1  3.8  Source sub1_lo_TRELLIS_FF_Q_DI_CCU2C_S0_5$CCU2_COMB0.FCO
+Info:  0.0  3.8    Net sub1_lo_TRELLIS_FF_Q_DI_CCU2C_S0_5$CCU2_FCI_INT budget 0.000000 ns (42,37) -> (42,37)
+Info:                Sink sub1_lo_TRELLIS_FF_Q_DI_CCU2C_S0_5$CCU2_COMB1.FCI
+Info:  0.0  3.8  Source sub1_lo_TRELLIS_FF_Q_DI_CCU2C_S0_5$CCU2_COMB1.FCO
+Info:  0.0  3.8    Net sub1_lo_TRELLIS_FF_Q_DI_CCU2C_S0_3_COUT[2] budget 0.000000 ns (42,37) -> (42,37)
+Info:                Sink sub1_lo_TRELLIS_FF_Q_DI_CCU2C_S0_2$CCU2_COMB0.FCI
+Info:                Defined in:
+Info:                  rtl/om_block_c_goldilocks_alu.v:95.20-95.61
+Info:                  /usr/bin/../share/yosys/ecp5/arith_map.v:63.22-63.23
+Info:  0.1  3.8  Source sub1_lo_TRELLIS_FF_Q_DI_CCU2C_S0_2$CCU2_COMB0.FCO
+Info:  0.0  3.8    Net sub1_lo_TRELLIS_FF_Q_DI_CCU2C_S0_2$CCU2_FCI_INT budget 0.000000 ns (42,37) -> (42,37)
+Info:                Sink sub1_lo_TRELLIS_FF_Q_DI_CCU2C_S0_2$CCU2_COMB1.FCI
+Info:  0.0  3.8  Source sub1_lo_TRELLIS_FF_Q_DI_CCU2C_S0_2$CCU2_COMB1.FCO
+Info:  0.0  3.8    Net sub1_lo_TRELLIS_FF_Q_DI_CCU2C_S0_3_COUT[4] budget 0.000000 ns (42,37) -> (43,37)
+Info:                Sink sub1_lo_TRELLIS_FF_Q_DI_CCU2C_S0_1$CCU2_COMB0.FCI
+Info:                Defined in:
+Info:                  rtl/om_block_c_goldilocks_alu.v:95.20-95.61
+Info:                  /usr/bin/../share/yosys/ecp5/arith_map.v:63.22-63.23
+Info:  0.1  3.9  Source sub1_lo_TRELLIS_FF_Q_DI_CCU2C_S0_1$CCU2_COMB0.FCO
+Info:  0.0  3.9    Net sub1_lo_TRELLIS_FF_Q_DI_CCU2C_S0_1$CCU2_FCI_INT budget 0.000000 ns (43,37) -> (43,37)
+Info:                Sink sub1_lo_TRELLIS_FF_Q_DI_CCU2C_S0_1$CCU2_COMB1.FCI
+Info:  0.0  3.9  Source sub1_lo_TRELLIS_FF_Q_DI_CCU2C_S0_1$CCU2_COMB1.FCO
+Info:  0.0  3.9    Net sub1_lo_TRELLIS_FF_Q_DI_CCU2C_S0_3_COUT[6] budget 0.000000 ns (43,37) -> (43,37)
+Info:                Sink sub1_lo_TRELLIS_FF_Q_DI_CCU2C_S0$CCU2_COMB0.FCI
+Info:                Defined in:
+Info:                  rtl/om_block_c_goldilocks_alu.v:95.20-95.61
+Info:                  /usr/bin/../share/yosys/ecp5/arith_map.v:63.22-63.23
+Info:  0.1  3.9  Source sub1_lo_TRELLIS_FF_Q_DI_CCU2C_S0$CCU2_COMB0.FCO
+Info:  0.0  3.9    Net sub1_lo_TRELLIS_FF_Q_DI_CCU2C_S0$CCU2_FCI_INT budget 0.000000 ns (43,37) -> (43,37)
+Info:                Sink sub1_lo_TRELLIS_FF_Q_DI_CCU2C_S0$CCU2_COMB1.FCI
+Info:  0.0  3.9  Source sub1_lo_TRELLIS_FF_Q_DI_CCU2C_S0$CCU2_COMB1.FCO
+Info:  0.0  3.9    Net sub1_lo_TRELLIS_FF_Q_DI_CCU2C_S0_3_COUT[8] budget 0.000000 ns (43,37) -> (43,37)
+Info:                Sink sub1_lo_TRELLIS_FF_Q_DI_CCU2C_S0_15$CCU2_COMB0.FCI
+Info:                Defined in:
+Info:                  rtl/om_block_c_goldilocks_alu.v:95.20-95.61
+Info:                  /usr/bin/../share/yosys/ecp5/arith_map.v:63.22-63.23
+Info:  0.1  4.0  Source sub1_lo_TRELLIS_FF_Q_DI_CCU2C_S0_15$CCU2_COMB0.FCO
+Info:  0.0  4.0    Net sub1_lo_TRELLIS_FF_Q_DI_CCU2C_S0_15$CCU2_FCI_INT budget 0.000000 ns (43,37) -> (43,37)
+Info:                Sink sub1_lo_TRELLIS_FF_Q_DI_CCU2C_S0_15$CCU2_COMB1.FCI
+Info:  0.0  4.0  Source sub1_lo_TRELLIS_FF_Q_DI_CCU2C_S0_15$CCU2_COMB1.FCO
+Info:  0.0  4.0    Net sub1_lo_TRELLIS_FF_Q_DI_CCU2C_S0_3_COUT[10] budget 0.000000 ns (43,37) -> (43,37)
+Info:                Sink sub1_lo_TRELLIS_FF_Q_DI_CCU2C_S0_14$CCU2_COMB0.FCI
+Info:                Defined in:
+Info:                  rtl/om_block_c_goldilocks_alu.v:95.20-95.61
+Info:                  /usr/bin/../share/yosys/ecp5/arith_map.v:63.22-63.23
+Info:  0.1  4.0  Source sub1_lo_TRELLIS_FF_Q_DI_CCU2C_S0_14$CCU2_COMB0.FCO
+Info:  0.0  4.0    Net sub1_lo_TRELLIS_FF_Q_DI_CCU2C_S0_14$CCU2_FCI_INT budget 0.000000 ns (43,37) -> (43,37)
+Info:                Sink sub1_lo_TRELLIS_FF_Q_DI_CCU2C_S0_14$CCU2_COMB1.FCI
+Info:  0.0  4.0  Source sub1_lo_TRELLIS_FF_Q_DI_CCU2C_S0_14$CCU2_COMB1.FCO
+Info:  0.0  4.0    Net sub1_lo_TRELLIS_FF_Q_DI_CCU2C_S0_3_COUT[12] budget 0.000000 ns (43,37) -> (44,37)
+Info:                Sink sub1_lo_TRELLIS_FF_Q_DI_CCU2C_S0_13$CCU2_COMB0.FCI
+Info:                Defined in:
+Info:                  rtl/om_block_c_goldilocks_alu.v:95.20-95.61
+Info:                  /usr/bin/../share/yosys/ecp5/arith_map.v:63.22-63.23
+Info:  0.1  4.1  Source sub1_lo_TRELLIS_FF_Q_DI_CCU2C_S0_13$CCU2_COMB0.FCO
+Info:  0.0  4.1    Net sub1_lo_TRELLIS_FF_Q_DI_CCU2C_S0_13$CCU2_FCI_INT budget 0.000000 ns (44,37) -> (44,37)
+Info:                Sink sub1_lo_TRELLIS_FF_Q_DI_CCU2C_S0_13$CCU2_COMB1.FCI
+Info:  0.0  4.1  Source sub1_lo_TRELLIS_FF_Q_DI_CCU2C_S0_13$CCU2_COMB1.FCO
+Info:  0.0  4.1    Net sub1_lo_TRELLIS_FF_Q_DI_CCU2C_S0_3_COUT[14] budget 0.000000 ns (44,37) -> (44,37)
+Info:                Sink sub1_lo_TRELLIS_FF_Q_DI_CCU2C_S0_12$CCU2_COMB0.FCI
+Info:                Defined in:
+Info:                  rtl/om_block_c_goldilocks_alu.v:95.20-95.61
+Info:                  /usr/bin/../share/yosys/ecp5/arith_map.v:63.22-63.23
+Info:  0.1  4.1  Source sub1_lo_TRELLIS_FF_Q_DI_CCU2C_S0_12$CCU2_COMB0.FCO
+Info:  0.0  4.1    Net sub1_lo_TRELLIS_FF_Q_DI_CCU2C_S0_12$CCU2_FCI_INT budget 0.000000 ns (44,37) -> (44,37)
+Info:                Sink sub1_lo_TRELLIS_FF_Q_DI_CCU2C_S0_12$CCU2_COMB1.FCI
+Info:  0.0  4.1  Source sub1_lo_TRELLIS_FF_Q_DI_CCU2C_S0_12$CCU2_COMB1.FCO
+Info:  0.0  4.1    Net sub1_lo_TRELLIS_FF_Q_DI_CCU2C_S0_3_COUT[16] budget 0.000000 ns (44,37) -> (44,37)
+Info:                Sink sub1_lo_TRELLIS_FF_Q_DI_CCU2C_S0_11$CCU2_COMB0.FCI
+Info:                Defined in:
+Info:                  rtl/om_block_c_goldilocks_alu.v:95.20-95.61
+Info:                  /usr/bin/../share/yosys/ecp5/arith_map.v:63.22-63.23
+Info:  0.1  4.2  Source sub1_lo_TRELLIS_FF_Q_DI_CCU2C_S0_11$CCU2_COMB0.FCO
+Info:  0.0  4.2    Net sub1_lo_TRELLIS_FF_Q_DI_CCU2C_S0_11$CCU2_FCI_INT budget 0.000000 ns (44,37) -> (44,37)
+Info:                Sink sub1_lo_TRELLIS_FF_Q_DI_CCU2C_S0_11$CCU2_COMB1.FCI
+Info:  0.0  4.2  Source sub1_lo_TRELLIS_FF_Q_DI_CCU2C_S0_11$CCU2_COMB1.FCO
+Info:  0.0  4.2    Net sub1_lo_TRELLIS_FF_Q_DI_CCU2C_S0_3_COUT[18] budget 0.000000 ns (44,37) -> (44,37)
+Info:                Sink sub1_lo_TRELLIS_FF_Q_DI_CCU2C_S0_10$CCU2_COMB0.FCI
+Info:                Defined in:
+Info:                  rtl/om_block_c_goldilocks_alu.v:95.20-95.61
+Info:                  /usr/bin/../share/yosys/ecp5/arith_map.v:63.22-63.23
+Info:  0.1  4.3  Source sub1_lo_TRELLIS_FF_Q_DI_CCU2C_S0_10$CCU2_COMB0.FCO
+Info:  0.0  4.3    Net sub1_lo_TRELLIS_FF_Q_DI_CCU2C_S0_10$CCU2_FCI_INT budget 0.000000 ns (44,37) -> (44,37)
+Info:                Sink sub1_lo_TRELLIS_FF_Q_DI_CCU2C_S0_10$CCU2_COMB1.FCI
+Info:  0.0  4.3  Source sub1_lo_TRELLIS_FF_Q_DI_CCU2C_S0_10$CCU2_COMB1.FCO
+Info:  0.0  4.3    Net sub1_lo_TRELLIS_FF_Q_DI_CCU2C_S0_3_COUT[20] budget 0.000000 ns (44,37) -> (45,37)
+Info:                Sink sub1_lo_TRELLIS_FF_Q_DI_CCU2C_S0_9$CCU2_COMB0.FCI
+Info:                Defined in:
+Info:                  rtl/om_block_c_goldilocks_alu.v:95.20-95.61
+Info:                  /usr/bin/../share/yosys/ecp5/arith_map.v:63.22-63.23
+Info:  0.1  4.3  Source sub1_lo_TRELLIS_FF_Q_DI_CCU2C_S0_9$CCU2_COMB0.FCO
+Info:  0.0  4.3    Net sub1_lo_TRELLIS_FF_Q_DI_CCU2C_S0_9$CCU2_FCI_INT budget 0.000000 ns (45,37) -> (45,37)
+Info:                Sink sub1_lo_TRELLIS_FF_Q_DI_CCU2C_S0_9$CCU2_COMB1.FCI
+Info:  0.0  4.3  Source sub1_lo_TRELLIS_FF_Q_DI_CCU2C_S0_9$CCU2_COMB1.FCO
+Info:  0.0  4.3    Net sub1_lo_TRELLIS_FF_Q_DI_CCU2C_S0_3_COUT[22] budget 0.000000 ns (45,37) -> (45,37)
+Info:                Sink sub1_lo_TRELLIS_FF_Q_DI_CCU2C_S0_8$CCU2_COMB0.FCI
+Info:                Defined in:
+Info:                  rtl/om_block_c_goldilocks_alu.v:95.20-95.61
+Info:                  /usr/bin/../share/yosys/ecp5/arith_map.v:63.22-63.23
+Info:  0.1  4.4  Source sub1_lo_TRELLIS_FF_Q_DI_CCU2C_S0_8$CCU2_COMB0.FCO
+Info:  0.0  4.4    Net sub1_lo_TRELLIS_FF_Q_DI_CCU2C_S0_8$CCU2_FCI_INT budget 0.000000 ns (45,37) -> (45,37)
+Info:                Sink sub1_lo_TRELLIS_FF_Q_DI_CCU2C_S0_8$CCU2_COMB1.FCI
+Info:  0.0  4.4  Source sub1_lo_TRELLIS_FF_Q_DI_CCU2C_S0_8$CCU2_COMB1.FCO
+Info:  0.0  4.4    Net sub1_lo_TRELLIS_FF_Q_DI_CCU2C_S0_3_COUT[24] budget 0.000000 ns (45,37) -> (45,37)
+Info:                Sink sub1_lo_TRELLIS_FF_Q_DI_CCU2C_S0_7$CCU2_COMB0.FCI
+Info:                Defined in:
+Info:                  rtl/om_block_c_goldilocks_alu.v:95.20-95.61
+Info:                  /usr/bin/../share/yosys/ecp5/arith_map.v:63.22-63.23
+Info:  0.1  4.4  Source sub1_lo_TRELLIS_FF_Q_DI_CCU2C_S0_7$CCU2_COMB0.FCO
+Info:  0.0  4.4    Net sub1_lo_TRELLIS_FF_Q_DI_CCU2C_S0_7$CCU2_FCI_INT budget 0.000000 ns (45,37) -> (45,37)
+Info:                Sink sub1_lo_TRELLIS_FF_Q_DI_CCU2C_S0_7$CCU2_COMB1.FCI
+Info:  0.0  4.4  Source sub1_lo_TRELLIS_FF_Q_DI_CCU2C_S0_7$CCU2_COMB1.FCO
+Info:  0.0  4.4    Net sub1_lo_TRELLIS_FF_Q_DI_CCU2C_S0_3_COUT[26] budget 0.000000 ns (45,37) -> (45,37)
+Info:                Sink sub1_lo_TRELLIS_FF_Q_DI_CCU2C_S0_6$CCU2_COMB0.FCI
+Info:                Defined in:
+Info:                  rtl/om_block_c_goldilocks_alu.v:95.20-95.61
+Info:                  /usr/bin/../share/yosys/ecp5/arith_map.v:63.22-63.23
+Info:  0.1  4.5  Source sub1_lo_TRELLIS_FF_Q_DI_CCU2C_S0_6$CCU2_COMB0.FCO
+Info:  0.0  4.5    Net sub1_lo_TRELLIS_FF_Q_DI_CCU2C_S0_6$CCU2_FCI_INT budget 0.000000 ns (45,37) -> (45,37)
+Info:                Sink sub1_lo_TRELLIS_FF_Q_DI_CCU2C_S0_6$CCU2_COMB1.FCI
+Info:  0.0  4.5  Source sub1_lo_TRELLIS_FF_Q_DI_CCU2C_S0_6$CCU2_COMB1.FCO
+Info:  0.0  4.5    Net sub1_lo_TRELLIS_FF_Q_DI_CCU2C_S0_3_COUT[28] budget 0.000000 ns (45,37) -> (46,37)
+Info:                Sink sub1_lo_TRELLIS_FF_Q_DI_CCU2C_S0_4$CCU2_COMB0.FCI
+Info:                Defined in:
+Info:                  rtl/om_block_c_goldilocks_alu.v:95.20-95.61
+Info:                  /usr/bin/../share/yosys/ecp5/arith_map.v:63.22-63.23
+Info:  0.1  4.5  Source sub1_lo_TRELLIS_FF_Q_DI_CCU2C_S0_4$CCU2_COMB0.FCO
+Info:  0.0  4.5    Net sub1_lo_TRELLIS_FF_Q_DI_CCU2C_S0_4$CCU2_FCI_INT budget 0.000000 ns (46,37) -> (46,37)
+Info:                Sink sub1_lo_TRELLIS_FF_Q_DI_CCU2C_S0_4$CCU2_COMB1.FCI
+Info:  0.0  4.5  Source sub1_lo_TRELLIS_FF_Q_DI_CCU2C_S0_4$CCU2_COMB1.FCO
+Info:  0.0  4.5    Net sub1_lo_TRELLIS_FF_Q_DI_CCU2C_S0_3_COUT[30] budget 0.000000 ns (46,37) -> (46,37)
+Info:                Sink sub1_lo_TRELLIS_FF_Q_DI_CCU2C_S0_3$CCU2_COMB0.FCI
+Info:                Defined in:
+Info:                  rtl/om_block_c_goldilocks_alu.v:95.20-95.61
+Info:                  /usr/bin/../share/yosys/ecp5/arith_map.v:63.22-63.23
+Info:  0.3  4.9  Source sub1_lo_TRELLIS_FF_Q_DI_CCU2C_S0_3$CCU2_COMB0.F
+Info:  0.1  5.0    Net sub1_lo_TRELLIS_FF_Q_DI[32] budget 3.082000 ns (46,37) -> (46,37)
+Info:                Sink sub1_lo_TRELLIS_FF_Q.DI
+Info:                Defined in:
+Info:                  rtl/om_block_c_goldilocks_alu.v:95.20-95.61
+Info:                  /usr/bin/../share/yosys/ecp5/arith_map.v:34.26-34.27
+Info:  0.0  5.0  Setup sub1_lo_TRELLIS_FF_Q.DI
+Info: 1.9 ns logic, 3.1 ns routing
+
+Info: Critical path report for cross-domain path '<async>' -> 'posedge $glbnet$clk$TRELLIS_IO_IN':
+Info: curr total
+Info:  0.0  0.0  Source rst_n$tr_io.O
+Info:  6.5  6.5    Net rst_n$TRELLIS_IO_IN budget 2.267000 ns (0,11) -> (109,54)
+Info:                Sink res_o_TRELLIS_FF_Q_23_LSR_LUT4_Z.D
+Info:                Defined in:
+Info:                  rtl/om_block_c_goldilocks_alu.v:49.24-49.29
+Info:  0.2  6.6  Source res_o_TRELLIS_FF_Q_23_LSR_LUT4_Z.F
+Info:  0.2  6.9    Net res_o_TRELLIS_FF_Q_23_LSR budget 2.266000 ns (109,54) -> (109,54)
+Info:                Sink res_o_TRELLIS_FF_Q_23.LSR
+Info:  0.3  7.1  Setup res_o_TRELLIS_FF_Q_23.LSR
+Info: 0.5 ns logic, 6.7 ns routing
+
+Info: Critical path report for cross-domain path 'posedge $glbnet$clk$TRELLIS_IO_IN' -> '<async>':
+Info: curr total
+Info:  0.4  0.4  Source res_o_TRELLIS_FF_Q_63.Q
+Info:  4.5  4.9    Net res_o[0]$TRELLIS_IO_OUT budget 4.605000 ns (59,50) -> (114,95)
+Info:                Sink res_o[0]$tr_io.I
+Info:                Defined in:
+Info:                  rtl/om_block_c_goldilocks_alu.v:55.24-55.29
+Info: 0.4 ns logic, 4.5 ns routing
+
+Info: Max frequency for clock '$glbnet$clk$TRELLIS_IO_IN': 200.52 MHz (PASS at 200.00 MHz)
+
+Info: Max delay <async>                           -> posedge $glbnet$clk$TRELLIS_IO_IN: 7.14 ns
+Info: Max delay posedge $glbnet$clk$TRELLIS_IO_IN -> <async>                          : 4.89 ns
+
+Info: Slack histogram:
+Info:  legend: * represents 25 endpoint(s)
+Info:          + represents [1,25) endpoint(s)
+Info: [ -2144,  -1806) |+
+Info: [ -1806,  -1468) |+
+Info: [ -1468,  -1130) |+
+Info: [ -1130,   -792) |*+
+Info: [  -792,   -454) |+
+Info: [  -454,   -116) |+
+Info: [  -116,    222) |**+
+Info: [   222,    560) |*************+
+Info: [   560,    898) |**************************************+
+Info: [   898,   1236) |*******************************+
+Info: [  1236,   1574) |*************+
+Info: [  1574,   1912) |***********+
+Info: [  1912,   2250) |**********************+
+Info: [  2250,   2588) |************************************************************ 
+Info: [  2588,   2926) |****************************************+
+Info: [  2926,   3264) |**************+
+Info: [  3264,   3602) |***********+
+Info: [  3602,   3940) |**********************************+
+Info: [  3940,   4278) |*************************************+
+Info: [  4278,   4616) |***********+
+
+Info: Program finished normally.

@@ -1,0 +1,59 @@
+=== WAVE 4 LOOP 5 CMOS LIBERTY GATE REPORT (standard CMOS BUF/NOT/NAND/NOR/DFF, flattened) ===
+--- om_block_a_aegis (rtl/om_block_a_aegis.v) ---
+15. Printing statistics.
+
+=== om_block_a_aegis ===
+
+   Number of wires:               1467
+   Number of wire bits:           1738
+   Number of public wires:          15
+   Number of public wire bits:     286
+   Number of memories:               0
+   Number of memory bits:            0
+   Number of processes:              0
+   Number of cells:               1467
+     DFF                           192
+     NAND                          448
+     NOR                           491
+     NOT                           336
+
+   Chip area for module '\om_block_a_aegis': 8220.000000
+--- om_block_b_exit_pool (rtl/om_block_b_exit_pool.v) ---
+15. Printing statistics.
+
+=== om_block_b_exit_pool ===
+
+   Number of wires:               2481
+   Number of wire bits:           2792
+   Number of public wires:          16
+   Number of public wire bits:     327
+   Number of memories:               0
+   Number of memory bits:            0
+   Number of processes:              0
+   Number of cells:               2499
+     DFF                           322
+     NAND                          906
+     NOR                           648
+     NOT                           623
+
+   Chip area for module '\om_block_b_exit_pool': 13881.000000
+--- om_block_c_goldilocks_alu (rtl/om_block_c_goldilocks_alu.v) ---
+15. Printing statistics.
+
+=== om_block_c_goldilocks_alu ===
+
+   Number of wires:              53336
+   Number of wire bits:          83254
+   Number of public wires:         705
+   Number of public wire bits:   15664
+   Number of memories:               0
+   Number of memory bits:            0
+   Number of processes:              0
+   Number of cells:              65884
+     BUF                             1
+     DFF                          8467
+     NAND                        21580
+     NOR                         20341
+     NOT                         15495
+
+   Chip area for module '\om_block_c_goldilocks_alu': 366581.000000
