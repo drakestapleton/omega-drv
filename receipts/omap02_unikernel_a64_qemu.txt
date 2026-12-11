@@ -1,0 +1,19 @@
+UEFI firmware (version 2024.02-2ubuntu0.9 built at 12:48:22 on Jun  2 2026)
+[2J[01;01H[=3h[2J[01;01H[2J[01;01H[=3h[2J[01;01HBdsDxe: loading Boot0001 "UEFI Misc Device" from VenHw(837DCA9E-E874-4D82-B29A-23FE0E23D1E2,003E000A00000000)
+BdsDxe: starting Boot0001 "UEFI Misc Device" from VenHw(837DCA9E-E874-4D82-B29A-23FE0E23D1E2,003E000A00000000)
+
+[OMDRV_QEMU] Pure-OM-2 AArch64 Bare-Metal Driver Gate (OMDRV_QEMU.EFI)
+[OMDRV_QEMU] PCIE_ENUM nvme_dev=1 nvme_bar0=0x0000008000004000 nic_dev=2 nic_bar0=0x00000000100a0000 xhci_dev=3 xhci_bar0=0x0000008000000000
+[OMDRV_QEMU] SMMU_AEGIS_PASS base=0x0000000009050000 streams=3 overlap_refused=SMMU_EOVERLAP aegis_unmap_remap=ok
+[OMDRV_QEMU] NVME_PASS vs=0x0000000000010400 identify_ok=1 io_sqcq_ok=1 omvol01_ro_refused=1 omvol01_wrap_refused=1
+[OMDRV_QEMU] NIC_PASS vid=0x8086 did=0x10d3 status=0x0000000000080283 tx_ring=64 rx_ring=64
+[OMDRV_QEMU] XHCI_PASS hciv=0x0000000000000100 hcsp2=0x000000000000000f max_sp=0 noop_trb_cc=1 missing_sp_refused=1
+[OMDRV_QEMU] PCIE_PM_PASS d3hot_active_dma_refused=1 msix_oob_refused=1
+[OMDRV_QEMU] KMS_RAMFB_PASS fb0=0x0000000048087000 fb1=0x0000000048097000 scanout_uaf_refused=1 atomic_flip=ok
+[OMDRV_QEMU] RDMA_RKEY_PASS qp_rings=ok rkey_dereg_uaf_refused=1
+[OMDRV_QEMU] CXL4_HDM_PASS decoders=2 overlap_refused=1 bias_flip_refused=1
+[OMAP01_EFI] REFLEX_APPLIANCE_PASS ticks=10000 valid=9900 mutants_blocked=100 unsafe_mmio_writes=0
+OMAP01_EFI_BARE_METAL_VERIFIED
+[OMAP02_UNIKERNEL_A64] FLAT_ARENA_PASS frames=10000 valid_db=9800 attacks_blocked=200 unsafe_gpu_doorbells=0 faults_8of8=21,22,23,24,25,29,61,409 buf_copies=0 syscalls=0 timer_ticks_10k=413050
+OMAP02_UNIKERNEL_A64_VERIFIED
+QEMU_AARCH64_VERIFIED smmu=pass nvme=pass omvol01=pass nic=pass xhci=pass pcie_pm=pass kms=pass rdma=pass cxl4=pass neg_ctrls=10
