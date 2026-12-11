@@ -1,3 +1,7 @@
+# Verbatim `lean -DwarningAsError=true proofs/OmdrvArbiterCoreVerified.lean` `#print axioms` receipts
+# Zero sorryAx, zero Lean.ofReduceBool, zero Lean.trustCompiler on both Lean 4.32.2 and Lean 4.36.0.
+
+--- MacBook Lean 4.32.2 (arm64-apple-darwin24.6.0) ---
 'OmdrvArbiterCoreLifted.omir_identity_bound' does not depend on any axioms
 'OmdrvArbiterCoreLifted.arb_tier_ttl_exact' depends on axioms: [propext]
 'OmdrvArbiterCoreLifted.arb_mem_therm_safemode_blocks_p2' depends on axioms: [propext, Classical.choice, Quot.sound]
@@ -7,4 +11,16 @@
 'OmdrvArbiterCoreLifted.arb_inv9_qmd_smem_exact' depends on axioms: [propext, Classical.choice, Quot.sound]
 'OmdrvArbiterCoreLifted.neg_ctrl_p2_cannot_preempt_p0' depends on axioms: [propext]
 'OmdrvArbiterCoreLifted.neg_ctrl_unaligned_dma_refused' depends on axioms: [propext, Quot.sound]
+'OmdrvArbiterCoreLifted.neg_ctrl_qmd_smem_zero_refused' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+--- DGX Spark Lean 4.36.0 (aarch64-unknown-linux-gnu) ---
+'OmdrvArbiterCoreLifted.omir_identity_bound' does not depend on any axioms
+'OmdrvArbiterCoreLifted.arb_tier_ttl_exact' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OmdrvArbiterCoreLifted.arb_mem_therm_safemode_blocks_p2' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OmdrvArbiterCoreLifted.arb_preempt_decision_exact' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OmdrvArbiterCoreLifted.arb_intervals_disjoint_exact' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OmdrvArbiterCoreLifted.arb_inv2_refuses_wrap_or_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OmdrvArbiterCoreLifted.arb_inv9_qmd_smem_exact' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OmdrvArbiterCoreLifted.neg_ctrl_p2_cannot_preempt_p0' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OmdrvArbiterCoreLifted.neg_ctrl_unaligned_dma_refused' depends on axioms: [propext, Classical.choice, Quot.sound]
 'OmdrvArbiterCoreLifted.neg_ctrl_qmd_smem_zero_refused' depends on axioms: [propext, Classical.choice, Quot.sound]
