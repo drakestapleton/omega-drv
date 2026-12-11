@@ -648,48 +648,22 @@ fn check_acquire_limits to ulong
   tmp = get req_u 6
   sm = get_le64 OFF_SAFEMODE
   put res_u 1 0
-  if gt tier TIER_P2
-    ret RC_BAD_TIER
+  rc1 = arb_check_tier_ttl tier holder ttl P1_MAX_TTL_MS
+  if ne rc1 RC_OK
+    ret rc1
   end
-  if eq holder 0
-    ret RC_BAD_HOLDER
-  end
-  if eq ttl 0
-    ret RC_BAD_TTL
-  end
-  if and eq tier TIER_P1 gt ttl P1_MAX_TTL_MS
-    ret RC_BAD_TTL
-  end
-  if ge unc UNCACHED_LIMIT_B
-    ret RC_UNCACHED_LIM
-  end
-  if ge cac CACHED_HWM_MIB
-    put res_u 1 0
-    ret RC_CACHED_LIM
-  end
-  if and eq tier TIER_P2 ge cac CACHED_SOFT_MIB
-    put res_u 1 1
-    ret RC_CACHED_LIM
-  end
-  if ne sm 0
-    if eq tier TIER_P2
-      put res_u 1 0
-      ret RC_SAFEMODE
-    end
-    if eq tier TIER_P1
+  rc2 = arb_check_mem_therm tier unc cac tmp sm
+  if ne rc2 RC_OK
+    if and eq rc2 RC_CACHED_LIM and eq tier TIER_P2 lt cac CACHED_HWM_MIB
       put res_u 1 1
-      ret RC_SAFEMODE
     end
-  end
-  if and eq tier TIER_P2 ge tmp TEMP_WARN_MC
-    if lt tmp TEMP_CRIT_MC
+    if and eq rc2 RC_SAFEMODE eq tier TIER_P1
       put res_u 1 1
-      ret RC_THERMAL_LIM
     end
-  end
-  if and ge tier TIER_P1 ge tmp TEMP_CRIT_MC
-    put res_u 1 0
-    ret RC_THERMAL_LIM
+    if and eq rc2 RC_THERMAL_LIM and eq tier TIER_P2 lt tmp TEMP_CRIT_MC
+      put res_u 1 1
+    end
+    ret rc2
   end
   ret RC_OK
 end
@@ -707,25 +681,13 @@ fn core_acquire to ulong
   act = get_le64 OFF_ACTIVE
   cur_t = get_le64 OFF_TIER
   cur_exp = get_le64 OFF_EXPIRY
-  preempted = ulong 0
-  if eq act 1
-    if ge now_ms cur_exp
-      preempted = 1
-    else
-      if lt tier cur_t
-        preempted = 1
-      else
-        if eq tier cur_t
-          put res_u 0 RC_SAME_TIER
-          put res_u 1 0
-          ret RC_SAME_TIER
-        end
-        put res_u 0 RC_HIGHER_TIER
-        put res_u 1 0
-        ret RC_HIGHER_TIER
-      end
-    end
+  dec = arb_preempt_decision act now_ms cur_exp tier cur_t
+  if gt dec ulong 1
+    put res_u 0 dec
+    put res_u 1 0
+    ret dec
   end
+  preempted = dec
   seq = add get_le64 OFF_SEQ 1
   exp_ms = add now_ms ttl
   tok = derive_token seq tier holder now_ms exp_ms

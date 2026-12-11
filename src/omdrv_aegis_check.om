@@ -875,15 +875,7 @@ fn load_device_row tlen ulong to bool
 end
 
 fn intervals_disjoint a1 ulong s1 ulong a2 ulong s2 ulong to bool
-  if or eq s1 0 eq s2 0
-    ret true
-  end
-  e1 = add a1 s1
-  e2 = add a2 s2
-  if or le e1 a2 le e2 a1
-    ret true
-  end
-  ret false
+  ret eq arb_intervals_disjoint a1 s1 a2 s2 ulong 1
 end
 
 fn check_inv1_mmio to bool
@@ -927,25 +919,7 @@ fn check_inv2_dma_bounds to bool
   dmax = get devp 3
   dn = get dma_n 0
   for i ulong dn bound 32
-    b = get dma_bas i
-    s = get dma_sz i
-    if eq s 0
-      ret false
-    end
-    if ne and b 4095 0
-      ret false
-    end
-    if ne and s 4095 0
-      ret false
-    end
-    e = add b s
-    if le e b
-      ret false
-    end
-    if lt b dmin
-      ret false
-    end
-    if gt e dmax
+    if eq arb_inv2_dma_ok get dma_bas i get dma_sz i dmin dmax ulong 0
       ret false
     end
   end
@@ -1101,15 +1075,7 @@ fn check_inv9_qmd_smem to bool
   if eq get qsm 0 0
     ret true
   end
-  qbytes = get qsm 1
-  uses = get qsm 2
-  if and eq uses 1 eq qbytes 0
-    ret false
-  end
-  if gt qbytes get devp 7
-    ret false
-  end
-  ret true
+  ret eq arb_inv9_qmd_smem_ok get qsm 2 get qsm 1 get devp 7 ulong 1
 end
 
 fn run_all_invariants to ulong
