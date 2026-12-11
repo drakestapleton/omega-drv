@@ -6,8 +6,8 @@ note ZERO C, ZERO gcc, ZERO Python, ZERO CUDA, ZERO nvidia.ko.
 note
 note Executes over /tmp/omega_vfio_kern.shm & /tmp/omega_vfio_reflex.shm (PID=201107,
 note safe uncached client slice SLICE_OFF=0x790000000 in 36 GiB IOVA arena):
-note   campaign-a : OMMA.SF.SP.168128 1-PFLOP NVFP4 2:4 Sparse (3-arm ctrl + v1/v2/v3 sweep)
-note   campaign-b : HMMA.16816.F32.BF16 Fused BF16 GEMM (CPU parity + v1/v2/v3 L2 & 144B vs 128B SMEM)
+note   campaign-a : OMMA.SF.SP.168128 In-Register NVFP4 2:4 Tensor Probe (3-arm ctrl + v1/v2/v3 sweep, not memory-backed GEMM)
+note   campaign-b : HMMA.16816.F32.BF16 In-Register BF16 Tensor Probe (CPU parity + v1/v2/v3 L2 & 144B vs 128B SMEM, not memory-backed GEMM)
 note   campaign-c : Coalesced LDG.E.128 16 MiB LPDDR5X Streaming BW (CPU<->GPU parity + ILP 1/4/8)
 note   campaign-d : Deterministic Sub-4us Reflex 1000-tick Loop (min/p50/p99/max + neg ctrl)
 

@@ -5,8 +5,8 @@ note Synthesizer, Static Aegis Hazard Checker, and HXP1 Monk Certificate Emitter
 note ZERO C, ZERO gcc, ZERO Python, ZERO CUDA. 100% Pure Seeded OM-2.
 note
 note Synthesizes and statically verifies all 4 flagship GB10 kernel families:
-note   Campaign A: OMMA.SF.SP.168128 1-PFLOP NVFP4 2:4 Sparse Tensor Core (v1/v2/v3)
-note   Campaign B: HMMA.16816.F32.BF16 Fused BF16 GEMM (naive vs L2 swizzle vs 144B SMEM)
+note   Campaign A: OMMA.SF.SP.168128 In-Register NVFP4 2:4 Tensor Probe (v1/v2/v3, not memory-backed GEMM)
+note   Campaign B: HMMA.16816.F32.BF16 In-Register BF16 Tensor Probe (naive vs L2 swizzle vs 144B SMEM, not memory-backed GEMM)
 note   Campaign C: Coalesced LDG.E.128 LPDDR5X Streaming Bandwidth (ILP 1/2/4/8)
 note   Campaign D: Deterministic Sub-4us Reflex Microkernel Probe
 note
@@ -332,7 +332,7 @@ fn emit_omma_kernel unroll_reps ulong iters_in ulong stall_ctrl ulong to ulong
   e_nop C_WALL
   ret e_pad_finish
 end
-note --- Campaign B: HMMA.16816.F32.BF16 Fused BF16 GEMM (v1 naive / v2 L2 / v3 SMEM 144B vs 128B) ---
+note --- Campaign B: HMMA.16816.F32.BF16 In-Register BF16 Tensor Probe (v1 naive / v2 L2 / v3 SMEM 144B vs 128B) ---
 fn emit_hmma_kernel mode ulong iters_in ulong to ulong
   iters = iters_in
   if lt iters 1

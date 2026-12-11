@@ -51,6 +51,32 @@ compile_om_with_arbiter() {
   compile_om "$merged" "$out"
 }
 
+compile_omap02_bench_linux() {
+  out="$1"
+  merged="$BUILD/omap02_gb10_vfio_bench_merged.om"
+  awk '
+    BEGIN { in_fn = 0; c = 0; t = 0; g = 0; f = 0 }
+    FNR == 1 { in_fn = 0 }
+    /^fn / { in_fn = 1 }
+    {
+      if (in_fn) { fn[++f] = $0 }
+      else if (/^const /) { co[++c] = $0 }
+      else if (/^text /) { tx[++t] = $0 }
+      else if (/^global /) { gl[++g] = $0 }
+    }
+    END {
+      print "om2"
+      for (i = 1; i <= c; i++) print co[i]
+      for (i = 1; i <= t; i++) print tx[i]
+      for (i = 1; i <= g; i++) print gl[i]
+      print ""
+      for (i = 1; i <= f; i++) print fn[i]
+    }
+  ' src/omdrv_arbiter_core.om src/omap02_arena_core.om src/omap02_gb10_vfio_bench.om > "$merged"
+  "$OMC" < "$merged" > "$out"
+  [ -s "$out" ] || { echo "FAIL omap02_gb10_vfio_bench empty output"; exit 1; }
+}
+
 echo "=== [1/7] STATIC .om HAZARD AUDIT (omega-inspector --strict --json) ==="
 om_cnt=0
 for f in src/*.om qemu/*.om; do
@@ -85,6 +111,10 @@ compile_om_with_arbiter src/omdrv_aegis_check.om "$BUILD/omdrv_aegis_check"
 compile_om src/omdrv_cc.om "$BUILD/omdrv_cc"
 compile_om src/omdrv_emit_ctrl.om "$BUILD/omdrv_emit_ctrl"
 compile_om src/omdrv_emit_portable.om "$BUILD/omdrv_emit_portable"
+compile_om src/osc1ir_to_rtl.om "$BUILD/osc1ir_to_rtl"
+compile_omap02_bench_linux "$BUILD/omap02_gb10_vfio_bench_a64linux"
+"$OMC" < src/omdrv_gb10_runner.om > "$BUILD/omdrv_gb10_runner_a64linux"
+[ -s "$BUILD/omdrv_gb10_runner_a64linux" ] || { echo "FAIL omdrv_gb10_runner empty output"; exit 1; }
 
 "$BUILD/omdrv_schema" --selftest | grep -q "OMDRV01_SCHEMA_SELFTEST PASS 4/4"
 "$BUILD/omdrv_aegis_check" --selftest | grep -q "OMDRV01_AEGIS_SELFTEST PASS 11/11"
@@ -139,6 +169,7 @@ for lf in \
   proofs/Osc1IrHardwareEquiv.lean; do
   bn="$(basename "$lf" .lean)"
   "$LEAN" -DwarningAsError=true "$lf" > "$BUILD/lean_${bn}.out"
+  [ -s "$BUILD/lean_${bn}.out" ] || { echo "FAIL missing #print axioms output in $lf"; exit 1; }
   grep -Eq 'sorryAx|Lean\.ofReduceBool|Lean\.trustCompiler' "$BUILD/lean_${bn}.out" && { echo "FAIL forbidden Lean axiom in $lf"; exit 1; }
 done
 echo "PASS lean4=7_suites (63_theorems+56_neg_ctrls, 0 sorry, 0 native_decide, standard axioms)"
