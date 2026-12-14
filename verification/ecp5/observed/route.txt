@@ -1,0 +1,11 @@
+Info: 	          TRELLIS_IO:    17/  365     4%
+Info: 	              DP16KD:     0/  208     0%
+Info: 	          MULT18X18D:     0/  156     0%
+Info: 	          TRELLIS_FF: 12067/83640    14%
+Info: 	        TRELLIS_COMB: 14930/83640    17%
+Info: Max frequency for clock '$glbnet$clk$TRELLIS_IO_IN': 202.80 MHz (PASS at 200.00 MHz)
+.device LFE5U-85F
+
+.comment Part: LFE5U-85F-8CABGA756
+504107 dry.bit
+5d62f13b720070405a1c4dadd038ba47919ae71d0984f44cc03e2d903001a989  repack.bit

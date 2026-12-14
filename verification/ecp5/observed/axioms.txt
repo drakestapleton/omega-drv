@@ -1,0 +1,8 @@
+'ReceiptProfile.canonical' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ReceiptProfile.subtraction' does not depend on any axioms
+'ReceiptProfile.one' depends on axioms: [propext]
+'ReceiptProfile.rows' depends on axioms: [propext]
+'ReceiptProfile.last' depends on axioms: [propext]
+'ReceiptProfile.fixture' does not depend on any axioms
+'ReceiptProfile.condition' does not depend on any axioms
+'ReceiptProfile.bounds' does not depend on any axioms

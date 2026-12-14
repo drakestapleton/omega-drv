@@ -1,0 +1,10 @@
+CASE 0 bytes=287592 cycles=1754260 accept=1 sha=1 field=1
+CASE 1 bytes=1 cycles=1 accept=0 sha=0 field=0
+CASE 2 bytes=96176 cycles=586371 accept=0 sha=0 field=0
+CASE 3 bytes=287592 cycles=1754260 accept=0 sha=0 field=1
+CASE 4 bytes=287592 cycles=1754260 accept=0 sha=0 field=0
+CASE 5 bytes=287592 cycles=1754260 accept=0 sha=0 field=1
+CASE 6 bytes=287592 cycles=1753933 accept=0 sha=0 field=0
+CASE 7 bytes=287592 cycles=1754260 accept=1 sha=1 field=1
+PROFILE_SIM_PASS accepted=2 rejected=6
+- tb_profile.v:74: Verilog $finish
