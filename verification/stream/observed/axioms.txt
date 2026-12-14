@@ -1,0 +1,18 @@
+'OmegaStream.layout' depends on axioms: [propext, Quot.sound]
+'OmegaStream.noWrap' depends on axioms: [propext, Quot.sound]
+'OmegaStream.exactLength' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OmegaStream.tagBits' depends on axioms: [propext, Quot.sound]
+'OmegaStream.rankLength' does not depend on any axioms
+'OmegaStream.budgetLength' does not depend on any axioms
+'OmegaStream.pairs' does not depend on any axioms
+'OmegaStream.padding' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OmegaStream.paddingSmall' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OmegaStream.wire' does not depend on any axioms
+'OmegaStream.window' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OmegaStream.unique' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OmegaStream.lastByte' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OmegaStream.lastFlag' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OmegaStream.compare' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OmegaStream.canon' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OmegaStream.romLimit' does not depend on any axioms
+'OmegaStream.allChecks' depends on axioms: [propext]
