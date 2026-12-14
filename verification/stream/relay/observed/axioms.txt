@@ -1,0 +1,28 @@
+'Relay.keys' depends on axioms: [propext, Quot.sound]
+'Relay.dataRanks' does not depend on any axioms
+'Relay.dataRanksUnique' does not depend on any axioms
+'Relay.dataSmall' does not depend on any axioms
+'Relay.distinctBanks' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Relay.everyBank' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Relay.rom' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Relay.addresses' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Relay.lanes' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Relay.unique' depends on axioms: [propext]
+'Relay.aligned' depends on axioms: [propext, Quot.sound]
+'Relay.opcodes' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Relay.sample' does not depend on any axioms
+'Relay.shiftOffset' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Relay.readyCopy' depends on axioms: [propext]
+'Relay.bubble' depends on axioms: [propext]
+'Relay.pending' depends on axioms: [propext, Quot.sound]
+'Relay.sameEnd' does not depend on any axioms
+'Relay.compareAt' depends on axioms: [propext, Quot.sound]
+'Relay.sameBounds' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Relay.narrowIncluded' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Relay.counters' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Relay.alignBlob' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Relay.fullWidth' depends on axioms: [propext, Quot.sound]
+'Relay.certificate' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Relay.prefixInv' depends on axioms: [propext]
+'Relay.samplePrefix' depends on axioms: [propext]
+'Relay.finalPrefix' depends on axioms: [propext, Classical.choice, Quot.sound]
