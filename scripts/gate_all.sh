@@ -135,7 +135,28 @@ set +e
 rc_ol=$?
 set -e
 [ "$rc_ol" -eq 72 ] || { echo "FAIL future-chip overlimit expected rc=72 got $rc_ol"; exit 1; }
-echo "PASS omdrv_cc_emit_all=14/14 (sha=3cda04ec...) zerocopy=PASS future_overlimit=rc72"
+awk '
+  BEGIN { in_fn = 0; c = 0; t = 0; g = 0; f = 0 }
+  FNR == 1 { in_fn = 0 }
+  /^fn / { in_fn = 1 }
+  {
+    if (in_fn) { fn[++f] = $0 }
+    else if (/^const /) { co[++c] = $0 }
+    else if (/^text /) { tx[++t] = $0 }
+    else if (/^global /) { gl[++g] = $0 }
+  }
+  END {
+    print "om2"
+    for (i = 1; i <= c; i++) print co[i]
+    for (i = 1; i <= t; i++) print tx[i]
+    for (i = 1; i <= g; i++) print gl[i]
+    print ""
+    for (i = 1; i <= f; i++) print fn[i]
+  }
+' src/omdrv_gb20b_adapter.om tests/omdrv_gb20b_adapter_test.om > "$BUILD/adp_host_merged.om"
+compile_om "$BUILD/adp_host_merged.om" "$BUILD/omdrv_gb20b_adapter_test"
+"$BUILD/omdrv_gb20b_adapter_test" | grep -q "OMDRV_GB20B_ADAPTER_TEST: PASS"
+echo "PASS omdrv_cc_emit_all=14/14 (sha=3cda04ec...) zerocopy=PASS future_overlimit=rc72 gb20b_adapter=PASS"
 
 echo "=== [4/7] SM121 STATIC EMITTER (14 KERNELS + 5 NEG CTRLS) & TURING EXP-003/004 ==="
 compile_om src/omdrv_emit_sm121.om "$BUILD/omdrv_emit_sm121"
@@ -148,7 +169,7 @@ exp004_sha="$(shasum -a 256 "$BUILD/exp004.txt" | awk '{print $1}')"
 
 if [ -f "$TURING_OM" ]; then
   compile_om "$TURING_OM" "$BUILD/turing_score"
-  "$BUILD/turing_score" self-test | grep -q "SELF_TEST PASS 7/7"
+  "$BUILD/turing_score" self-test | grep -Eq "SELF_TEST PASS (7/7|8/8)"
   "$BUILD/turing_score" score 0 53 4 8 4 0 0 8 75 0 0 53 | grep -q "T_ideal=+78.502112 T_ideal"
   "$BUILD/turing_score" score 0 33 6 6 6 0 0 6 75 22 0 31 | grep -q "T_ideal=-0.091218 T_ideal"
   "$BUILD/turing_score" score 0 48 4 4 0 0 4 4 0 0 64 64 | grep -q "T_ideal=-48.000000 T_ideal"
