@@ -1,0 +1,16 @@
+'OmegaSlots.ready' does not depend on any axioms
+'OmegaSlots.stale' does not depend on any axioms
+'OmegaSlots.directJump' does not depend on any axioms
+'OmegaSlots.readAddress' does not depend on any axioms
+'OmegaSlots.retValue' does not depend on any axioms
+'OmegaSlots.branch' does not depend on any axioms
+'OmegaSlots.carry' does not depend on any axioms
+'OmegaSlots.length' depends on axioms: [propext, Quot.sound]
+'OmegaSlots.width' depends on axioms: [propext, Quot.sound]
+'OmegaSlots.guard' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OmegaSlots.highBit' does not depend on any axioms
+'OmegaSlots.boundary' does not depend on any axioms
+'OmegaSlots.place' depends on axioms: [propext, Quot.sound]
+'OmegaSlots.margin' depends on axioms: [propext, Quot.sound]
+'OmegaSlots.earlier' depends on axioms: [propext, Quot.sound]
+'OmegaSlots.scale' does not depend on any axioms

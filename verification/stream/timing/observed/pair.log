@@ -1,0 +1,18 @@
+PAIR 1 rc=90 cycles=2 tx=1 inner=0 trace=0 steps=0 sha=0 gl=0 depth=0
+PAIR 2 rc=90 cycles=265 tx=129 inner=0 trace=0 steps=2 sha=0 gl=0 depth=0
+PAIR 3 rc=91 cycles=263 tx=128 inner=0 trace=0 steps=2 sha=0 gl=0 depth=0
+PAIR 4 rc=91 cycles=263 tx=128 inner=0 trace=0 steps=2 sha=0 gl=0 depth=0
+PAIR 5 rc=91 cycles=263 tx=128 inner=0 trace=0 steps=2 sha=0 gl=0 depth=0
+PAIR 6 rc=92 cycles=716 tx=193 inner=0 trace=0 steps=2 sha=0 gl=0 depth=0
+PAIR 7 rc=71 cycles=1167 tx=257 inner=0 trace=0 steps=2 sha=0 gl=0 depth=0
+PAIR 8 rc=93 cycles=952802 tx=78920 inner=0 trace=0 steps=2 sha=0 gl=0 depth=0
+PAIR 9 rc=93 cycles=952802 tx=78920 inner=0 trace=0 steps=2 sha=0 gl=0 depth=0
+PAIR 10 rc=60 cycles=969267 tx=79520 inner=648 trace=155 steps=1503 sha=0 gl=10 depth=4
+PAIR 11 rc=60 cycles=1179420 tx=96904 inner=648 trace=155 steps=1503 sha=0 gl=10 depth=4
+PAIR 12 rc=62 cycles=1778487 tx=144468 inner=648 trace=155 steps=4829 sha=0 gl=10 depth=4
+PAIR 13 rc=90 cycles=1751734 tx=143869 inner=48 trace=155 steps=1353 sha=0 gl=0 depth=1
+PAIR 14 rc=0 cycles=165357007 tx=346968 inner=191464 trace=155 steps=22757860 sha=6652 gl=119133 depth=8
+PAIR 15 rc=0 cycles=165233171 tx=335284 inner=191464 trace=155 steps=22760405 sha=6652 gl=119177 depth=8
+PAIR 16 rc=0 cycles=164625422 tx=287720 inner=191464 trace=155 steps=22755875 sha=6652 gl=119039 depth=8
+PAIR 17 rc=0 cycles=164454320 tx=270336 inner=191464 trace=155 steps=22761068 sha=6652 gl=119291 depth=8
+PAIR_SIM_PASS accepted=4 rejected=13

@@ -1,0 +1,16 @@
+CASE 1 rc=71 cycles=54 tx=19 steps=2 sha=0 gl=0 depth=0
+CASE 2 rc=60 cycles=12312 tx=648 steps=1503 sha=0 gl=10 depth=4
+CASE 3 rc=62 cycles=35934 tx=648 steps=4829 sha=0 gl=10 depth=4
+CASE 4 rc=76 cycles=21935 tx=648 steps=2860 sha=0 gl=10 depth=4
+CASE 5 rc=61 cycles=35819 tx=648 steps=4814 sha=0 gl=10 depth=4
+CASE 6 rc=65 cycles=130392 tx=648 steps=18139 sha=0 gl=10 depth=4
+CASE 7 rc=63 cycles=878704 tx=648 steps=118658 sha=33 gl=1499 depth=7
+CASE 8 rc=77 cycles=1211209 tx=648 steps=162798 sha=58 gl=1499 depth=7
+CASE 9 rc=77 cycles=1652259 tx=648 steps=223015 sha=85 gl=1499 depth=7
+CASE 10 rc=64 cycles=3433731 tx=3496 steps=457639 sha=229 gl=1499 depth=7
+CASE 11 rc=0 cycles=163288070 tx=191464 steps=22758673 sha=6652 gl=119153 depth=8
+CASE 12 rc=64 cycles=163244237 tx=191464 steps=22752409 sha=6652 gl=119005 depth=8
+CASE 13 rc=71 cycles=160903631 tx=191464 steps=22425244 sha=6556 gl=117390 depth=8
+CASE 14 rc=0 cycles=163297811 tx=191464 steps=22760287 sha=6652 gl=119120 depth=8
+CASE 15 rc=0 cycles=163299802 tx=191464 steps=22760405 sha=6652 gl=119177 depth=8
+STREAM_SIM_PASS accepted=3 rejected=12
