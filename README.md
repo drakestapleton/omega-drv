@@ -12,7 +12,7 @@ Every claim, kernel, and contract in `omega-drv` is gated fail-closed:
 - **Lean 4:** `7` standalone Lean 4 suites (`sorry_count: 0`, `native_decide_count: 0`, `-DwarningAsError=true`, `axioms: [propext, Classical.choice, Quot.sound]`, zero custom axioms) verified on BOTH MacBook Lean `4.32.2` and DGX Spark Lean `4.36.0`, plus mandatory load-bearing `broken_model_controls` refuted across every suite.
 - **Mutation & Tamper Kills:** Adversarial fault injection (`17/17` distinct refusal codes), 1-byte tamper (`rc=12`), and stall-shave (`rc=17`) controls must fail closed.
 - **Deterministic Hardware Parity:** Multi-node bit-exact parity across Apple Silicon and DGX Spark, `XID_DELTA=0` on live GB10 silicon, and strict `MICROKERNEL_SASS_PASS` scope labeling (zero conflation of synthetic micro-loops or bandwidth probes with full GEMM/Flash-Attention/LLM workloads).
-- **Explicit Hardware Boundaries:** Unexecuted external GPU targets (`amd-cdna3`, `intel-xe`, `intel-xe3`) are explicitly labeled `gpu_silicon=NOT_RUN` (`OPEN` / `NOT_QUALIFIED`).
+- **Explicit Hardware Boundaries:** Unexecuted external GPU targets (`amd-cdna3`, `intel-xe`, `intel-xe3`) are explicitly labeled unexecuted on physical vendor silicon (`OPEN` / `NOT_QUALIFIED`; see Verified Status Matrix below).
 
 ---
 
@@ -34,7 +34,7 @@ tables/chips.tsv (28 chips)  +  tables/devices.tsv (18 devices)
 Live Spark IORT    QEMU AArch64        Lean 4 Proofs      48-SM GB10
 & PCIe Discovery   9 Subsystems +      (7 Suites, Mac     MICROKERNEL_SASS_PASS
 (Read-Only)        10 Neg Controls     4.32.2 + Spark     Campaigns A–H
-                                       4.36.0)            + EXP-003/004
+                                       4.36.0)            (XID_DELTA=0)
 ```
 
 ---
@@ -94,7 +94,7 @@ Loop 5 lowers three verified OSC1IR artifacts to pipelined Verilog RTL, verifies
 ## Published `OMSC01` Proof-Carrying Papers (Zenodo)
 
 - **Paper #580 (`omdrv_universal_algebra`):** Live on Zenodo — DOI [`10.5281/zenodo.25029583`](https://zenodo.org/records/25029583) (Concept `10.5281/zenodo.25029582`, 4-node bit-exact `OMSC01` capsule `9d3ab45a...`, `omh08_x0=0x78a09e901496752d`, 1-bit tamper `rc=61`, 25/25 Lean 4 decls).
-- **Paper #581 (`omdrv_gb10_silicon_kernels`):** Live on Zenodo — DOI [`10.5281/zenodo.25029901`](https://zenodo.org/records/25029901) (Concept `10.5281/zenodo.25029900`, 4-node bit-exact `OMSC01` capsule, `omh08_x0=0x57b84166de2d7e97`, live 48-SM GB10 `MICROKERNEL_SASS_PASS` Campaigns A–H + `EXP-004` `+78.502112 T_ideal`).
+- **Paper #581 (`omdrv_gb10_silicon_kernels`):** Live on Zenodo — DOI [`10.5281/zenodo.25029901`](https://zenodo.org/records/25029901) (Concept `10.5281/zenodo.25029900`, 4-node bit-exact `OMSC01` capsule, `omh08_x0=0x57b84166de2d7e97`, live 48-SM GB10 `MICROKERNEL_SASS_PASS` `XID_DELTA=0` Campaigns A–H + `EXP-004` `+78.502112 T_ideal`).
 
 ---
 

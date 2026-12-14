@@ -156,6 +156,27 @@ awk '
 ' src/omdrv_gb20b_adapter.om tests/omdrv_gb20b_adapter_test.om > "$BUILD/adp_host_merged.om"
 compile_om "$BUILD/adp_host_merged.om" "$BUILD/omdrv_gb20b_adapter_test"
 "$BUILD/omdrv_gb20b_adapter_test" | grep -q "OMDRV_GB20B_ADAPTER_TEST: PASS"
+awk '
+  BEGIN { in_fn = 0; c = 0; t = 0; g = 0; f = 0 }
+  FNR == 1 { in_fn = 0 }
+  /^fn / { in_fn = 1 }
+  {
+    if (in_fn) { fn[++f] = $0 }
+    else if (/^const /) { co[++c] = $0 }
+    else if (/^text /) { tx[++t] = $0 }
+    else if (/^global /) { gl[++g] = $0 }
+  }
+  END {
+    print "om2"
+    for (i = 1; i <= c; i++) print co[i]
+    for (i = 1; i <= t; i++) print tx[i]
+    for (i = 1; i <= g; i++) print gl[i]
+    print ""
+    for (i = 1; i <= f; i++) print fn[i]
+  }
+' src/omdrv_gb20b_adapter.om src/omdrv_gb20b_adapter_live.om > "$BUILD/adp_live_merged.om"
+"$OMC" < "$BUILD/adp_live_merged.om" > "$BUILD/omdrv_gb20b_adapter_live_a64linux"
+[ -s "$BUILD/omdrv_gb20b_adapter_live_a64linux" ] || { echo "FAIL omdrv_gb20b_adapter_live empty output"; exit 1; }
 echo "PASS omdrv_cc_emit_all=14/14 (sha=3cda04ec...) zerocopy=PASS future_overlimit=rc72 gb20b_adapter=PASS"
 
 echo "=== [4/7] SM121 STATIC EMITTER (14 KERNELS + 5 NEG CTRLS) & TURING EXP-003/004 ==="

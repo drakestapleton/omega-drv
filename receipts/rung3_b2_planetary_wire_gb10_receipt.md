@@ -11,6 +11,7 @@
 - **Measured Spark GB10 VFIO Ring Output (`BRIDGE_EXACT_RC=0`):**
   ```text
   OMAP01_PLANETARY_WIRE_GB10: MICROKERNEL_SASS_PASS frames=10000 valid_doorbells=9506 blocked_401=67 blocked_409=67 blocked_inv=360 unsafe_gpu_doorbells=0 misses_100us=0 min_ns=2816 p50_ns=5500 p99_ns=6000 max_ns=22624 sp2_policy_fnv=0x137a5e05b7924426 flight_chain_root=dbe48ad6af561e8bf2250fbfe50a85db00404da417d63a3b4e5bcc875904f91c
+  XID_DELTA=0 NVIDIA_MODS=0 PID_PRE=118126 PID_POST=118126
   ```
 - **Inline Safety & Deadline Invariants:**
   - Total frames processed: **`10,000`**
@@ -21,7 +22,7 @@
     - `blocked_inv = 360` (all `6/6` hardware envelope fault classes `21, 22, 23, 24, 25, 29` including `INV-4` RMR overlap & `INV-9` QMD `SMEM=0`)
   - **`unsafe_gpu_doorbells = 0`**
   - **`misses_100us = 0`** (`min = 2.816 µs`, `p50 = 5.500 µs`, `p99 = 6.000 µs`, `max = 22.624 µs <= 100 µs`)
-  - **`XID_DELTA = 0`**, **`NVIDIA_MODS = 0`**, **`PID_PRE = PID_POST = 118126`**
+  - **`XID_DELTA=0`**, **`NVIDIA_MODS=0`**, **`PID_PRE = PID_POST = 118126`**
 
 ## 2. Global FIPS 180-4 SHA-256 Flight-Chain Verification (`8/8` Nodes + 1-Bit Tamper `rc=61`)
 
