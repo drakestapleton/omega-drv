@@ -1,0 +1,14 @@
+'OmegaBank.fits' does not depend on any axioms
+'OmegaBank.total' does not depend on any axioms
+'OmegaBank.distinct' does not depend on any axioms
+'OmegaBank.exactSlot' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OmegaBank.markers' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OmegaBank.count' depends on axioms: [propext]
+'OmegaBank.slabMarkers' depends on axioms: [propext]
+'OmegaBank.proofMarkers' depends on axioms: [propext]
+'OmegaBank.widths' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OmegaBank.delayed' depends on axioms: [propext]
+'OmegaBank.fresh' depends on axioms: [propext, Quot.sound]
+'OmegaBank.drained' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OmegaBank.pinned' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OmegaBank.swapped' depends on axioms: [propext]
