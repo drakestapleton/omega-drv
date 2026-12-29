@@ -1,6 +1,6 @@
 -- SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 -- OmegaApplianceEnvelope.lean -- Formal Lean 4 Temporal-Safety Proof for OMAP01 Reflex Appliance (Rung 3)
--- Proves that inline Interplane + Aegis INV-1..9 gating guarantees:
+-- Proves that inline Capability + Aegis INV-1..9 gating guarantees:
 --   1. Zero unsafe MMIO doorbell writes across any arbitrary tick sequence.
 --   2. Every hostile policy-injection mutant triggers automatic safe-state fallback (cmd = 0, mmio = 0).
 --   3. Hardware QMD SMEM=0 hazard (INV-9) is blocked prior to actuation.
@@ -29,7 +29,7 @@ structure ActionProposal where
   cmd        : Nat
 deriving DecidableEq, Repr
 
-/-- Inline Interplane + Aegis INV-1..9 safety predicate. -/
+/-- Inline Capability + Aegis INV-1..9 safety predicate. -/
 def aegisSafe (p : ActionProposal) : Bool :=
   (p.capToken == expectedCap) &&
   (p.mmioOff < bar0Sz) &&
@@ -107,7 +107,7 @@ def validProposal : ActionProposal :=
 theorem pos_ctrl_valid_actuation :
     (reflexStep validProposal).wroteMmio = true := by rfl
 
-/-- Priority fault code matching aegis_interplane_gate (distinct non-overloaded codes 21..29). -/
+/-- Priority fault code matching aegis_capability_gate (distinct non-overloaded codes 21..29). -/
 def faultCode (p : ActionProposal) : Nat :=
   if !(p.capToken == expectedCap) then 21
   else if !(p.mmioOff < bar0Sz && p.mmioOff % 4 == 0) then 22

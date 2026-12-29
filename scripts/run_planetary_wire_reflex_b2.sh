@@ -40,8 +40,8 @@ for i in 0 1 2 3 4 5; do
       chmod +x /tmp/omap_wire_bridge
       /tmp/omap_wire_bridge emit-stream $rid_a 750 /tmp/s${rid_a}.ombg
       /tmp/omap_wire_bridge emit-stream $rid_b 750 /tmp/s${rid_b}.ombg
-      sudo mkdir -p /var/www/interplane-mirror/omap
-      sudo mv -f /tmp/s${rid_a}.ombg /tmp/s${rid_b}.ombg /var/www/interplane-mirror/omap/
+      sudo mkdir -p /var/www/omega-mirror/omap
+      sudo mv -f /tmp/s${rid_a}.ombg /tmp/s${rid_b}.ombg /var/www/omega-mirror/omap/
     "
   ) &
   pids+=($!)

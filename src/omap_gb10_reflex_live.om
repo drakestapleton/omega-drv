@@ -1,7 +1,7 @@
 om2
 note SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 note src/omap_reflex_appliance.om -- Pure Seeded OM-2 Bare-Metal Cyber-Physical Reflex Appliance (OMAP01)
-note Couples coherent policy proposals -> inline Interplane Capability + Aegis INV-1..9 gate ->
+note Couples coherent policy proposals -> inline Capability + Aegis INV-1..9 gate ->
 note safe-state fallback (0 unsafe MMIO writes) -> FIPS 180-4 SHA-256 flight-recorder hash chain.
 note Modes:
 note   (default)       : 100,000-tick closed-loop stress test with 1,000 hostile policy-injection mutants
@@ -290,7 +290,7 @@ fn put_rec_u64 off ulong v ulong to void
   ret
 end
 
-fn aegis_interplane_gate to ulong
+fn aegis_capability_gate to ulong
   cap = get prop 0
   if ne cap EXPECTED_CAP
     ret RC_CAP_DENIED
@@ -422,7 +422,7 @@ fn run_one_tick tick ulong force_bad_cap ulong to ulong
     put st 2 add get st 2 1
   end
 
-  rc = aegis_interplane_gate
+  rc = aegis_capability_gate
   safe_cmd = get prop 6
   safe_mmio = get prop 1
   if ne rc RC_OK
@@ -528,7 +528,7 @@ fn run_live_gb10_tick rsh long t ulong to long
     put st 2 add get st 2 1
     inject_mutant t
   end
-  rc = aegis_interplane_gate
+  rc = aegis_capability_gate
   ack_pre = mapget rsh 16 8
   scmd = get prop 6
   smmio = get prop 1
